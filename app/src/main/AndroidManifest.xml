@@ -2,7 +2,9 @@
 <!-- The manifest is the app's ID card: its screens (activities), permissions and icon. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- android:name=".TaillyApp" makes Android create our TaillyApp class first -->
     <application
+        android:name=".TaillyApp"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -12,16 +14,32 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Tailly">
 
-        <!-- MAIN + LAUNCHER = this is the screen that opens when you tap the app icon -->
+        <!-- MAIN + LAUNCHER = this is the screen that opens when you tap the app icon.
+             It starts with the splash theme, which swaps to the normal theme after. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:windowSoftInputMode="adjustResize">
+            android:theme="@style/Theme.Tailly.Starting">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Login screens. exported="false": other apps can't open them. -->
+        <activity
+            android:name=".ui.auth.WelcomeActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.auth.ProfileActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize|stateHidden" />
+        <activity
+            android:name=".ui.auth.CreatePinActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.auth.LockActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

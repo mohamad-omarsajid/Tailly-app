@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    REUSABLE PIN ENTRY: 4 dots + message + number keypad.
+    Used by "Create PIN" and "Lock" screens via <include>. Logic lives in ui/auth/PinPad.kt.
+
+        ○ ○ ○ ○
+     Wrong PIN...
+      1   2   3
+      4   5   6
+      7   8   9
+     [fp] 0  [⌫]
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <!-- Screen readers hear "2 of 4 digits entered" (set in PinPad.kt), not four separate dots -->
+    <LinearLayout
+        android:id="@+id/pinDots"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:accessibilityLiveRegion="polite"
+        android:orientation="horizontal">
+
+        <View
+            android:id="@+id/dot1"
+            android:layout_width="@dimen/pin_dot"
+            android:layout_height="@dimen/pin_dot"
+            android:layout_margin="@dimen/space_sm"
+            android:background="@drawable/bg_pin_dot" />
+
+        <View
+            android:id="@+id/dot2"
+            android:layout_width="@dimen/pin_dot"
+            android:layout_height="@dimen/pin_dot"
+            android:layout_margin="@dimen/space_sm"
+            android:background="@drawable/bg_pin_dot" />
+
+        <View
+            android:id="@+id/dot3"
+            android:layout_width="@dimen/pin_dot"
+            android:layout_height="@dimen/pin_dot"
+            android:layout_margin="@dimen/space_sm"
+            android:background="@drawable/bg_pin_dot" />
+
+        <View
+            android:id="@+id/dot4"
+            android:layout_width="@dimen/pin_dot"
+            android:layout_height="@dimen/pin_dot"
+            android:layout_margin="@dimen/space_sm"
+            android:background="@drawable/bg_pin_dot" />
+    </LinearLayout>
+
+    <!-- Always 2 lines tall, so the keypad doesn't jump when a message appears -->
+    <TextView
+        android:id="@+id/pinMessage"
+        android:layout_width="@dimen/pin_pad_width"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_md"
+        android:accessibilityLiveRegion="polite"
+        android:gravity="center"
+        android:lines="2"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorError" />
+
+    <LinearLayout
+        android:layout_width="@dimen/pin_pad_width"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <Button
+                android:id="@+id/key1"
+                style="@style/Widget.Tailly.PinKey"
+                android:text="1" />
+
+            <Button
+                android:id="@+id/key2"
+                style="@style/Widget.Tailly.PinKey"
+                android:text="2" />
+
+            <Button
+                android:id="@+id/key3"
+                style="@style/Widget.Tailly.PinKey"
+                android:text="3" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <Button
+                android:id="@+id/key4"
+                style="@style/Widget.Tailly.PinKey"
+                android:text="4" />
+
+            <Button
+                android:id="@+id/key5"
+                style="@style/Widget.Tailly.PinKey"
+                android:text="5" />
+
+            <Button
+                android:id="@+id/key6"
+                style="@style/Widget.Tailly.PinKey"
+                android:text="6" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <Button
+                android:id="@+id/key7"
+                style="@style/Widget.Tailly.PinKey"
+                android:text="7" />
+
+            <Button
+                android:id="@+id/key8"
+                style="@style/Widget.Tailly.PinKey"
+                android:text="8" />
+
+            <Button
+                android:id="@+id/key9"
+                style="@style/Widget.Tailly.PinKey"
+                android:text="9" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <!-- INVISIBLE (not GONE) keeps the space, so 0 stays in the middle -->
+            <Button
+                android:id="@+id/keyFingerprint"
+                style="@style/Widget.Tailly.PinIconKey"
+                android:contentDescription="@string/pin_use_fingerprint"
+                android:visibility="invisible"
+                app:icon="@drawable/ic_fingerprint"
+                app:iconTint="?attr/colorPrimary" />
+
+            <Button
+                android:id="@+id/key0"
+                style="@style/Widget.Tailly.PinKey"
+                android:text="0" />
+
+            <Button
+                android:id="@+id/keyDelete"
+                style="@style/Widget.Tailly.PinIconKey"
+                android:contentDescription="@string/pin_delete"
+                app:icon="@drawable/ic_backspace" />
+        </LinearLayout>
+    </LinearLayout>
+
+</LinearLayout>

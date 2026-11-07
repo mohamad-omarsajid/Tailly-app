@@ -57,6 +57,12 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.androidx.lifecycle.process) // tells us when the whole app goes to the background
+
+    // Login (Phase 2)
+    implementation(libs.androidx.core.splashscreen)    // splash screen on all Android versions
+    implementation(libs.androidx.datastore.preferences) // saves the profile and PIN hash
+    implementation(libs.androidx.biometric)            // fingerprint + phone screen lock prompts
 
     // Moving between screens
     implementation(libs.androidx.navigation.fragment.ktx)

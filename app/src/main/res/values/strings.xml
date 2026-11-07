@@ -18,4 +18,59 @@
     <string name="people_empty_message">Add someone to keep track of money you lend or borrow.</string>
     <string name="tasks_empty_title">No tasks yet</string>
     <string name="tasks_empty_message">Tasks you add will show here.</string>
+
+    <!-- ========== Login (Phase 2) ========== -->
+
+    <!-- Welcome -->
+    <string name="welcome_tagline">Your money, the people you share it with, and your tasks. In one simple app.</string>
+    <string name="welcome_money"><b>Money</b>\nTrack income, expenses and your balance.</string>
+    <string name="welcome_people"><b>People</b>\nSee who owes you and whom you owe.</string>
+    <string name="welcome_tasks"><b>Tasks</b>\nKeep your to-do list in the same place.</string>
+    <string name="welcome_private"><b>Private</b>\nEverything stays on this phone. Free, no ads.</string>
+    <string name="welcome_get_started">Get started</string>
+
+    <!-- About you -->
+    <string name="step_1_of_2">Step 1 of 2</string>
+    <string name="step_2_of_2">Step 2 of 2</string>
+    <string name="profile_title">About you</string>
+    <string name="profile_subtitle">Tailly uses this to greet you. It stays on this phone and is never sent anywhere.</string>
+    <string name="profile_name">Your name</string>
+    <string name="profile_email">Email</string>
+    <string name="profile_continue">Continue</string>
+    <string name="error_name_required">Enter your name</string>
+    <string name="error_email_invalid">Enter an email like name@example.com</string>
+
+    <!-- Create PIN -->
+    <string name="pin_create_title">Create a PIN</string>
+    <string name="pin_create_subtitle">You\'ll enter this 4-digit PIN each time you open Tailly.</string>
+    <string name="pin_confirm_title">Confirm your PIN</string>
+    <string name="pin_confirm_subtitle">Enter the same 4 digits again.</string>
+    <string name="pin_reset_title">Set a new PIN</string>
+    <string name="pin_mismatch">Those PINs didn\'t match. Start again.</string>
+    <string name="fingerprint_offer_title">Unlock with fingerprint?</string>
+    <string name="fingerprint_offer_message">Open Tailly with your fingerprint instead of typing your PIN. Your PIN still works.</string>
+    <string name="fingerprint_offer_yes">Use fingerprint</string>
+    <string name="fingerprint_offer_no">Not now</string>
+
+    <!-- Lock screen -->
+    <string name="lock_greeting">Welcome back, %1$s</string>
+    <string name="lock_enter_pin">Enter your PIN</string>
+    <string name="lock_forgot_pin">Forgot PIN?</string>
+    <plurals name="lock_wrong_pin">
+        <item quantity="one">Wrong PIN. %d try left before a short wait.</item>
+        <item quantity="other">Wrong PIN. %d tries left before a short wait.</item>
+    </plurals>
+    <string name="lock_must_wait">Too many wrong tries. Try again in %1$s.</string>
+    <string name="fingerprint_prompt_title">Unlock Tailly</string>
+    <string name="fingerprint_prompt_use_pin">Use PIN</string>
+    <string name="forgot_prompt_title">Reset your Tailly PIN</string>
+    <string name="forgot_prompt_subtitle">Confirm it\'s you with your phone\'s screen lock</string>
+    <string name="forgot_no_screen_lock_title">Add a screen lock first</string>
+    <string name="forgot_no_screen_lock_message">To reset your PIN, Tailly checks it\'s you with your phone\'s own screen lock (PIN, pattern or fingerprint). This phone doesn\'t have one yet.\n\nAdd one in your phone\'s Settings, under Security, then tap Forgot PIN again. Your data is safe.</string>
+    <string name="ok">OK</string>
+
+    <!-- PIN keypad (screen reader labels) -->
+    <string name="pin_delete">Delete last digit</string>
+    <string name="pin_use_fingerprint">Use fingerprint</string>
+    <string name="pin_progress">%1$d of %2$d digits entered</string>
 </resources>

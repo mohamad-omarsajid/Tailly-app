@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- WELCOME: first screen on a fresh install. What the app does, then one button. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:colorBackground"
+    android:orientation="vertical">
+
+    <!-- Scrolls on small phones or with large font size, so nothing gets cut off -->
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="@dimen/screen_padding"
+            android:paddingTop="@dimen/space_xxl"
+            android:paddingBottom="@dimen/space_lg">
+
+            <ImageView
+                android:layout_width="@dimen/auth_logo"
+                android:layout_height="@dimen/auth_logo"
+                android:importantForAccessibility="no"
+                android:src="@mipmap/ic_launcher" />
+
+            <TextView
+                style="@style/Widget.Tailly.AuthTitle"
+                android:layout_marginTop="@dimen/space_lg"
+                android:text="@string/app_name"
+                android:textAppearance="?attr/textAppearanceHeadlineMedium" />
+
+            <TextView
+                style="@style/Widget.Tailly.AuthSubtitle"
+                android:text="@string/welcome_tagline" />
+
+            <TextView
+                style="@style/Widget.Tailly.FeatureRow"
+                android:drawableStart="@drawable/ic_wallet"
+                android:text="@string/welcome_money" />
+
+            <TextView
+                style="@style/Widget.Tailly.FeatureRow"
+                android:drawableStart="@drawable/ic_people"
+                android:text="@string/welcome_people" />
+
+            <TextView
+                style="@style/Widget.Tailly.FeatureRow"
+                android:drawableStart="@drawable/ic_tasks"
+                android:text="@string/welcome_tasks" />
+
+            <TextView
+                style="@style/Widget.Tailly.FeatureRow"
+                android:drawableStart="@drawable/ic_lock"
+                android:text="@string/welcome_private" />
+        </LinearLayout>
+    </ScrollView>
+
+    <!-- Main action at the bottom: easy to reach with a thumb -->
+    <Button
+        android:id="@+id/getStartedButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/screen_padding"
+        android:text="@string/welcome_get_started" />
+
+</LinearLayout>

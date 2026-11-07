@@ -31,11 +31,17 @@ Built with **Kotlin + XML layouts**. Offline-first: everything works without int
 
 ## 2. Features
 
-### Login and storage (required screen)
-- **Sign in with Google** (Credential Manager). Your Google account name and photo appear in the app.
-- **Continue without account**: data stays on the phone only.
-- Signed-in users can turn on **Google Drive backup** (hidden app folder in your Drive).
-- Optional **PIN or fingerprint lock**.
+### Login (required screen): local profile + PIN
+Decided 7 Nov 2026: **no Google Cloud, no internet login.** Everything stays on the phone.
+- First launch: Welcome → **About you** (name, email) → **Create a 4-digit PIN** (enter + confirm) → optional fingerprint.
+- Later launches: **Lock screen** with "Welcome back, <name>", PIN keypad, fingerprint button.
+- Locks again after the app has been in the background for more than 1 minute.
+- **Wrong PIN protection:** 5 free tries, then a wait (30 s, doubling up to 15 min). Survives closing the app.
+- **Forgot PIN:** confirm it's you with the phone's own screen lock, then set a new PIN. No data is lost.
+  If the phone has no screen lock, the app explains how to add one. It never offers to erase your data.
+- The PIN is never stored. Only a salted hash (PBKDF2) is saved.
+- The email is a label on your profile. It is not verified and nothing is sent anywhere.
+- Backups go to Google Drive manually, by picking Drive in the file picker (Phase 9).
 
 ### Money
 | Entry | Balance | Person's balance |
@@ -71,7 +77,6 @@ Built with **Kotlin + XML layouts**. Offline-first: everything works without int
 ### Backup and export
 - **Backup / Restore**: one JSON file holding everything. Save it anywhere, including Google Drive via the file picker.
 - **Export CSV**: for opening in Excel or Sheets.
-- **Drive auto-backup** for signed-in users.
 
 ### Voice entry
 - Android `SpeechRecognizer` (free, no API key) turns speech into text.
@@ -84,8 +89,9 @@ Built with **Kotlin + XML layouts**. Offline-first: everything works without int
 ## 3. Screens
 
 ```
-Splash → Welcome → Login (Google / Continue without account)
-       → Storage (Drive backup on/off) → Quick setup (currency, Cash + Bank opening balance) → Home
+First launch:  Splash → Welcome → About you (name, email) → Create PIN → Fingerprint? → Home
+Later:         Splash → Lock screen (PIN / fingerprint, Forgot PIN) → Home
+First money entry (Phase 4): quick setup of Cash + Bank opening balances
 
 Bottom navigation (4 tabs):
   Home    balance, this month in/out, owed to me / I owe, due soon, recent
@@ -95,7 +101,7 @@ Bottom navigation (4 tabs):
 
 "+" button: adds an entry (Money, Home, People) or a task (Tasks tab)
 Mic button: voice entry
-Settings (from your profile photo on Home): accounts, categories, backup, export, currency, app lock, sign out
+Settings (profile icon on Home): accounts, categories, backup, export, currency, change PIN, fingerprint on/off
 ```
 
 ---
@@ -121,26 +127,26 @@ Tables: `accounts`, `categories`, `people`, `transactions`, `debts`, `installmen
 | # | Phase | You learn |
 |---|---|---|
 | 0 | Project setup, builds from command line ✅ | Project structure, Gradle, Activity, XML, APK |
-| 1 | Theme + app shell (4 tabs, compact design tokens) | Themes, styles, Fragments, Navigation |
-| 2 | Splash, Welcome, **Login** (Google), Storage, Setup | Credential Manager, DataStore, first-run flow |
+| 1 | Theme + app shell (4 tabs, compact design tokens) ✅ | Themes, styles, Fragments, Navigation |
+| 2 | Splash, Welcome, About you, Create PIN, Lock screen, Forgot PIN | Activities + Intents, DataStore, hashing, BiometricPrompt, unit tests |
 | 3 | Database: all tables, DAOs, repository, migrations | Room, SQL, coroutines, Flow |
-| 4 | Add entry, Money tab, accounts, Home | Forms, validation, RecyclerView, live totals |
+| 4 | Accounts quick setup, Add entry, Money tab, Home | Forms, validation, RecyclerView, live totals |
 | 5 | People, debts, installments, partial repayments | Relations, business logic, unit tests |
 | 6 | Reminders for debts | Notifications, WorkManager, permissions |
 | 7 | Tasks module + task reminders | Reusing patterns, AlarmManager |
 | 8 | Insights | Grouping queries |
-| 9 | Backup / restore, CSV export, Drive backup | Files, JSON, Google Drive API |
+| 9 | Backup / restore (save to Drive via file picker), CSV export | Files, JSON, Storage Access Framework |
 | 10 | Voice entry | SpeechRecognizer, text parsing, tests |
 | 11 | Release APK | Keystore, signing, release build |
 | 12 | Class presentation | Telling the story: problem → solution → build |
 
 ---
 
-## 6. Setup you will need to do yourself (before Phase 2)
+## 6. Decisions log
 
-Google sign-in needs your Google account, so these steps are yours. I'll walk you through them when we get there:
-1. Create a free project in Google Cloud Console.
-2. Set up the OAuth consent screen (app name Tailly, your email).
-3. Create an **Android** OAuth client: package `com.umar.tailly` + the SHA-1 fingerprint of the debug key (and later the release key).
-4. Create a **Web** OAuth client (Credential Manager needs its ID).
-5. Enable the Google Drive API.
+| Date | Decision | Why |
+|---|---|---|
+| 7 Nov 2026 | Tasks are in scope | The problem is switching between two apps |
+| 7 Nov 2026 | No interest fields on debts | Sood is haram; principal only |
+| 7 Nov 2026 | Local profile + PIN login, no Google Cloud | Local APK, zero setup; Drive backup stays possible through the file picker |
+| 7 Nov 2026 | Opening balances set up in Phase 4, not Phase 2 | They need the accounts table from Phase 3 |

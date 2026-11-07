@@ -18,4 +18,60 @@
         <item name="itemPaddingBottom">@dimen/space_md</item>
         <item name="backgroundTint">?attr/colorSurfaceContainer</item>
     </style>
+
+    <!-- Login screens: big title at the top of each step -->
+    <style name="Widget.Tailly.AuthTitle" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">?attr/textAppearanceHeadlineSmall</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Widget.Tailly.AuthSubtitle" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/space_sm</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- Welcome screen: icon + bold title + one line -->
+    <style name="Widget.Tailly.FeatureRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/space_xl</item>
+        <item name="android:drawablePadding">@dimen/space_lg</item>
+        <item name="android:drawableTint">?attr/colorPrimary</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <!-- "Step 1 of 2" label -->
+    <style name="Widget.Tailly.StepLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">@dimen/space_sm</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelMedium</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
+    <!-- One digit key on the PIN keypad. Each key is 1/3 of the row and 64dp tall. -->
+    <style name="Widget.Tailly.PinKey" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">@dimen/pin_key_height</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceHeadlineSmall</item>
+        <item name="android:textColor">@color/pin_key_text</item>
+    </style>
+
+    <!-- Keypad keys that show an icon instead of a digit (delete, fingerprint) -->
+    <style name="Widget.Tailly.PinIconKey" parent="Widget.Tailly.PinKey">
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">26dp</item>
+        <item name="iconTint">@color/pin_key_icon</item>
+    </style>
 </resources>

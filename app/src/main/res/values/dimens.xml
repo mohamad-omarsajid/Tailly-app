@@ -22,4 +22,12 @@
     <dimen name="min_touch_target">48dp</dimen>
 
     <dimen name="empty_state_icon">56dp</dimen>
+
+    <!-- PIN entry -->
+    <dimen name="pin_dot">14dp</dimen>
+    <dimen name="pin_key_height">64dp</dimen>
+    <dimen name="pin_pad_width">288dp</dimen>
+
+    <dimen name="auth_logo">64dp</dimen>
+    <dimen name="welcome_feature_icon">24dp</dimen>
 </resources>

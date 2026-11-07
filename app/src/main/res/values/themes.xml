@@ -60,4 +60,15 @@
         <item name="toolbarStyle">@style/Widget.Tailly.Toolbar</item>
         <item name="bottomNavigationStyle">@style/Widget.Tailly.BottomNavigation</item>
     </style>
+
+    <!--
+        SPLASH THEME: shown for a moment while the app checks whether a profile exists.
+        After that, postSplashScreenTheme swaps in the normal app theme.
+    -->
+    <style name="Theme.Tailly.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/surface</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/icon_background</item>
+        <item name="postSplashScreenTheme">@style/Theme.Tailly</item>
+    </style>
 </resources>

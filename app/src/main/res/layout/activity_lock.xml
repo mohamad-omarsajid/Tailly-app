@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LOCK SCREEN: shown every time the app opens (and after 1 minute away). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:colorBackground"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/screen_padding">
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <ImageView
+        android:layout_width="@dimen/auth_logo"
+        android:layout_height="@dimen/auth_logo"
+        android:importantForAccessibility="no"
+        android:src="@mipmap/ic_launcher" />
+
+    <TextView
+        android:id="@+id/greeting"
+        style="@style/Widget.Tailly.AuthTitle"
+        android:layout_marginTop="@dimen/space_lg"
+        android:gravity="center" />
+
+    <TextView
+        style="@style/Widget.Tailly.AuthSubtitle"
+        android:text="@string/lock_enter_pin" />
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <include
+        android:id="@+id/pinEntry"
+        layout="@layout/view_pin_entry" />
+
+    <Button
+        android:id="@+id/forgotPinButton"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_sm"
+        android:layout_marginBottom="@dimen/space_lg"
+        android:text="@string/lock_forgot_pin" />
+
+</LinearLayout>

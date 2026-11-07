@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CREATE PIN (step 2 of 2): enter 4 digits, then the same 4 again. Also used for "Set a new PIN". -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?android:colorBackground"
+    android:orientation="vertical"
+    android:paddingHorizontal="@dimen/screen_padding">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/space_xxl">
+
+        <TextView
+            android:id="@+id/stepLabel"
+            style="@style/Widget.Tailly.StepLabel"
+            android:text="@string/step_2_of_2" />
+
+        <!-- liveRegion: screen readers announce it when it changes to "Confirm your PIN" -->
+        <TextView
+            android:id="@+id/pinTitle"
+            style="@style/Widget.Tailly.AuthTitle"
+            android:accessibilityLiveRegion="polite" />
+
+        <TextView
+            android:id="@+id/pinSubtitle"
+            style="@style/Widget.Tailly.AuthSubtitle" />
+    </LinearLayout>
+
+    <!-- Empty space pushes the keypad to the bottom, where thumbs reach easily -->
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <include
+        android:id="@+id/pinEntry"
+        layout="@layout/view_pin_entry" />
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/space_xl" />
+
+</LinearLayout>
