@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Raw color palette (primitives). Screens never use these directly;
+     the theme maps them to roles like colorPrimary. Full token set comes in Phase 1. -->
+<resources>
+    <color name="teal_700">#0F6E63</color>
+    <color name="teal_200">#7FD6C8</color>
+    <color name="ink_900">#14201E</color>
+    <color name="paper_50">#F7F9F8</color>
+    <color name="white">#FFFFFF</color>
+</resources>

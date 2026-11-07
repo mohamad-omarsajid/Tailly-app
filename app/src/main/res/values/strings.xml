@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Tailly</string>
+    <string name="tagline">Money, people and tasks in one simple place.</string>
+    <string name="phase0_version">Phase 0 build · v%1$s</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <!-- Dark mode overrides: Android picks values-night automatically when the phone is in dark mode -->
+    <style name="Theme.Tailly" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/teal_200</item>
+        <item name="colorOnPrimary">@color/ink_900</item>
+        <item name="android:colorBackground">@color/ink_900</item>
+    </style>
+</resources>
