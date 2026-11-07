@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TYPE SCALE
+    Material 3's default text is large (titles 22sp, body 16sp). That's part of why
+    Google Tasks and Tally feel oversized. We take one step down on the big styles
+    and keep small text readable. Sizes are in "sp", so they still grow if the
+    user increases font size in phone settings (important for accessibility).
+-->
+<resources>
+    <style name="TextAppearance.Tailly.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:textSize">26sp</item>
+    </style>
+    <style name="TextAppearance.Tailly.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textSize">22sp</item>
+    </style>
+    <style name="TextAppearance.Tailly.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">20sp</item>
+    </style>
+    <style name="TextAppearance.Tailly.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textSize">16sp</item>
+    </style>
+    <style name="TextAppearance.Tailly.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">15sp</item>
+    </style>
+    <style name="TextAppearance.Tailly.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="TextAppearance.Tailly.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">12sp</item>
+    </style>
+</resources>

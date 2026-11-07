@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SPACING TOKENS
+    Use these instead of typing random numbers (13dp here, 17dp there).
+    A small, fixed set of spacings is what makes a screen look tidy.
+-->
+<resources>
+    <dimen name="space_xs">4dp</dimen>
+    <dimen name="space_sm">8dp</dimen>
+    <dimen name="space_md">12dp</dimen>
+    <dimen name="space_lg">16dp</dimen>
+    <dimen name="space_xl">24dp</dimen>
+    <dimen name="space_xxl">32dp</dimen>
+
+    <!-- Screen edge padding -->
+    <dimen name="screen_padding">16dp</dimen>
+
+    <!-- Compact bars (Material 3 defaults are 64dp and 80dp) -->
+    <dimen name="toolbar_height">56dp</dimen>
+
+    <!-- Smallest area a finger can tap reliably. Never go below this. -->
+    <dimen name="min_touch_target">48dp</dimen>
+
+    <dimen name="empty_state_icon">56dp</dimen>
+</resources>

@@ -1,36 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Phase 0 screen: proves the app builds, installs and runs. Replaced in Phase 1. -->
+<!--
+    MAIN SCREEN FRAME (the "shell")
+    Stays on screen all the time. Only the middle part changes when you switch tabs.
+
+    ┌──────────────────────┐
+    │ Top bar (title)      │  AppBarLayout + MaterialToolbar
+    ├──────────────────────┤
+    │                      │
+    │  Current tab's       │  FragmentContainerView (NavHostFragment swaps fragments here)
+    │  fragment            │
+    │                      │
+    ├──────────────────────┤
+    │ Home Money People .. │  BottomNavigationView
+    └──────────────────────┘
+-->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="?android:colorBackground"
-    android:fitsSystemWindows="true"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:padding="24dp">
+    android:orientation="vertical">
 
-    <TextView
-        android:layout_width="wrap_content"
+    <!-- fitsSystemWindows: adds top padding so the bar sits below the phone's status bar -->
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/appBar"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/app_name"
-        android:textAppearance="?attr/textAppearanceHeadlineMedium"
-        android:textColor="?attr/colorPrimary" />
+        android:fitsSystemWindows="true">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center"
-        android:text="@string/tagline"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
-        android:textColor="?attr/colorOnSurfaceVariant" />
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/toolbar_height" />
+    </com.google.android.material.appbar.AppBarLayout>
 
-    <TextView
-        android:id="@+id/versionText"
-        android:layout_width="wrap_content"
+    <!-- layout_weight="1" = take all the space left between the two bars -->
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/navHost"
+        android:name="androidx.navigation.fragment.NavHostFragment"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        app:defaultNavHost="true"
+        app:navGraph="@navigation/nav_graph" />
+
+    <!-- Adds bottom padding for the phone's gesture bar by itself -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNav"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
-        android:textAppearance="?attr/textAppearanceLabelMedium"
-        android:textColor="?attr/colorOutline" />
+        app:menu="@menu/bottom_nav" />
 
 </LinearLayout>

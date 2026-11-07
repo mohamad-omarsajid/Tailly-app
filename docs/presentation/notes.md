@@ -22,3 +22,4 @@ Login screens in detail; everything else short.
 
 ## 4. Implementation log
 - **Phase 0:** project set up with Kotlin, XML, Room. Built the first APK from the command line.
+- **Phase 1:** design tokens (colors for light and dark, compact type scale, spacing) and the app shell: one Activity, 4 tabs as Fragments, Navigation component. Solved the "oversized" problem by tuning Material's sizes, not replacing it.

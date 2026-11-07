@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The 4 bottom tabs.
+    IMPORTANT: each item id must match a fragment id in navigation/nav_graph.xml.
+    That's how NavigationUI knows which screen to open when a tab is tapped.
+-->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/homeFragment"
+        android:icon="@drawable/ic_home"
+        android:title="@string/tab_home" />
+    <item
+        android:id="@+id/moneyFragment"
+        android:icon="@drawable/ic_wallet"
+        android:title="@string/tab_money" />
+    <item
+        android:id="@+id/peopleFragment"
+        android:icon="@drawable/ic_people"
+        android:title="@string/tab_people" />
+    <item
+        android:id="@+id/tasksFragment"
+        android:icon="@drawable/ic_tasks"
+        android:title="@string/tab_tasks" />
+</menu>

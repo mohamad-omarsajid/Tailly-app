@@ -1,5 +1,21 @@
 <resources>
+    <!-- All text lives here, never typed directly in layouts or Kotlin.
+         One place to fix a typo, and it makes translating to Urdu possible later. -->
     <string name="app_name">Tailly</string>
-    <string name="tagline">Money, people and tasks in one simple place.</string>
-    <string name="phase0_version">Phase 0 build · v%1$s</string>
+
+    <!-- Bottom tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_money">Money</string>
+    <string name="tab_people">People</string>
+    <string name="tab_tasks">Tasks</string>
+
+    <!-- Empty states (what each tab shows before you add anything) -->
+    <string name="home_empty_title">Nothing here yet</string>
+    <string name="home_empty_message">Add your first income or expense to see your balance.</string>
+    <string name="money_empty_title">No entries yet</string>
+    <string name="money_empty_message">Income and expenses you add will show here, month by month.</string>
+    <string name="people_empty_title">No people yet</string>
+    <string name="people_empty_message">Add someone to keep track of money you lend or borrow.</string>
+    <string name="tasks_empty_title">No tasks yet</string>
+    <string name="tasks_empty_message">Tasks you add will show here.</string>
 </resources>

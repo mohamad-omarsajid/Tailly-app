@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    REUSABLE EMPTY STATE: shown when a list has nothing in it yet.
+    Each tab includes this file with <include> and sets its own icon and text in Kotlin
+    (see ui/common/EmptyState.kt). Write once, use everywhere.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="@dimen/space_xl">
+
+    <!-- Decorative only: the title already says everything, so screen readers skip it -->
+    <ImageView
+        android:id="@+id/emptyIcon"
+        android:layout_width="@dimen/empty_state_icon"
+        android:layout_height="@dimen/empty_state_icon"
+        android:importantForAccessibility="no"
+        app:tint="?attr/colorOutline" />
+
+    <TextView
+        android:id="@+id/emptyTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_lg"
+        android:gravity="center"
+        android:textAppearance="?attr/textAppearanceTitleMedium"
+        android:textColor="?attr/colorOnSurface" />
+
+    <TextView
+        android:id="@+id/emptyMessage"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_xs"
+        android:gravity="center"
+        android:maxWidth="280dp"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
+</LinearLayout>

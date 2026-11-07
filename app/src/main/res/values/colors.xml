@@ -1,10 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Raw color palette (primitives). Screens never use these directly;
-     the theme maps them to roles like colorPrimary. Full token set comes in Phase 1. -->
+<!--
+    COLOR TOKENS (light mode)
+    Every color the app uses is named by its JOB, not its look: "money_in", not "green".
+    values-night/colors.xml has the same names with dark-mode values,
+    and Android picks the right file automatically.
+    Layouts never use these directly: they use theme attributes (?attr/colorPrimary),
+    except the money colors, which Material has no attribute for.
+-->
 <resources>
-    <color name="teal_700">#0F6E63</color>
-    <color name="teal_200">#7FD6C8</color>
-    <color name="ink_900">#14201E</color>
-    <color name="paper_50">#F7F9F8</color>
+    <!-- Brand -->
+    <color name="primary">#0F6E63</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#A6F2E4</color>
+    <color name="on_primary_container">#00201C</color>
+    <color name="secondary">#4A635F</color>
+    <color name="on_secondary">#FFFFFF</color>
+    <color name="secondary_container">#CCE8E2</color>
+    <color name="on_secondary_container">#05201C</color>
+    <color name="tertiary">#46617A</color>
+    <color name="on_tertiary">#FFFFFF</color>
+    <color name="tertiary_container">#CCE5FF</color>
+    <color name="on_tertiary_container">#001E31</color>
+
+    <!-- Surfaces (backgrounds of screens, cards, bars) -->
+    <color name="surface">#F7FAF8</color>
+    <color name="on_surface">#171D1B</color>
+    <color name="surface_variant">#DAE5E1</color>
+    <color name="on_surface_variant">#3F4946</color>
+    <color name="surface_container_lowest">#FFFFFF</color>
+    <color name="surface_container_low">#F1F4F2</color>
+    <color name="surface_container">#EBEFED</color>
+    <color name="surface_container_high">#E5E9E7</color>
+    <color name="surface_container_highest">#E0E3E1</color>
+    <color name="outline">#6F7976</color>
+    <color name="outline_variant">#BEC9C5</color>
+
+    <!-- Inverse (snackbars) -->
+    <color name="inverse_surface">#2B3230</color>
+    <color name="inverse_on_surface">#ECF2EF</color>
+    <color name="inverse_primary">#84D5C7</color>
+
+    <!-- Errors -->
+    <color name="error">#BA1A1A</color>
+    <color name="on_error">#FFFFFF</color>
+    <color name="error_container">#FFDAD6</color>
+    <color name="on_error_container">#410002</color>
+
+    <!-- Money meaning: used for amounts, never for decoration -->
+    <color name="money_in">#1B7A3E</color>   <!-- income, they owe me -->
+    <color name="money_out">#C0352B</color>  <!-- expense, I owe them -->
+    <color name="due_soon">#9A6700</color>   <!-- deadline close -->
+
     <color name="white">#FFFFFF</color>
+
+    <!-- Launcher icon only: fixed in both light and dark mode -->
+    <color name="icon_background">#0F6E63</color>
 </resources>

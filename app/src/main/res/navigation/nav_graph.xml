@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    NAVIGATION GRAPH: a map of every screen (destination) in the app.
+    startDestination = the screen shown first.
+    android:label = the title shown in the top bar for that screen.
+    More screens (Add entry, Person detail, Settings...) get added here in later phases.
+-->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.umar.tailly.ui.home.HomeFragment"
+        android:label="@string/app_name" />
+
+    <fragment
+        android:id="@+id/moneyFragment"
+        android:name="com.umar.tailly.ui.money.MoneyFragment"
+        android:label="@string/tab_money" />
+
+    <fragment
+        android:id="@+id/peopleFragment"
+        android:name="com.umar.tailly.ui.people.PeopleFragment"
+        android:label="@string/tab_people" />
+
+    <fragment
+        android:id="@+id/tasksFragment"
+        android:name="com.umar.tailly.ui.tasks.TasksFragment"
+        android:label="@string/tab_tasks" />
+</navigation>

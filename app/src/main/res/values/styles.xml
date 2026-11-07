@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    COMPONENT STYLES
+    Small adjustments on top of Material 3's components to make them compact.
+    The theme applies them to every Toolbar and BottomNavigationView automatically.
+-->
+<resources>
+    <!-- Top bar: 56dp tall with a smaller title -->
+    <style name="Widget.Tailly.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:minHeight">@dimen/toolbar_height</item>
+        <item name="titleTextAppearance">?attr/textAppearanceTitleLarge</item>
+    </style>
+
+    <!-- Bottom tabs: tighter padding, labels always visible (icons alone are guesswork) -->
+    <style name="Widget.Tailly.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemPaddingTop">@dimen/space_sm</item>
+        <item name="itemPaddingBottom">@dimen/space_md</item>
+        <item name="backgroundTint">?attr/colorSurfaceContainer</item>
+    </style>
+</resources>
