@@ -19,6 +19,7 @@ Built with **Kotlin + XML layouts**. Offline-first: everything works without int
 - Deleting asks for confirmation or offers Undo.
 - Restoring a backup first saves a backup of the current data.
 - Every release APK is signed with the **same keystore**. Lose it and you can't update the app in place.
+- Device tests (`connectedDebugAndroidTest`) run on the **emulator only**, never on the phone with real data.
 
 **Never show wrong numbers**
 - Balance, debt and installment math lives in small functions with **unit tests**.
@@ -128,8 +129,8 @@ Tables: `accounts`, `categories`, `people`, `transactions`, `debts`, `installmen
 |---|---|---|
 | 0 | Project setup, builds from command line ✅ | Project structure, Gradle, Activity, XML, APK |
 | 1 | Theme + app shell (4 tabs, compact design tokens) ✅ | Themes, styles, Fragments, Navigation |
-| 2 | Splash, Welcome, About you, Create PIN, Lock screen, Forgot PIN | Activities + Intents, DataStore, hashing, BiometricPrompt, unit tests |
-| 3 | Database: all tables, DAOs, repository, migrations | Room, SQL, coroutines, Flow |
+| 2 | Splash, Welcome, About you, Create PIN, Lock screen, Forgot PIN ✅ | Activities + Intents, DataStore, hashing, BiometricPrompt, unit tests |
+| 3 | Database: all tables, DAOs, repositories, money + debt maths ✅ | Room, SQL, coroutines, Flow |
 | 4 | Accounts quick setup, Add entry, Money tab, Home | Forms, validation, RecyclerView, live totals |
 | 5 | People, debts, installments, partial repayments | Relations, business logic, unit tests |
 | 6 | Reminders for debts | Notifications, WorkManager, permissions |
@@ -150,3 +151,5 @@ Tables: `accounts`, `categories`, `people`, `transactions`, `debts`, `installmen
 | 7 Nov 2026 | No interest fields on debts | Sood is haram; principal only |
 | 7 Nov 2026 | Local profile + PIN login, no Google Cloud | Local APK, zero setup; Drive backup stays possible through the file picker |
 | 7 Nov 2026 | Opening balances set up in Phase 4, not Phase 2 | They need the accounts table from Phase 3 |
+| 7 Nov 2026 | Added Transfer (e.g. Bank → Cash) | ATM withdrawals would otherwise make Cash/Bank balances wrong |
+| 7 Nov 2026 | Every debt has ≥1 installment; paid amounts calculated, never stored | One rule for one-time and installment debts; numbers can't drift |

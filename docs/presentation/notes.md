@@ -33,3 +33,4 @@ Login screens in detail; everything else short.
     - Locks after 1 minute away, and Home is hidden until unlocked so balances never flash.
   - **Planned ahead:** on new Android the keyboard can cover the Continue button. Handled it up front with keyboard insets, then verified on the emulator (03).
   - **Bug caught by testing:** the "Try again in 00:25" message was faded along with the disabled keypad. Fixed by disabling only the keys, plus a color state list so disabled keys visibly fade (09, 13).
+- **Phase 3:** the database. 8 tables (Room/SQLite). Key choices: money in paisa, balances and "paid so far" always calculated (never stored), every debt has installments, no interest, all-or-nothing saves, the database refuses to delete people with history. 35 unit tests + 13 tests on a real database. Found that device tests uninstall the app (wiping data) and switched that off.

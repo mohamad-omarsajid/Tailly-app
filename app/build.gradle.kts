@@ -5,6 +5,13 @@
 plugins {
     alias(libs.plugins.android.application) // Builds an installable Android app (AGP 9 includes Kotlin support)
     alias(libs.plugins.ksp)                 // Code generator that Room uses to write database code for us
+    alias(libs.plugins.room)                // Saves a copy of the database design (schema) for safe upgrades
+}
+
+// Every version of the database design is saved as JSON in app/schemas/ and committed to git.
+// When we change a table later, Room compares versions so we can write a migration that KEEPS user data.
+room {
+    schemaDirectory("$projectDir/schemas")
 }
 
 android {
@@ -73,5 +80,11 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
+    // Tests that run on the computer (fast, no phone)
     testImplementation(libs.junit)
+
+    // Tests that run on a phone/emulator (real database)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.ext.junit)
+    androidTestImplementation(libs.kotlinx.coroutines.test)
 }
