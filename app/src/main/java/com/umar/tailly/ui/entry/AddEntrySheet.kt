@@ -23,6 +23,7 @@ import com.umar.tailly.data.local.Entry
 import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.data.local.Frequency
 import com.umar.tailly.data.local.Person
+import com.umar.tailly.data.local.isRepayment
 import com.umar.tailly.data.money.AccountBalance
 import com.umar.tailly.data.people.DebtMath
 import com.umar.tailly.data.people.DebtSummary
@@ -30,8 +31,11 @@ import com.umar.tailly.data.people.PlannedInstallment
 import com.umar.tailly.databinding.EntrySheetAddBinding
 import com.umar.tailly.ui.common.AmountKeypad
 import com.umar.tailly.ui.common.Chips
+import com.umar.tailly.ui.common.DateText
 import com.umar.tailly.ui.common.MoneyFormat
+import com.umar.tailly.ui.common.Names
 import com.umar.tailly.ui.common.TaillySheet
+import com.umar.tailly.ui.common.dp
 import com.umar.tailly.ui.pickers.MoneyPickers
 import com.umar.tailly.ui.pickers.TaskPickers
 import kotlinx.coroutines.flow.combine
@@ -109,7 +113,7 @@ class AddEntrySheet : TaillySheet() {
 
         ViewCompat.setOnApplyWindowInsetsListener(b.bottomSpace) { v, insets ->
             val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-            v.updateLayoutParams { height = maxOf(EntryUi.dp(v.context, 32), bottom + EntryUi.dp(v.context, 8)) }
+            v.updateLayoutParams { height = maxOf(v.dp(32), bottom + v.dp(8)) }
             insets
         }
 
@@ -254,8 +258,8 @@ class AddEntrySheet : TaillySheet() {
         b.detailsNote.isVisible = type == EntryType.TRANSFER
         b.person.root.isVisible = people
         b.planChips.isVisible = type == EntryType.LENT || type == EntryType.BORROWED
-        b.repayNote.isVisible = type == EntryType.GOT_BACK || type == EntryType.PAID_BACK
-        b.detailsNote.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = EntryUi.dp(ctx, 8) }
+        b.repayNote.isVisible = type.isRepayment
+        b.detailsNote.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = ctx.dp(8) }
 
         when (type) {
             EntryType.EXPENSE, EntryType.INCOME -> {
@@ -270,7 +274,7 @@ class AddEntrySheet : TaillySheet() {
                 val person = people().firstOrNull { it.id == personId }
                 val theirs = personDebts()
                 // Editing a repayment that settled its loan: talk about what they still owe overall, not "Nothing owed"
-                val focus = if (type == EntryType.GOT_BACK || type == EntryType.PAID_BACK) {
+                val focus = if (type.isRepayment) {
                     repayTarget()?.takeIf { !it.isSettled } ?: EntryLogic.debtInFocus(theirs)
                 } else {
                     EntryLogic.debtInFocus(theirs)
@@ -352,12 +356,12 @@ class AddEntrySheet : TaillySheet() {
             FieldKey.ACCOUNT -> R.string.entry_field_account to (accountName(accountId) ?: getString(R.string.entry_value_choose))
             FieldKey.FROM -> R.string.entry_field_from to (accountName(accountId) ?: getString(R.string.entry_value_choose))
             FieldKey.TO -> R.string.entry_field_to to (accountName(toAccountId) ?: getString(R.string.entry_value_choose))
-            FieldKey.DATE -> R.string.entry_field_date to EntryUi.day(requireContext(), date, today)
+            FieldKey.DATE -> R.string.entry_field_date to DateText.dayLabel(requireContext(), date, today)
             FieldKey.PERSON -> R.string.entry_field_person to (people.firstOrNull { it.id == personId }?.name ?: none)
             FieldKey.PAYER -> R.string.entry_field_payer to (people.firstOrNull { it.id == personId }?.name ?: none)
             FieldKey.NOTE -> R.string.entry_field_note to noteText.ifBlank { getString(R.string.entry_value_add) }
-            FieldKey.DUE -> R.string.entry_field_due to (dueDate?.let { EntryUi.day(requireContext(), it, today) } ?: none)
-            FieldKey.FIRST_DUE -> R.string.entry_field_first_due to EntryUi.day(requireContext(), firstDue, today)
+            FieldKey.DUE -> R.string.entry_field_due to (dueDate?.let { DateText.dayLabel(requireContext(), it, today) } ?: none)
+            FieldKey.FIRST_DUE -> R.string.entry_field_first_due to DateText.dayLabel(requireContext(), firstDue, today)
             FieldKey.PLAN -> R.string.entry_field_plan to getString(
                 if (plan.frequency == Frequency.WEEKLY) R.string.entry_value_plan_weekly else R.string.entry_value_plan_monthly, plan.count,
             )
@@ -418,7 +422,7 @@ class AddEntrySheet : TaillySheet() {
         RadioPickerSheet().apply {
             sheetTitle = this@AddEntrySheet.getString(R.string.picker_applies_to)
             labels = open.map { d ->
-                this@AddEntrySheet.getString(R.string.picker_debt_option, MoneyFormat.money(d.outstandingPaisa), EntryUi.shortDate(d.details.debt.startDate))
+                this@AddEntrySheet.getString(R.string.picker_debt_option, MoneyFormat.money(d.outstandingPaisa), DateText.short(d.details.debt.startDate))
             }
             selected = open.indexOfFirst { it.details.debt.id == repayTarget()?.details?.debt?.id }
             onPick = { i -> chosenDebtId = open[i].details.debt.id; render() }
@@ -437,17 +441,17 @@ class AddEntrySheet : TaillySheet() {
         }
         val helper: Helper? = when {
             amount == null -> Helper.NoAmount
-            e != null && (e.type == EntryType.GOT_BACK || e.type == EntryType.PAID_BACK) && amount > editLimit(e) -> Helper.TooMuch(editLimit(e))
+            e != null && e.type.isRepayment && amount > editLimit(e) -> Helper.TooMuch(editLimit(e))
             e != null -> Helper.Editing(e.title.ifBlank { titleFallback() }, account)
             EntryLogic.isPeople(type) -> {
                 val person = people.firstOrNull { it.id == personId }
                 when {
                     (type == EntryType.LENT || type == EntryType.BORROWED) && installments ->
                         Helper.Installments(plan.count, plan.frequency, EntryLogic.eachInstallment(amount, plan.count), firstDue)
-                    (type == EntryType.GOT_BACK || type == EntryType.PAID_BACK) && repayTarget() != null && amount > openTotal() ->
+                    type.isRepayment && repayTarget() != null && amount > openTotal() ->
                         if (openTotal() == repayTarget()!!.outstandingPaisa) Helper.TooMuch(openTotal()) else Helper.TooMuchTotal(openTotal())
                     person == null -> null
-                    else -> EntryLogic.personHelper(type, account, balance, amount, EntryLogic.firstName(person.name), DebtMath.netWithPerson(personDebts()))
+                    else -> EntryLogic.personHelper(type, account, balance, amount, Names.firstWord(person.name), DebtMath.netWithPerson(personDebts()))
                 }
             }
             type == EntryType.TRANSFER -> EntryLogic.helper(type, amount, account, balance, false, null)
@@ -461,7 +465,7 @@ class AddEntrySheet : TaillySheet() {
         Helper.NoAmount -> getString(R.string.entry_helper_no_amount) to false
         Helper.AmountLocked -> getString(R.string.entry_helper_amount_locked) to true
         is Helper.Editing -> getString(R.string.entry_helper_editing, h.title, h.account) to false
-        is Helper.BelowZero -> getString(R.string.entry_helper_below_zero, h.account, EntryUi.signedPkr(h.balanceAfter)) to true
+        is Helper.BelowZero -> getString(R.string.entry_helper_below_zero, h.account, MoneyFormat.signedMoney(h.balanceAfter)) to true
         is Helper.MatchesBank -> getString(R.string.entry_helper_matches_bank, h.account, MoneyFormat.money(h.balanceAfter)) to false
         is Helper.LeftAfter -> getString(R.string.entry_helper_left, h.account, MoneyFormat.money(h.balanceAfter)) to false
         is Helper.IncomeAfter -> getString(R.string.entry_helper_income, h.account, MoneyFormat.money(h.balanceAfter)) to false
@@ -470,7 +474,7 @@ class AddEntrySheet : TaillySheet() {
         is Helper.TooMuchTotal -> getString(R.string.entry_helper_too_much_total, MoneyFormat.money(h.outstandingPaisa)) to true
         is Helper.Installments -> getString(
             if (h.frequency == Frequency.WEEKLY) R.string.entry_helper_installments_weekly else R.string.entry_helper_installments_monthly,
-            h.count, MoneyFormat.money(h.eachPaisa), EntryUi.shortDate(h.firstDue),
+            h.count, MoneyFormat.money(h.eachPaisa), DateText.short(h.firstDue),
         ) to false
         is Helper.PersonNet -> {
             val where = getString(if (h.moneyIn) R.string.entry_helper_into else R.string.entry_helper_from, h.account)

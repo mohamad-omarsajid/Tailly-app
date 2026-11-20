@@ -19,6 +19,7 @@ import com.umar.tailly.app
 import com.umar.tailly.databinding.PeopleItemPersonBinding
 import com.umar.tailly.databinding.PeopleSectionBinding
 import com.umar.tailly.ui.common.MoneyFormat
+import com.umar.tailly.ui.common.Names
 import com.umar.tailly.ui.common.Routes
 import com.umar.tailly.ui.common.moneyWithCurrency
 import kotlinx.coroutines.flow.map
@@ -114,12 +115,12 @@ class PeopleSectionFragment : Fragment(R.layout.people_section) {
         binding.rows.removeAllViews()
         ui.people.forEach { ledger ->
             val row = PeopleItemPersonBinding.inflate(layoutInflater, binding.rows, false)
-            row.avatar.text = PersonLedger.initials(ledger.person.name)
+            row.avatar.text = Names.initials(ledger.person.name)
             row.name.text = ledger.person.name
             val (meta, late) = PeopleText.personMeta(ctx, ledger)
             row.meta.text = meta
             row.meta.setTextColor(ContextCompat.getColor(ctx, if (late) R.color.status_error_text else R.color.text_secondary))
-            row.amount.text = PeopleText.money(ctx, kotlin.math.abs(ledger.net), ui.hidden)
+            row.amount.text = MoneyFormat.money(kotlin.math.abs(ledger.net), ui.hidden)
             row.amountLabel.setText(when {
                 ledger.net > 0 -> R.string.people_owes_you
                 ledger.net < 0 -> R.string.people_you_owe

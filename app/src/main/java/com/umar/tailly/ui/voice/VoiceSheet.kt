@@ -23,12 +23,13 @@ import com.umar.tailly.R
 import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.databinding.VoiceReviewRowBinding
 import com.umar.tailly.databinding.VoiceSheetBinding
+import com.umar.tailly.ui.common.DateText
 import com.umar.tailly.ui.common.Icons
 import com.umar.tailly.ui.common.MoneyFormat
 import com.umar.tailly.ui.common.TaillySheet
+import com.umar.tailly.ui.common.dp
 import kotlinx.coroutines.launch
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
@@ -74,7 +75,7 @@ class VoiceSheet : TaillySheet() {
         showHeader = false
         // Figma: 12 above the grabber (chrome has 8) and 20 below it (chrome has 16) → 24 here
         chrome.root.setBackgroundResource(R.drawable.voice_sheet_bg)
-        chrome.sheetContent.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = (24 * resources.displayMetrics.density).toInt() }
+        chrome.sheetContent.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = dp(24) }
         chrome.root.clipChildren = false
         chrome.sheetContent.clipChildren = false
 
@@ -314,12 +315,7 @@ class VoiceSheet : TaillySheet() {
     /** "Tomorrow, 10:00", "Today", "Fri 13 Nov". */
     private fun whenText(item: SmartItem.TaskItem): String? {
         val due = item.due ?: return null
-        val today = LocalDate.now()
-        val day = when (due) {
-            today -> getString(R.string.voice_today)
-            today.plusDays(1) -> getString(R.string.voice_tomorrow)
-            else -> due.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH))
-        }
+        val day = DateText.dayLabel(requireContext(), due, withYesterday = false, otherwise = DateText::weekday)
         val time = item.timeMinutes?.let { String.format(Locale.US, "%d:%02d", it / 60, it % 60) }
         return listOfNotNull(day, time).joinToString(", ")
     }

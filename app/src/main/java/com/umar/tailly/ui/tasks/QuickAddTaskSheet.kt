@@ -17,8 +17,10 @@ import com.umar.tailly.data.local.ReminderOption
 import com.umar.tailly.data.local.Task
 import com.umar.tailly.databinding.TasksQuickAddBinding
 import com.umar.tailly.ui.common.Chips
+import com.umar.tailly.ui.common.DateText
 import com.umar.tailly.ui.common.MoneyFormat
 import com.umar.tailly.ui.common.TaillySheet
+import com.umar.tailly.ui.common.dp
 import com.umar.tailly.ui.pickers.TaskPickers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -122,13 +124,13 @@ class QuickAddTaskSheet : TaillySheet() {
                 android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                     .apply { if (row.childCount > 0) marginStart = dp(8) })
         }
-        add(due?.let { TaskFormat.chipDate(it) } ?: getString(R.string.tasks_qa_due), R.drawable.ic_calendar_blank, due != null) {
+        add(due?.let { DateText.shortOrLong(it) } ?: getString(R.string.tasks_qa_due), R.drawable.ic_calendar_blank, due != null) {
             TaskPickers.date(this, due) { due = it; drawChips() }
         }
         add(repeat?.let { getString(TaskFormat.repeatLabel(it)) } ?: getString(R.string.tasks_qa_repeat), R.drawable.ic_repeat, repeat != null) {
             TaskPickers.repeat(this, repeat) { repeat = it; drawChips() }
         }
-        add(amountPaisa?.let { TaskFormat.pkr(ctx, it) } ?: getString(R.string.tasks_qa_amount), R.drawable.ic_money, amountPaisa != null) {
+        add(amountPaisa?.let { MoneyFormat.money(it) } ?: getString(R.string.tasks_qa_amount), R.drawable.ic_money, amountPaisa != null) {
             TaskPickers.textInput(this, getString(R.string.tasks_qa_amount), getString(R.string.tasks_qa_amount),
                 amountPaisa?.let { TaskFormat.plainAmount(it) }.orEmpty(), getString(R.string.picker_task_confirm), numeric = true) {
                 amountPaisa = TaskFormat.parsePaisa(it)
@@ -207,8 +209,6 @@ class QuickAddTaskSheet : TaillySheet() {
             }
         }
     }
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     companion object {
         private const val KEY_DUE = "due"

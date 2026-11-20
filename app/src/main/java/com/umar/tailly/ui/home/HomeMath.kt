@@ -13,7 +13,6 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
-import kotlin.math.ceil
 
 /** Everything Home shows, worked out from saved data. No Android code, so it's easy to test. */
 data class HomeSummary(
@@ -113,6 +112,7 @@ object HomeMath {
 
         val mustPays = mustPays(tasks, month, zone)
         val thisMonth = entries.filter { YearMonth.from(it.date) == month }
+        val monthExpenses = thisMonth.filter { it.type == EntryType.EXPENSE }
 
         return HomeSummary(
             totalBalancePaisa = balances.sumOf { it.balancePaisa },
@@ -123,13 +123,14 @@ object HomeMath {
             tomorrowCount = open.count { it.dueDate == today.plusDays(1) },
             // Day one (nothing logged yet): opening balances were just typed, nothing to check (Figma)
             showBalanceCheck = needsCheck && !snoozed && entries.isNotEmpty(),
-            spending = spendingLimitPaisa?.let { spendingRoom(it, today, entries, mustPays, holdBackMustPays) },
+            spending = spendingLimitPaisa?.let { roomFrom(it, today, monthExpenses, mustPays, holdBackMustPays) },
             mustPays = mustPays,
             people = peopleTotals(debts),
-            recent = entries.sortedWith(compareByDescending<Entry> { it.date }.thenByDescending { it.id }).take(5),
-            monthOutPaisa = thisMonth.filter { it.type == EntryType.EXPENSE }.sumOf { it.amountPaisa },
+            // [entries] are newest first already (EntryDao.observeAll: date DESC, id DESC)
+            recent = entries.take(5),
+            monthOutPaisa = monthExpenses.sumOf { it.amountPaisa },
             monthInPaisa = thisMonth.filter { it.type == EntryType.INCOME }.sumOf { it.amountPaisa },
-            monthDays = dailySpending(today, entries),
+            monthDays = daysFrom(today, monthExpenses),
             isDayOne = entries.isEmpty(),
         )
     }
@@ -162,9 +163,12 @@ object HomeMath {
         )
     }
 
-    fun spendingRoom(limitPaisa: Long, today: LocalDate, entries: List<Entry>, mustPays: MustPays, holdBackMustPays: Boolean = true): SpendingRoom {
+    fun spendingRoom(limitPaisa: Long, today: LocalDate, entries: List<Entry>, mustPays: MustPays, holdBackMustPays: Boolean = true): SpendingRoom =
+        roomFrom(limitPaisa, today, expensesIn(YearMonth.from(today), entries), mustPays, holdBackMustPays)
+
+    /** [expenses] = this month's expenses only. */
+    private fun roomFrom(limitPaisa: Long, today: LocalDate, expenses: List<Entry>, mustPays: MustPays, holdBackMustPays: Boolean): SpendingRoom {
         val month = YearMonth.from(today)
-        val expenses = entries.filter { it.type == EntryType.EXPENSE && YearMonth.from(it.date) == month }
         val spent = expenses.sumOf { it.amountPaisa }
         val unpaid = mustPays.left.sumOf { it.amountPaisa ?: 0 }
         val leftMonth = limitPaisa - spent - (if (holdBackMustPays) unpaid else 0)
@@ -174,13 +178,12 @@ object HomeMath {
         val daysLeft = (lastDay.dayOfMonth - today.dayOfMonth + 1).toLong()
         val weekEnd = minOf(today.with(java.time.temporal.TemporalAdjusters.nextOrSame(java.time.DayOfWeek.SUNDAY)), lastDay)
         val daysThisWeek = (weekEnd.dayOfMonth - today.dayOfMonth + 1).toLong()
-        val byDay = expenses.groupBy { it.date.dayOfMonth }.mapValues { (_, list) -> list.sumOf { it.amountPaisa } }
         return SpendingRoom(
             leftThisMonthPaisa = leftMonth,
             // Whole rupees (rounded down): a share like 1,595.45 would show paisa nobody needs
             leftThisWeekPaisa = (leftMonth * daysThisWeek / daysLeft / 100 * 100).coerceAtLeast(0),
             unpaidMustPaysPaisa = unpaid,
-            days = (1..month.lengthOfMonth()).map { day -> if (day <= today.dayOfMonth) byDay[day] ?: 0L else null },
+            days = daysFrom(today, expenses),
             limitPaisa = limitPaisa,
             mustPaysCounted = holdBackMustPays && mustPays.total > 0,
         )
@@ -201,18 +204,14 @@ object HomeMath {
         }
     }
 
-    /** Spending per day of this month; days still to come are null. */
-    fun dailySpending(today: LocalDate, entries: List<Entry>): List<Long?> {
-        val month = YearMonth.from(today)
-        val byDay = entries.filter { it.type == EntryType.EXPENSE && YearMonth.from(it.date) == month }
-            .groupBy { it.date.dayOfMonth }.mapValues { (_, list) -> list.sumOf { it.amountPaisa } }
-        return (1..month.lengthOfMonth()).map { day -> if (day <= today.dayOfMonth) byDay[day] ?: 0L else null }
-    }
+    private fun expensesIn(month: YearMonth, entries: List<Entry>): List<Entry> =
+        entries.filter { it.type == EntryType.EXPENSE && YearMonth.from(it.date) == month }
 
-    /** 9 November → 21 days left → 3 weeks. Never less than 1, so the last days still get a week. */
-    fun weeksLeftInMonth(today: LocalDate): Int {
-        val daysLeft = YearMonth.from(today).lengthOfMonth() - today.dayOfMonth
-        return ceil(daysLeft / 7.0).toInt().coerceAtLeast(1)
+    /** Per-day totals of this month's [expenses]; days still to come are null. */
+    private fun daysFrom(today: LocalDate, expenses: List<Entry>): List<Long?> {
+        val byDay = LongArray(32)
+        for (e in expenses) byDay[e.date.dayOfMonth] += e.amountPaisa
+        return (1..YearMonth.from(today).lengthOfMonth()).map { day -> if (day <= today.dayOfMonth) byDay[day] else null }
     }
 
     fun peopleTotals(debts: List<DebtSummary>): PeopleTotals {

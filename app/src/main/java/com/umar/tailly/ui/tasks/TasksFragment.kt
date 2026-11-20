@@ -17,26 +17,22 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.umar.tailly.R
 import com.umar.tailly.app
-import com.umar.tailly.data.local.Frequency
 import com.umar.tailly.data.local.Task
 import com.umar.tailly.data.local.TaskList
 import com.umar.tailly.databinding.FragmentTasksBinding
-import com.umar.tailly.ui.common.AccountCards
+import com.umar.tailly.ui.common.DateText
 import com.umar.tailly.ui.common.Chips
-import com.umar.tailly.ui.common.MoneyFormat
+import com.umar.tailly.ui.common.Names
 import com.umar.tailly.ui.common.Routes
 import com.umar.tailly.ui.common.TaskRows
 import com.umar.tailly.ui.common.TaskTick
+import com.umar.tailly.ui.common.dp
 import com.umar.tailly.ui.common.driveStatusScrim
 import com.umar.tailly.ui.pickers.TaskPickers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.time.LocalTime
 import java.time.YearMonth
-import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
-import java.util.Locale
-import kotlin.math.roundToInt
 
 /**
  * Tasks tab (Figma "Tasks · Personal list" 180:2741, "New list, empty" 248:9996, "Completed open" 263:11846,
@@ -133,11 +129,6 @@ class TasksFragment : Fragment(R.layout.fragment_tasks) {
         val row = TaskRows.create(layoutInflater, binding.rows, task, meta, error, hidden = ui.hidden, showStar = true) {
             TaskTick.tick(this, binding.root, it)
         }
-        // TaskRows writes the amount with the money_in/money_out strings; write it again with the chosen currency
-        task.amountPaisa?.let { paisa ->
-            row.findViewById<android.widget.TextView>(R.id.taskAmount)?.text =
-                if (task.moneyIn) MoneyFormat.moneyIn(paisa, ui.hidden) else MoneyFormat.moneyOut(paisa, ui.hidden)
-        }
         row.setOnClickListener { Routes.editTask(this, task.id) }
         // Open top-level tasks can be dragged to a new place (long-press).
         if (task.parentId == null && task.completedAt == null) {
@@ -176,23 +167,17 @@ class TasksFragment : Fragment(R.layout.fragment_tasks) {
                 overdue -> ChronoUnit.DAYS.between(due, ui.today).toInt().let {
                     if (it == 1) getString(R.string.tasks_overdue_one_day) else getString(R.string.tasks_overdue_days, it)
                 }
-                due == ui.today -> getString(R.string.tasks_today)
-                due == ui.today.plusDays(1) -> getString(R.string.day_tomorrow)
-                YearMonth.from(due) == YearMonth.from(ui.today) -> due.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH))
-                else -> due.format(DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH))
+                // "Today", "Tomorrow", "Sat 14 Nov" this month, else "14 Dec"
+                else -> DateText.dayLabel(requireContext(), due, ui.today, withYesterday = false) {
+                    if (YearMonth.from(it) == YearMonth.from(ui.today)) DateText.weekday(it) else DateText.short(it)
+                }
             }
         }
-        task.dueTimeMinutes?.let { if (!overdue) parts += LocalTime.of(it / 60, it % 60).format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)) }
+        task.dueTimeMinutes?.let { if (!overdue) parts += DateText.time(it) }
         val subs = ui.subtasks[task.id].orEmpty()
         if (subs.isNotEmpty()) parts += getString(R.string.tasks_subtasks_done, subs.count { it.completedAt != null }, subs.size)
-        when (task.repeat) {
-            Frequency.MONTHLY -> parts += getString(R.string.repeat_monthly)
-            Frequency.WEEKLY -> parts += getString(R.string.repeat_weekly)
-            Frequency.DAILY -> parts += getString(R.string.repeat_daily)
-            Frequency.YEARLY -> parts += getString(R.string.repeat_yearly)
-            null -> {}
-        }
-        if (!overdue) task.accountId?.let { ui.accounts[it] }?.let { parts += AccountCards.shortName(it.name) }
+        task.repeat?.let { parts += getString(TaskFormat.repeatLabel(it)) }
+        if (!overdue) task.accountId?.let { ui.accounts[it] }?.let { parts += Names.firstWord(it.name) }
         return parts.joinToString(getString(R.string.dot_separator)) to overdue
     }
 
@@ -262,6 +247,4 @@ class TasksFragment : Fragment(R.layout.fragment_tasks) {
             }
         }
     }
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
 }

@@ -14,10 +14,11 @@ class TaskRepository(db: AppDatabase) {
 
     val lists: Flow<List<TaskList>> = tasks.observeLists()
 
-    fun tasksIn(listId: Long): Flow<List<Task>> = tasks.observeInList(listId)
-
     /** Every task in every list. */
     val allTasks: Flow<List<Task>> = tasks.observeAll()
+
+    /** One task, or null if it's gone. */
+    suspend fun get(id: Long): Task? = tasks.get(id)
 
     suspend fun addList(name: String): Long {
         require(name.isNotBlank()) { "List name is required" }

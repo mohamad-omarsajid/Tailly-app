@@ -24,14 +24,15 @@ import com.umar.tailly.app
 import com.umar.tailly.data.backup.Backup
 import com.umar.tailly.databinding.SettingsDrawerBinding
 import com.umar.tailly.databinding.SettingsRowBinding
+import com.umar.tailly.ui.common.DateText
 import com.umar.tailly.ui.common.MoneyFormat
 import com.umar.tailly.ui.common.Routes
+import com.umar.tailly.ui.common.dp
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.io.File
-import kotlin.math.roundToInt
 
 /**
  * The drawer (Figma "Drawer (avatar tap)" 168:5107), opened from Home's avatar via Routes.drawer.
@@ -88,8 +89,6 @@ class DrawerFragment : DialogFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        val d = resources.displayMetrics.density
-        fun dp(v: Int) = (v * d).roundToInt()
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.drawerScroll) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -164,14 +163,10 @@ class DrawerFragment : DialogFragment() {
         // "Hide amounts" (Home's eye button) hides the limit too: "PKR ••••"
         collectWhileStarted(combine(store.currency, store.spendingLimitPaisa, store.amountsHidden) { c, limit, hidden -> Triple(c, limit, hidden) }) { (c, limit, hidden) ->
             spendingRow.setValue(
-                when {
-                    limit == null -> off
-                    hidden -> c + MoneyFormat.NBSP + MoneyFormat.HIDDEN
-                    else -> SettingsUi.money(c, limit)
-                },
+                if (limit == null) off else MoneyFormat.withCode(MoneyFormat.amountOrHidden(limit, hidden), c),
             )
         }
-        collectWhileStarted(combine(store.nightReminder, store.nightReminderMinutes) { enabled, min -> if (enabled) SettingsUi.time(min) else off }) {
+        collectWhileStarted(combine(store.nightReminder, store.nightReminderMinutes) { enabled, min -> if (enabled) DateText.time(min) else off }) {
             nightRow.setValue(it)
         }
         collectWhileStarted(store.balanceCheckDay) { day ->
@@ -207,7 +202,7 @@ class DrawerFragment : DialogFragment() {
 
     private fun open(destination: Int) {
         if (closing) return
-        findNavController().navigate(destination, null, SettingsUi.slide)
+        findNavController().navigate(destination, null, Routes.slide)
     }
 
     private fun onAppLock() {

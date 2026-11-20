@@ -66,12 +66,6 @@ abstract class TaillySheet : BottomSheetDialogFragment() {
         get() = chrome.sheetHeader.isVisible
         set(value) { chrome.sheetHeader.isVisible = value }
 
-    /** Show the back caret (pickers opened from another sheet). */
-    fun showBack(onBack: () -> Unit) {
-        chrome.sheetBack.isVisible = true
-        chrome.sheetBack.setOnClickListener { onBack() }
-    }
-
     /** Optional header action left of the close X (e.g. dots-three, share). */
     fun headerAction(@DrawableRes icon: Int, description: String, onClick: () -> Unit) {
         chrome.sheetAction.isVisible = true

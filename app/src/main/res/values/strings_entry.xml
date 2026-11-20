@@ -31,7 +31,6 @@
     <string name="entry_note_balance_check">Balance check</string>
     <string name="entry_choose_person">Choose a person</string>
     <string name="entry_choose_person_meta">Tap to pick who</string>
-    <string name="entry_no_open_debt">Nothing to repay yet</string>
 
     <!-- Field keys -->
     <string name="entry_field_account">Account</string>

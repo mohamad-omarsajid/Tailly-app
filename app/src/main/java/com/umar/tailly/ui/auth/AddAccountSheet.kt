@@ -13,7 +13,7 @@ import com.umar.tailly.R
 import com.umar.tailly.databinding.AuthSheetAddAccountBinding
 import com.umar.tailly.ui.common.AmountKeypad
 import com.umar.tailly.ui.common.TaillySheet
-import kotlin.math.roundToInt
+import com.umar.tailly.ui.common.dp
 
 /**
  * First launch · Add account (opening balance), Figma 194:6310.
@@ -81,7 +81,7 @@ class AddAccountSheet : TaillySheet() {
     /** A small text dialog for the Name / Used for / Note keys. */
     private fun askText(label: Int, current: String, capFlag: Int, onDone: (String) -> Unit) {
         val ctx = requireContext()
-        val pad16 = (16 * resources.displayMetrics.density).roundToInt()
+        val pad16 = ctx.dp(16)
         val input = EditText(ctx).apply {
             setText(current)
             setSelection(current.length)
@@ -89,7 +89,7 @@ class AddAccountSheet : TaillySheet() {
             setTextAppearance(R.style.TextAppearance_Tailly_BodyLg)
             setBackgroundResource(R.drawable.auth_bg_field)
             setPadding(pad16 * 3 / 4, 0, pad16 * 3 / 4, 0)
-            minHeight = (54 * resources.displayMetrics.density).roundToInt()
+            minHeight = ctx.dp(54)
             if (android.os.Build.VERSION.SDK_INT >= 29) setTextCursorDrawable(R.drawable.auth_cursor)
         }
         val box = FrameLayout(ctx).apply {

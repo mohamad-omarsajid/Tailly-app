@@ -3,6 +3,7 @@ package com.umar.tailly.ui.entry
 import com.umar.tailly.data.local.DebtDirection
 import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.data.local.Frequency
+import com.umar.tailly.data.local.isRepayment
 import com.umar.tailly.data.people.DebtSummary
 import com.umar.tailly.data.people.InstallmentState
 import java.time.LocalDate
@@ -125,7 +126,7 @@ object EntryLogic {
             val after = balanceAfter(type, balance, amount)
             if (after < 0) return Helper.BelowZero(account, after)
         }
-        val repayment = type == EntryType.GOT_BACK || type == EntryType.PAID_BACK
+        val repayment = type.isRepayment
         return Helper.PersonNet(
             moneyIn = !moneyOut(type), account = account, firstName = firstName,
             netAfter = netAfter(type, net, amount), repayment = repayment, iWasOwed = net > 0,
@@ -174,17 +175,4 @@ object EntryLogic {
     /** The debt a person row talks about: the repayment target, else the first open one with a due date. */
     fun debtInFocus(personDebts: List<DebtSummary>): DebtSummary? =
         personDebts.filter { !it.isSettled }.sortedWith(compareBy({ it.nextDue?.dueDate ?: LocalDate.MAX }, { it.details.debt.id })).firstOrNull()
-
-    /** First word of a name ("Ali Raza" → "Ali"). */
-    fun firstName(name: String) = name.trim().substringBefore(' ')
-
-    /** "Ali Raza" → "AR", "Sara" → "SA". */
-    fun initials(name: String): String {
-        val parts = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        return when {
-            parts.isEmpty() -> "?"
-            parts.size == 1 -> parts[0].take(2).uppercase()
-            else -> (parts[0].take(1) + parts[1].take(1)).uppercase()
-        }
-    }
 }

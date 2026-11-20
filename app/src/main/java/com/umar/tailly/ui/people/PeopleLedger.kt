@@ -4,6 +4,7 @@ import com.umar.tailly.data.local.DebtDirection
 import com.umar.tailly.data.local.Entry
 import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.data.local.Person
+import com.umar.tailly.data.local.isRepayment
 import com.umar.tailly.data.people.DebtMath
 import com.umar.tailly.data.people.DebtSummary
 import com.umar.tailly.data.people.InstallmentState
@@ -68,7 +69,7 @@ class PersonLedger(val person: Person, val debts: List<DebtSummary>, val today: 
 
         /** Repayment entries of a debt, oldest first: the order money is shared across installments. */
         fun repayments(debt: DebtSummary): List<Entry> = debt.details.entries
-            .filter { it.type == EntryType.GOT_BACK || it.type == EntryType.PAID_BACK }
+            .filter { it.type.isRepayment }
             .sortedWith(compareBy({ it.date }, { it.id }))
 
         /** For each fully paid installment number: the repayment that finished it. */
@@ -109,21 +110,6 @@ class PersonLedger(val person: Person, val debts: List<DebtSummary>, val today: 
                 }
             }
             return result
-        }
-
-        /** "Ali Raza" → "AR", "bilal" → "B". */
-        fun initials(name: String): String = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-            .take(2).joinToString("") { it.first().uppercase() }
-
-        fun firstName(name: String): String = name.trim().substringBefore(' ')
-
-        /** "2,000" / "2000.5" → paisa. null when it isn't a positive amount. */
-        fun parsePaisa(text: String): Long? {
-            val clean = text.replace(",", "").replace(" ", "").trim()
-            if (clean.isEmpty()) return null
-            val value = clean.toBigDecimalOrNull() ?: return null
-            if (value.signum() <= 0) return null
-            return value.movePointRight(2).setScale(0, java.math.RoundingMode.HALF_UP).toLong()
         }
     }
 }

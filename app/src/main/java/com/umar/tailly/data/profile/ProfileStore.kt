@@ -162,9 +162,6 @@ class ProfileStore(context: Context) {
         }
     }
 
-    /** True once a PIN has been saved (App lock set up at least once). */
-    val hasPin: Flow<Boolean> = dataStore.data.map { it[Keys.PIN_HASH] != null }
-
     /** The lock screen shows only when App lock is on AND a PIN exists. */
     val lockRequired: Flow<Boolean> = dataStore.data.map { saved ->
         saved[Keys.PIN_HASH] != null && (saved[SettingKeys.APP_LOCK] ?: true)

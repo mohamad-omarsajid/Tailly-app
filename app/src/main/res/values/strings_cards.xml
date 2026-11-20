@@ -31,9 +31,6 @@
     <string name="cards_undo">Undo</string>
 
     <!-- Relative days for "Checked …" -->
-    <string name="cards_day_today">today</string>
-    <string name="cards_day_yesterday">yesterday</string>
-    <string name="cards_days_ago">%1$d days ago</string>
     <string name="cards_last_week">last week</string>
     <string name="cards_weeks_ago">%1$d weeks ago</string>
     <string name="cards_on_date">on %1$s</string>

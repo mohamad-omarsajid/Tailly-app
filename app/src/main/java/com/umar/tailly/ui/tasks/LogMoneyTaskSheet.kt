@@ -17,6 +17,7 @@ import com.umar.tailly.data.local.Frequency
 import com.umar.tailly.data.local.Task
 import com.umar.tailly.data.tasks.TaskRules
 import com.umar.tailly.databinding.TasksLogMoneyBinding
+import com.umar.tailly.ui.common.DateText
 import com.umar.tailly.ui.common.MoneyFormat
 import com.umar.tailly.ui.common.TaillySheet
 import com.umar.tailly.ui.pickers.MoneyPickers
@@ -99,7 +100,7 @@ class LogMoneyTaskSheet : TaillySheet() {
     private fun drawHeader() {
         val t = task ?: return
         val amount = TaskFormat.parsePaisa(b.logAmount.text.toString()) ?: t.amountPaisa ?: 0L
-        val pkr = TaskFormat.pkr(requireContext(), amount)
+        val pkr = MoneyFormat.money(amount)
         title = when {
             accountName == null -> getString(R.string.tasks_log_title_no_account, pkr)
             t.moneyIn -> getString(R.string.tasks_log_title_in, pkr, accountName)
@@ -163,7 +164,7 @@ class LogMoneyTaskSheet : TaillySheet() {
             personId = t.personId,
             title = t.title,
         )
-        val message = TaskRules.nextDue(t)?.let { getString(R.string.tasks_logged_next, t.title, TaskFormat.shortDate(it)) }
+        val message = TaskRules.nextDue(t)?.let { getString(R.string.tasks_logged_next, t.title, DateText.shortOrLong(it)) }
             ?: getString(R.string.tasks_logged, t.title)
         val failed = getString(R.string.tasks_log_failed)
         lifecycleScope.launch {
@@ -189,7 +190,7 @@ class LogMoneyTaskSheet : TaillySheet() {
         busy = true
         val app = requireContext().app
         val activity = requireActivity()
-        val message = TaskRules.nextDue(t)?.let { getString(R.string.tasks_skipped_next, t.title, TaskFormat.shortDate(it)) }
+        val message = TaskRules.nextDue(t)?.let { getString(R.string.tasks_skipped_next, t.title, DateText.shortOrLong(it)) }
             ?: getString(R.string.tasks_skipped, t.title)
         lifecycleScope.launch {
             // Skipped: it moves to its next date, but this month doesn't count it as paid

@@ -11,6 +11,7 @@ import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.data.local.Frequency
 import com.umar.tailly.data.local.Task
 import com.umar.tailly.data.money.InvalidEntryException
+import com.umar.tailly.data.money.MoneyMath
 import com.umar.tailly.data.money.MoneyRepository
 import com.umar.tailly.data.people.DebtMath
 import com.umar.tailly.data.people.OverpaymentException
@@ -86,7 +87,7 @@ class DatabaseTest {
         val balances = money.balances.first()
         assertEquals(5_000_00L, balances.first { it.account.id == cashId }.balancePaisa)
         assertEquals(-5_000_00L, balances.first { it.account.id == bankId }.balancePaisa)
-        assertEquals(0L, money.totalBalance.first())
+        assertEquals(0L, balances.sumOf { it.balancePaisa })
     }
 
     @Test
@@ -104,7 +105,7 @@ class DatabaseTest {
         money.addEntry(Entry(type = EntryType.EXPENSE, amountPaisa = 100, date = LocalDate.of(2026, 10, 31), accountId = cashId, categoryId = cat))
         money.addEntry(Entry(type = EntryType.EXPENSE, amountPaisa = 200, date = LocalDate.of(2026, 11, 1), accountId = cashId, categoryId = cat))
         money.addEntry(Entry(type = EntryType.EXPENSE, amountPaisa = 300, date = LocalDate.of(2026, 11, 30), accountId = cashId, categoryId = cat))
-        assertEquals(500L, money.totalsIn(YearMonth.of(2026, 11)).first().expensePaisa)
+        assertEquals(500L, MoneyMath.totals(money.entriesIn(YearMonth.of(2026, 11)).first()).expensePaisa)
     }
 
     // ---------- Debts ----------

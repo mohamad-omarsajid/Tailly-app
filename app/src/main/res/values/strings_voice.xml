@@ -24,8 +24,6 @@
     <string name="voice_stop">Stop listening</string>
     <string name="voice_speak_again">Speak again</string>
     <string name="voice_meta_task">Task</string>
-    <string name="voice_today">Today</string>
-    <string name="voice_tomorrow">Tomorrow</string>
     <string name="voice_type_expense">Expense</string>
     <string name="voice_type_income">Income</string>
     <string name="voice_type_lent">Lent</string>
@@ -98,8 +96,6 @@
     <string name="widget_today_name">Today</string>
     <string name="widget_today_desc">Overdue and due-today tasks</string>
     <string name="widget_total_balance">Total balance</string>
-    <string name="widget_currency">PKR</string>
-    <string name="widget_hidden_big">●●●●●●</string>
     <string name="widget_hidden_small">%1$s&#160;•••</string>
     <string name="widget_hidden_out">−%1$s&#160;•••</string>
     <string name="widget_hidden_in">+%1$s&#160;•••</string>

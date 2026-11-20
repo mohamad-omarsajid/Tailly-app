@@ -4,8 +4,8 @@ import android.view.View
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
+import com.umar.tailly.ui.common.dp
 import kotlin.math.max
-import kotlin.math.roundToInt
 
 /**
  * Edge-to-edge padding for the full-screen auth screens.
@@ -16,8 +16,6 @@ import kotlin.math.roundToInt
  * [glow] (artwork placed from the frame's top edge) moves down with the status bar too.
  */
 internal fun View.applyAuthInsets(gapAboveBottomDp: Int, glow: View? = null) {
-    val density = resources.displayMetrics.density
-    fun dp(v: Int) = (v * density).roundToInt()
     val startLeft = paddingLeft
     val startTop = paddingTop
     val startRight = paddingRight

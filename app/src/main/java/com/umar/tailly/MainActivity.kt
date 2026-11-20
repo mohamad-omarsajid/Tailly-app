@@ -16,6 +16,7 @@ import androidx.navigation.NavOptions
 import androidx.navigation.fragment.NavHostFragment
 import com.umar.tailly.databinding.ActivityMainBinding
 import com.umar.tailly.ui.common.TaillyNav
+import com.umar.tailly.ui.common.dp
 import com.umar.tailly.ui.voice.SmartAdd
 import com.umar.tailly.notify.TaillyLaunch
 import com.umar.tailly.security.AppLock
@@ -157,7 +158,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         // The bottom bar sits above the phone's gesture bar; the top scrim covers the status bar
-        val scrimExtra = (16 * resources.displayMetrics.density).toInt()
+        val scrimExtra = dp(16)
         ViewCompat.setOnApplyWindowInsetsListener(binding.bottomBar) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.updatePadding(bottom = bars.bottom)

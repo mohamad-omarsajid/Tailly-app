@@ -93,6 +93,8 @@ class VoiceWaveView @JvmOverloads constructor(
 
     private val path = Path()
     private val oval = RectF()
+    /** Scratch copy of [oval] for the inner shadows (onDraw must not allocate). */
+    private val shifted = RectF()
     private val clip = Path()
     private val inner = Path()
 
@@ -150,11 +152,13 @@ class VoiceWaveView @JvmOverloads constructor(
         canvas.save()
         canvas.clipPath(clip)
         // Inner orange glow at the bottom edge (shadow offset up 8)
-        inner.reset(); inner.addOval(RectF(oval).apply { offset(0f, -8 * dp) }, Path.Direction.CW)
+        shifted.set(oval); shifted.offset(0f, -8 * dp)
+        inner.reset(); inner.addOval(shifted, Path.Direction.CW)
         inner.fillType = Path.FillType.INVERSE_WINDING
         canvas.drawPath(inner, dropInnerOrange)
         // White highlight on the top-left inner edge (offset 5, 6)
-        inner.reset(); inner.addOval(RectF(oval).apply { offset(5 * dp, 6 * dp) }, Path.Direction.CW)
+        shifted.set(oval); shifted.offset(5 * dp, 6 * dp)
+        inner.reset(); inner.addOval(shifted, Path.Direction.CW)
         inner.fillType = Path.FillType.INVERSE_WINDING
         canvas.drawPath(inner, dropInnerWhite)
         canvas.restore()

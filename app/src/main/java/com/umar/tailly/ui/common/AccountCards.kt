@@ -9,7 +9,6 @@ import com.umar.tailly.data.local.AccountColour
 import com.umar.tailly.data.money.AccountBalance
 import com.umar.tailly.databinding.ViewAccountCardBinding
 import java.time.LocalDate
-import kotlin.math.roundToInt
 
 /** Builds AccountCard views (Figma 33:188) for Home's card stack and the Cards screen. */
 object AccountCards {
@@ -19,7 +18,7 @@ object AccountCards {
 
     fun fillStack(stack: FrameLayout, accounts: List<AccountBalance>, today: LocalDate, hidden: Boolean) {
         stack.removeAllViews()
-        val step = (STACK_STEP_DP * stack.resources.displayMetrics.density).roundToInt()
+        val step = stack.dp(STACK_STEP_DP)
         accounts.take(4).forEachIndexed { index, balance ->
             val card = bind(LayoutInflater.from(stack.context), stack, balance, today, hidden)
             val params = FrameLayout.LayoutParams(card.layoutParams).apply { topMargin = index * step }
@@ -43,7 +42,7 @@ object AccountCards {
         b.cardBalance.text = if (hidden) MoneyFormat.money(0, hidden = true) else MoneyFormat.signedMoney(balance.balancePaisa)
         b.cardNumber.text = account.numberLabel
         b.cardChecked.text = account.lastCheckedOn?.let {
-            ctx.getString(R.string.checked_on, RelativeDays.ago(ctx, it, today))
+            ctx.getString(R.string.checked_on, DateText.daysAgo(ctx, it, today))
         }.orEmpty()
 
         // Light colours (teal) use dark ink so text stays readable
@@ -60,6 +59,6 @@ object AccountCards {
         AccountColour.TEAL -> R.drawable.card_art_teal
     }
 
-    /** "Meezan Bank" → "Meezan": the short name rows use ("Freelance · Meezan"). */
-    fun shortName(name: String): String = name.trim().substringBefore(' ')
+    /** "Meezan Bank" → "Meezan". Kept for widget/ and notify/; UI code calls [Names.firstWord]. */
+    fun shortName(name: String): String = Names.firstWord(name)
 }

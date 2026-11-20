@@ -9,9 +9,14 @@ import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.data.people.DebtMath
 import com.umar.tailly.data.people.OverpaymentException
 import androidx.room.withTransaction
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.shareIn
+import java.time.LocalDate
 import java.time.YearMonth
 
 /** Thrown when someone tries to save an entry that breaks the rules in EntryRules. */
@@ -33,6 +38,9 @@ class MoneyRepository(private val db: AppDatabase) {
     private val entries = db.entryDao()
     private val debtDao = db.debtDao()
 
+    /** Lives as long as the repository (one per app): runs the shared query below. */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     // ── Reading ──
 
     val activeAccounts: Flow<List<Account>> = accounts.observeActive()
@@ -42,28 +50,29 @@ class MoneyRepository(private val db: AppDatabase) {
     /** All categories, for looking up names of old entries. */
     val allCategories: Flow<List<Category>> = categories.observeAll()
 
-    /** Every entry, newest first. */
+    /**
+     * Every entry, newest first. One query shared by every screen watching it (Home, Cards...).
+     * It stops 5 s after the last one leaves and forgets the list then, so nobody starts from an old copy.
+     */
     val allEntries: Flow<List<Entry>> = entries.observeAll()
+        .shareIn(scope, SharingStarted.WhileSubscribed(5_000, 0), replay = 1)
 
     fun entriesIn(month: YearMonth): Flow<List<Entry>> =
         entries.observeBetween(month.atDay(1), month.atEndOfMonth())
 
-    /** Each account's balance, recalculated whenever an account or entry changes. */
+    /** The first day anything was logged, null when nothing is. */
+    val firstEntryDate: Flow<LocalDate?> = entries.observeFirstDate()
+
+    /**
+     * Each account's balance, recalculated whenever an account or entry changes.
+     * The database adds the amounts up, so this never loads every entry.
+     */
     val balances: Flow<List<AccountBalance>> =
-        combine(accounts.observeActive(), entries.observeAll()) { accountList, allEntries ->
-            MoneyMath.balances(accountList, allEntries)
-        }
+        combine(accounts.observeActive(), entries.observeSums()) { list, sums -> MoneyMath.balancesFromSums(list, sums) }
 
     /** Balances of every account, archived ones too (editing an old entry must keep its account). */
     val allBalances: Flow<List<AccountBalance>> =
-        combine(accounts.observeAll(), entries.observeAll()) { accountList, allEntries ->
-            MoneyMath.balances(accountList, allEntries)
-        }
-
-    /** Cash + Bank together. */
-    val totalBalance: Flow<Long> = balances.map { list -> list.sumOf { it.balancePaisa } }
-
-    fun totalsIn(month: YearMonth): Flow<Totals> = entriesIn(month).map { MoneyMath.totals(it) }
+        combine(accounts.observeAll(), entries.observeSums()) { list, sums -> MoneyMath.balancesFromSums(list, sums) }
 
     // ── Writing ──
 
@@ -142,7 +151,4 @@ class MoneyRepository(private val db: AppDatabase) {
         categories.delete(category)
         true
     }
-
-    suspend fun setOpeningBalance(account: Account, openingBalancePaisa: Long) =
-        accounts.update(account.copy(openingBalancePaisa = openingBalancePaisa))
 }

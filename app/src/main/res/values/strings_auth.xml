@@ -89,9 +89,6 @@
     <string name="auth_icon_bank">Bank</string>
     <string name="auth_icon_wallet">Wallet</string>
     <string name="auth_icon_card">Card</string>
-    <string name="auth_used_for_daily">Daily spending</string>
-    <string name="auth_used_for_salary">Salary and bills</string>
-    <string name="auth_used_for_savings">Savings</string>
     <string name="auth_dialog_save">Save</string>
     <string name="auth_dialog_cancel">Cancel</string>
 

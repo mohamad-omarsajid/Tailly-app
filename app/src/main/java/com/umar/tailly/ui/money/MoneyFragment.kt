@@ -22,6 +22,7 @@ import com.umar.tailly.app
 import com.umar.tailly.data.local.CategoryKind
 import com.umar.tailly.databinding.FragmentMoneyBinding
 import com.umar.tailly.ui.common.EntryRows
+import com.umar.tailly.ui.common.dp
 import com.umar.tailly.ui.common.Routes
 import com.umar.tailly.ui.entry.EntryActions
 import com.umar.tailly.ui.common.Chips
@@ -250,6 +251,4 @@ class MoneyFragment : Fragment(R.layout.fragment_money) {
         }, LinearLayout.LayoutParams(dp(16), dp(16)).apply { marginStart = dp(12) })
         row.addView(chip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
     }
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
 }

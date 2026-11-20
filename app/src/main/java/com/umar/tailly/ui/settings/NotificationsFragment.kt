@@ -10,6 +10,7 @@ import com.google.android.material.timepicker.TimeFormat
 import com.umar.tailly.R
 import com.umar.tailly.app
 import com.umar.tailly.databinding.SettingsNotificationsBinding
+import com.umar.tailly.ui.common.DateText
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -41,7 +42,7 @@ class NotificationsFragment : Fragment(R.layout.settings_notifications) {
         collectWhileStarted(store.notifyMoneyTasks) { binding.moneyTasks.show(it) }
         collectWhileStarted(store.notifyBalanceCheck) { binding.balanceCheck.show(it) }
         collectWhileStarted(store.nightReminder) { binding.night.show(it) }
-        collectWhileStarted(store.nightReminderMinutes) { binding.timeRow.setValue(SettingsUi.time(it)) }
+        collectWhileStarted(store.nightReminderMinutes) { binding.timeRow.setValue(DateText.time(it)) }
     }
 
     override fun onDestroyView() {

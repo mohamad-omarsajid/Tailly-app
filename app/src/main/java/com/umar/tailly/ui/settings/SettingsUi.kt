@@ -17,7 +17,6 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
 import com.umar.tailly.R
@@ -28,31 +27,14 @@ import com.umar.tailly.databinding.SettingsRowBinding
 import com.umar.tailly.databinding.SettingsSwitchCardBinding
 import com.umar.tailly.databinding.ViewScreenTopBarBinding
 import com.umar.tailly.ui.common.Icons
-import com.umar.tailly.ui.common.MoneyFormat
+import com.umar.tailly.ui.common.dp
 import com.umar.tailly.ui.common.driveStatusScrim
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import java.time.LocalTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
-import kotlin.math.roundToInt
 
 /** Small shared pieces for the Settings screens (Figma SettingsGroup / SettingsRow / Switch / Radio / Alert). */
 internal object SettingsUi {
-
-    /** Same slide as Routes uses between screens. */
-    val slide: NavOptions = NavOptions.Builder()
-        .setEnterAnim(R.anim.slide_in_right).setExitAnim(R.anim.fade_out)
-        .setPopEnterAnim(R.anim.fade_in).setPopExitAnim(R.anim.slide_out_right)
-        .build()
-
-    /** 21:30 → "9:30 PM". */
-    fun time(minutes: Int): String =
-        LocalTime.of((minutes / 60) % 24, minutes % 60).format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH))
-
-    /** "PKR 40,000" with a non-breaking space. */
-    fun money(currency: String, paisa: Long): String = currency + " " + MoneyFormat.amount(paisa)
 
     /** A category's icon: the saved name (ic_<name>), else by its name like everywhere else. */
     @DrawableRes
@@ -173,8 +155,6 @@ internal fun ViewScreenTopBarBinding.settings(fragment: Fragment, title: CharSeq
  * goes on [bottom] (a pinned button block) or on the scroll view.
  */
 internal fun Fragment.settingsInsets(scroll: NestedScrollView, content: View, bottom: View? = null, bottomDp: Int = 12) {
-    val d = resources.displayMetrics.density
-    fun dp(v: Int) = (v * d).roundToInt()
     ViewCompat.setOnApplyWindowInsetsListener(scroll) { _, insets ->
         val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
         val status = insets.getInsets(WindowInsetsCompat.Type.statusBars()).top

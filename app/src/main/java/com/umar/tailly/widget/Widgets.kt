@@ -327,7 +327,7 @@ object Widgets {
             ACTION_TICK -> {
                 if (app.profileStore.appLockEnabled.first()) return
                 val id = intent.getLongExtra(EXTRA_TASK, -1L)
-                val task = app.taskRepository.allTasks.first().firstOrNull { it.id == id }
+                val task = app.taskRepository.get(id)
                 if (task != null && task.completedAt == null && task.amountPaisa == null) {
                     app.taskRepository.tick(task)
                     Reminders.rescheduleAll(ctx)

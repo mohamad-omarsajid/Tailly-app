@@ -54,8 +54,8 @@ object MoneyFormat {
     fun signedMoney(paisa: Long, hidden: Boolean = false): String =
         if (paisa < 0) moneyOut(paisa, hidden) else money(paisa, hidden)
 
-    /** Puts the current code before already formatted text: "1,500" → "PKR 1,500". */
-    fun withCode(text: String): String = "$currency$NBSP$text"
+    /** Puts [code] (the current one unless given) before already formatted text: "1,500" → "PKR 1,500". */
+    fun withCode(text: String, code: String = currency): String = "$code$NBSP$text"
 
     /** Stand-in when "Hide amounts" is on. */
     const val HIDDEN = "••••"

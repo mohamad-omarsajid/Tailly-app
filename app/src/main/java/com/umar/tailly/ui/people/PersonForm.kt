@@ -13,7 +13,9 @@ import com.umar.tailly.R
 import com.umar.tailly.data.local.DebtDirection
 import com.umar.tailly.databinding.PeopleFormBinding
 import com.umar.tailly.ui.common.MoneyFormat
-import kotlin.math.roundToInt
+import com.umar.tailly.ui.common.Names
+import com.umar.tailly.ui.tasks.TaskFormat
+import com.umar.tailly.ui.common.dp
 
 /** What the form collected. [opening] null = "Nothing between us". */
 data class PersonFormResult(val name: String, val phone: String, val opening: DebtDirection?, val amountPaisa: Long)
@@ -65,11 +67,10 @@ class PersonForm(private val b: PeopleFormBinding, private val editing: Boolean)
         select(null)
 
         // Edge to edge: status bar above the top bar; nav bar or keyboard under Save
-        val density = ctx.resources.displayMetrics.density
         ViewCompat.setOnApplyWindowInsetsListener(b.formRoot) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
-            b.formContent.updatePadding(top = bars.top + (20 * density).roundToInt())
-            b.formBottom.updatePadding(bottom = bars.bottom + (12 * density).roundToInt())
+            b.formContent.updatePadding(top = bars.top + ctx.dp(20))
+            b.formBottom.updatePadding(bottom = bars.bottom + ctx.dp(12))
             insets
         }
     }
@@ -92,7 +93,7 @@ class PersonForm(private val b: PeopleFormBinding, private val editing: Boolean)
     }
 
     private fun refreshLabels() {
-        val first = PersonLedger.firstName(b.nameField.text.toString())
+        val first = Names.firstWord(b.nameField.text.toString())
         b.owedMeText.text = ctx.getString(R.string.people_they_owed_me, first.ifBlank { ctx.getString(R.string.people_they) })
         b.iOwedText.text = ctx.getString(R.string.people_i_owed_them, first.ifBlank { ctx.getString(R.string.people_them) })
         val who = first.ifBlank { ctx.getString(R.string.people_them) }
@@ -107,7 +108,7 @@ class PersonForm(private val b: PeopleFormBinding, private val editing: Boolean)
     fun result(): PersonFormResult? {
         val name = b.nameField.text.toString().trim()
         if (name.isEmpty()) return error(ctx.getString(R.string.people_name_required))
-        val amount = if (opening != null) PersonLedger.parsePaisa(b.amountField.text.toString()) else 0L
+        val amount = if (opening != null) TaskFormat.parsePaisa(b.amountField.text.toString()) else 0L
         if (opening != null && amount == null) return error(ctx.getString(R.string.people_amount_required))
         // Repayments already sit on the opening balance: it can't flip sides or drop below them
         if (repaidOnOpening > 0 && (opening != openingDirection || (amount ?: 0) < repaidOnOpening)) {

@@ -73,7 +73,6 @@
     <string name="people_repayment_saved">Repayment saved.</string>
     <string name="people_repayment_saved_clear">Repayment saved. No longer overdue.</string>
     <string name="people_entry_saved">Entry saved.</string>
-    <string name="people_undo">Undo</string>
     <string name="people_archived">%1$s archived.</string>
     <string name="people_deleted">%1$s removed.</string>
 

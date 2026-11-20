@@ -93,7 +93,6 @@
     <string name="tasks_empty_list_message">Add a task with +, or type it in the box on Home. Tasks with an amount become money tasks.</string>
     <string name="tasks_add_a_task">Add a task</string>
     <string name="tasks_subtitle_nothing_open">%1$s · nothing open</string>
-    <string name="tasks_reordered">Order saved</string>
 
     <!-- Pickers (269:12836, 269:13373, 269:13516, 269:14463) -->
     <string name="picker_task_due_title">Due date</string>

@@ -24,6 +24,7 @@ import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.databinding.BalanceCheckBinding
 import com.umar.tailly.databinding.ItemEntryRowBinding
 import com.umar.tailly.ui.common.AccountCards
+import com.umar.tailly.ui.common.dp
 import com.umar.tailly.ui.common.MoneyFormat
 import com.umar.tailly.ui.common.Routes
 import com.umar.tailly.ui.common.driveStatusScrim
@@ -31,7 +32,6 @@ import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /**
  * Balance check (Figma "9 · Balance check"): one step per active account, then All checked.
@@ -268,6 +268,4 @@ class BalanceCheckFragment : Fragment(R.layout.balance_check) {
         if (named != 0) return named
         return if (account.type == AccountType.CASH) R.drawable.ic_money else R.drawable.ic_bank
     }
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
 }

@@ -21,6 +21,7 @@ import com.umar.tailly.data.local.Category
 import com.umar.tailly.data.local.CategoryKind
 import com.umar.tailly.databinding.SettingsCategoriesBinding
 import com.umar.tailly.databinding.SettingsCategoryRowBinding
+import com.umar.tailly.ui.common.Routes
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -51,7 +52,7 @@ class CategoriesFragment : Fragment(R.layout.settings_categories) {
             findNavController().navigate(
                 R.id.settingsCategoryEditFragment,
                 bundleOf("categoryId" to -1L, "kind" to kind.value.name),
-                SettingsUi.slide,
+                Routes.slide,
             )
         }
         binding.topBar.topAction.contentDescription = getString(R.string.settings_new_category)
@@ -178,7 +179,7 @@ class CategoriesFragment : Fragment(R.layout.settings_categories) {
                 findNavController().navigate(
                     R.id.settingsCategoryEditFragment,
                     bundleOf("categoryId" to c.id, "kind" to c.kind.name),
-                    SettingsUi.slide,
+                    Routes.slide,
                 )
             }
         }

@@ -8,6 +8,7 @@ import androidx.lifecycle.lifecycleScope
 import com.umar.tailly.R
 import com.umar.tailly.app
 import com.umar.tailly.databinding.SettingsSpendingRoomBinding
+import com.umar.tailly.ui.common.MoneyFormat
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -44,7 +45,7 @@ class SpendingRoomFragment : Fragment(R.layout.settings_spending_room) {
             binding.noLimit.root.isSelected = limit == null
             binding.monthly.root.isSelected = limit != null
             binding.limitRow.root.isVisible = limit != null
-            if (limit != null) binding.limitRow.setValue(SettingsUi.money(currency, limit))
+            if (limit != null) binding.limitRow.setValue(MoneyFormat.withCode(MoneyFormat.amount(limit), currency))
         }
         collectWhileStarted(store.holdBackMustPays) { binding.holdBack.show(it) }
     }

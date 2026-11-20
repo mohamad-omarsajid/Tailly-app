@@ -17,9 +17,9 @@ import com.umar.tailly.app
 import com.umar.tailly.data.local.Category
 import com.umar.tailly.data.local.CategoryKind
 import com.umar.tailly.databinding.SettingsCategoryEditBinding
+import com.umar.tailly.ui.common.dp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 /**
  * Settings · Edit category (220:7742) and New category (269:14565).
@@ -92,8 +92,6 @@ class CategoryEditFragment : Fragment(R.layout.settings_category_edit) {
     /** 36dp orange circle for the selected icon, 38dp charcoal for the others; 16dp icons, 10 apart. */
     private fun drawIcons() {
         val ctx = requireContext()
-        val d = resources.displayMetrics.density
-        fun dp(v: Int) = (v * d).roundToInt()
         // Figma order; a category's own icon from outside the set goes first
         val set = SettingsUi.categoryIcons
         val names = if (selectedIcon in set) set else listOf(selectedIcon) + set

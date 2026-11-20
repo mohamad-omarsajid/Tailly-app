@@ -15,7 +15,8 @@ import java.time.YearMonth
  */
 object Routes {
 
-    private val slide = NavOptions.Builder()
+    /** The slide every pushed screen uses (Settings, Edit account, Edit person...). */
+    val slide: NavOptions = NavOptions.Builder()
         .setEnterAnim(R.anim.slide_in_right).setExitAnim(R.anim.fade_out)
         .setPopEnterAnim(R.anim.fade_in).setPopExitAnim(R.anim.slide_out_right)
         .build()

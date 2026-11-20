@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.tasks
 
+import com.umar.tailly.ui.common.dpF
 import android.content.Context
 import android.util.AttributeSet
 import android.view.MotionEvent
@@ -39,7 +40,7 @@ class TaskDragList @JvmOverloads constructor(context: Context, attrs: AttributeS
         startY = lastY
         savedBackground = row.background
         row.setBackgroundResource(R.drawable.tasks_bg_dragging)
-        row.translationZ = 8 * resources.displayMetrics.density
+        row.translationZ = dpF(8f)
         row.rotation = -1.5f
         row.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
         parent?.requestDisallowInterceptTouchEvent(true)

@@ -117,6 +117,18 @@ interface EntryDao {
     @Query("SELECT * FROM entries WHERE id = :id")
     suspend fun get(id: Long): Entry?
 
+    /** One entry, kept up to date (null once it's deleted). */
+    @Query("SELECT * FROM entries WHERE id = :id")
+    fun observe(id: Long): Flow<Entry?>
+
+    /** The first day anything was logged; null when nothing is. */
+    @Query("SELECT MIN(date) FROM entries")
+    fun observeFirstDate(): Flow<LocalDate?>
+
+    /** Amounts added up per account, destination and type: all balances need, without loading every entry. */
+    @Query("SELECT accountId, toAccountId, type, SUM(amountPaisa) AS amountPaisa FROM entries GROUP BY accountId, toAccountId, type")
+    fun observeSums(): Flow<List<EntrySum>>
+
     /** Newest first. Same date? The one added later comes first. */
     @Query("SELECT * FROM entries ORDER BY date DESC, id DESC")
     fun observeAll(): Flow<List<Entry>>
@@ -131,6 +143,14 @@ interface EntryDao {
     @Query("SELECT * FROM entries WHERE debtId = :debtId ORDER BY date, id")
     suspend fun getForDebt(debtId: Long): List<Entry>
 }
+
+/** A query result, not a table: the total of every entry sharing one account, destination and type. */
+data class EntrySum(
+    val accountId: Long,
+    val toAccountId: Long?,
+    val type: EntryType,
+    val amountPaisa: Long,
+)
 
 /** A debt together with its installments and every entry linked to it. */
 data class DebtWithDetails(
@@ -233,8 +253,4 @@ interface TaskDao {
     /** Every task in every list (Home's Today card and Must-pays look across lists). */
     @Query("SELECT * FROM tasks ORDER BY sortOrder, id")
     fun observeAll(): Flow<List<Task>>
-
-    /** All tasks in a list, including subtasks. Not done first, then by order. */
-    @Query("SELECT * FROM tasks WHERE listId = :listId ORDER BY completedAt IS NOT NULL, sortOrder, id")
-    fun observeInList(listId: Long): Flow<List<Task>>
 }

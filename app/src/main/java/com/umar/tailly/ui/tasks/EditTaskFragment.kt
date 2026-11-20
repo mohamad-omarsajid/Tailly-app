@@ -18,7 +18,10 @@ import com.umar.tailly.data.local.CategoryKind
 import com.umar.tailly.data.local.Task
 import com.umar.tailly.databinding.TasksEditTaskBinding
 import com.umar.tailly.databinding.TasksSettingsRowBinding
+import com.umar.tailly.ui.common.DateText
+import com.umar.tailly.ui.common.MoneyFormat
 import com.umar.tailly.ui.common.TaskRows
+import com.umar.tailly.ui.common.dp
 import com.umar.tailly.ui.entry.EntryUi
 import com.umar.tailly.ui.common.driveStatusScrim
 import com.umar.tailly.ui.pickers.MoneyPickers
@@ -183,14 +186,14 @@ class EditTaskFragment : Fragment(R.layout.tasks_edit_task) {
         val none = getString(R.string.tasks_edit_none)
         drawStar()
         b.rowDue.rowValue.text = t.dueDate?.let { TaskFormat.rowDate(ctx, it) } ?: none
-        b.rowTime.rowValue.text = t.dueTimeMinutes?.let { TaskFormat.time(it) } ?: none
+        b.rowTime.rowValue.text = t.dueTimeMinutes?.let { DateText.time(it) } ?: none
         b.rowRepeat.rowValue.text = t.repeat?.let { getString(TaskFormat.repeatLabel(it)) } ?: getString(R.string.picker_task_never)
         b.rowReminder.rowValue.setText(TaskPickers.reminderLabel(t.reminder))
         b.editSwitch.setImageResource(if (hasAmount) R.drawable.tasks_switch_on else R.drawable.tasks_switch_off)
         b.editHasAmount.contentDescription = getString(R.string.tasks_edit_has_amount)
         b.editHasAmount.isSelected = hasAmount
         b.editMoney.isVisible = hasAmount
-        b.rowAmount.rowValue.text = t.amountPaisa?.let { TaskFormat.pkr(ctx, it) } ?: none
+        b.rowAmount.rowValue.text = t.amountPaisa?.let { MoneyFormat.money(it) } ?: none
         b.rowType.rowValue.setText(if (t.moneyIn) R.string.tasks_income else R.string.tasks_expense)
         // Names need the database
         val app = ctx.app
@@ -219,7 +222,7 @@ class EditTaskFragment : Fragment(R.layout.tasks_edit_task) {
                 sub.dueDate == null -> ""
                 sub.dueDate == today -> getString(R.string.tasks_today)
                 sub.dueDate == today.plusDays(1) -> getString(R.string.day_tomorrow)
-                else -> TaskFormat.chipDate(sub.dueDate)
+                else -> DateText.shortOrLong(sub.dueDate)
             }
             val row = TaskRows.create(layoutInflater, binding.editSubtasks, sub.copy(parentId = null), meta,
                 metaIsError = sub.completedAt == null && sub.dueDate != null && sub.dueDate < today, hidden = false, showStar = false) {
@@ -282,6 +285,4 @@ class EditTaskFragment : Fragment(R.layout.tasks_edit_task) {
             }
         }
     }
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 }

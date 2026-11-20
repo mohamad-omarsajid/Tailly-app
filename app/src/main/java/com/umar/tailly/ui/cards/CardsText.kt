@@ -7,12 +7,9 @@ import com.umar.tailly.R
 import com.umar.tailly.data.local.Account
 import com.umar.tailly.data.local.AccountColour
 import com.umar.tailly.data.local.AccountType
+import com.umar.tailly.ui.common.DateText
 import com.umar.tailly.ui.common.MoneyFormat
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
-import java.util.Locale
-import kotlin.math.abs
 
 /** Icons, colours and the small lines of text the Cards area shows for an account. */
 object CardsText {
@@ -53,28 +50,17 @@ object CardsText {
     /** Cash for the money icon; everything else is an account at a bank or wallet app. */
     fun typeFor(icon: String): AccountType = if (icon == "money") AccountType.CASH else AccountType.BANK
 
-    /** "today", "yesterday", "3 days ago", "last week", "3 weeks ago", "on 2 Oct". */
-    fun ago(ctx: Context, day: LocalDate, today: LocalDate): String =
-        when (val days = ChronoUnit.DAYS.between(day, today).toInt()) {
-            in Int.MIN_VALUE..0 -> ctx.getString(R.string.cards_day_today)
-            1 -> ctx.getString(R.string.cards_day_yesterday)
-            in 2..6 -> ctx.getString(R.string.cards_days_ago, days)
-            in 7..13 -> ctx.getString(R.string.cards_last_week)
-            in 14..30 -> ctx.getString(R.string.cards_weeks_ago, days / 7)
-            else -> ctx.getString(R.string.cards_on_date, day.format(DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)))
-        }
-
     /** Account row meta on Money › Accounts: "Checked 3 days ago", or the below-zero warning. */
     fun rowMeta(ctx: Context, account: Account, balancePaisa: Long, today: LocalDate): String = when {
         balancePaisa < 0 -> ctx.getString(R.string.cards_below_zero)
         account.lastCheckedOn == null -> ctx.getString(R.string.cards_never_checked)
-        else -> ctx.getString(R.string.cards_checked, ago(ctx, account.lastCheckedOn, today))
+        else -> ctx.getString(R.string.cards_checked, DateText.daysAgo(ctx, account.lastCheckedOn, today, weeks = true))
     }
 
     /** "Matched your bank app 3 days ago" (bank), "Matched your app today" (wallet apps), "Counted yesterday" (cash). */
     fun lastCheck(ctx: Context, account: Account, today: LocalDate): String {
         val day = account.lastCheckedOn ?: return ctx.getString(R.string.cards_never_checked)
-        val ago = ago(ctx, day, today)
+        val ago = DateText.daysAgo(ctx, day, today, weeks = true)
         return when (iconName(account)) {
             "bank" -> ctx.getString(R.string.cards_matched_bank, ago)
             "money", "house" -> ctx.getString(R.string.cards_counted, ago)

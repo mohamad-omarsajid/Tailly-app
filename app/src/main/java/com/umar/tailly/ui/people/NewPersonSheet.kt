@@ -20,6 +20,7 @@ import com.google.android.material.snackbar.Snackbar
 import com.umar.tailly.R
 import com.umar.tailly.app
 import com.umar.tailly.databinding.PeopleFormBinding
+import com.umar.tailly.ui.common.Names
 import kotlinx.coroutines.launch
 
 /**
@@ -94,7 +95,7 @@ class NewPersonSheet : DialogFragment() {
                 nav.previousBackStackEntry?.savedStateHandle?.set("newPersonId", id)
                 nav.navigateUp()
             } else {
-                PeopleEvents.postMessage(id, getString(R.string.people_added, PersonLedger.firstName(r.name)))
+                PeopleEvents.postMessage(id, getString(R.string.people_added, Names.firstWord(r.name)))
                 nav.navigate(
                     R.id.nav_person,
                     bundleOf("personId" to id),

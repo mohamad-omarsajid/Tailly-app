@@ -30,6 +30,9 @@ enum class EntryType(val balanceSign: Int) {
     ADJUSTMENT_OUT(-1),
 }
 
+/** Money coming back on a debt: "I got back" or "I paid back" (not the original lending/borrowing). */
+val EntryType.isRepayment: Boolean get() = this == EntryType.GOT_BACK || this == EntryType.PAID_BACK
+
 /** Which way a debt goes. */
 enum class DebtDirection {
     LENT,      // they owe me

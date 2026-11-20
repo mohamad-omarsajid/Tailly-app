@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.auth
 
+import com.umar.tailly.ui.common.dpF
 import android.animation.ObjectAnimator
 import android.view.HapticFeedbackConstants
 import android.view.View
@@ -98,7 +99,7 @@ class PinPad(
     fun showError() {
         digits.clear()
         isError = true
-        val distance = 12 * dotsBinding.root.resources.displayMetrics.density
+        val distance = dotsBinding.root.dpF(12f)
         ObjectAnimator.ofFloat(dotsBinding.root, View.TRANSLATION_X, 0f, -distance, distance, -distance, distance, 0f)
             .setDuration(350)
             .start()

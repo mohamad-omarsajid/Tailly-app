@@ -27,6 +27,7 @@ import com.umar.tailly.databinding.PickerRadioRowBinding
 import com.umar.tailly.databinding.PickerSheetBinding
 import com.umar.tailly.databinding.PickerTextBinding
 import com.umar.tailly.ui.common.TaillySheet
+import com.umar.tailly.ui.common.dp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -56,7 +57,7 @@ abstract class EntryPickerSheet : TaillySheet() {
     protected fun padBottom(space: View, base: Int = 32) {
         ViewCompat.setOnApplyWindowInsetsListener(space) { v, insets ->
             val bottom = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
-            v.updateLayoutParams { height = maxOf(EntryUi.dp(v.context, base), bottom + EntryUi.dp(v.context, 8)) }
+            v.updateLayoutParams { height = maxOf(v.dp(base), bottom + v.dp(8)) }
             insets
         }
     }
@@ -91,7 +92,7 @@ class RadioPickerSheet : EntryPickerSheet() {
             row.optionRadio.setImageResource(if (i == selected) R.drawable.picker_radio_on else R.drawable.picker_radio_off)
             row.root.isSelected = i == selected
             row.root.setOnClickListener { onPick?.invoke(i); dismiss() }
-            if (i > 0) (row.root.layoutParams as LinearLayout.LayoutParams).topMargin = EntryUi.dp(requireContext(), 8)
+            if (i > 0) (row.root.layoutParams as LinearLayout.LayoutParams).topMargin = requireContext().dp(8)
             b.options.addView(row.root)
         }
     }
@@ -135,11 +136,11 @@ class CategoryPickerSheet : EntryPickerSheet() {
                 tile.tileLabel.text = t.label
                 tile.root.contentDescription = t.label
                 tile.root.setOnClickListener { t.onClick() }
-                if (i > 0) (tile.root.layoutParams as LinearLayout.LayoutParams).marginStart = EntryUi.dp(ctx, 10)
+                if (i > 0) (tile.root.layoutParams as LinearLayout.LayoutParams).marginStart = ctx.dp(10)
                 row.addView(tile.root)
             }
             b.options.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                .apply { if (r > 0) topMargin = EntryUi.dp(ctx, 10) })
+                .apply { if (r > 0) topMargin = ctx.dp(10) })
         }
     }
 
@@ -230,7 +231,7 @@ class PersonPickerSheet : EntryPickerSheet() {
             none.optionLabel.setText(R.string.picker_none)
             none.optionRadio.setImageResource(if (selectedId == null) R.drawable.picker_radio_on else R.drawable.picker_radio_off)
             none.root.setOnClickListener { pick(null) }
-            (none.root.layoutParams as LinearLayout.LayoutParams).topMargin = EntryUi.dp(ctx, 8)
+            (none.root.layoutParams as LinearLayout.LayoutParams).topMargin = ctx.dp(8)
             b.results.addView(none.root)
         }
         matches().forEach { p ->
@@ -238,13 +239,13 @@ class PersonPickerSheet : EntryPickerSheet() {
             val theirs = debts.filter { it.details.debt.personId == p.id }
             EntryUi.bindPerson(row, p, theirs, EntryLogic.debtInFocus(theirs), today, withPhone = true)
             row.root.setOnClickListener { pick(p.id) }
-            (row.root.layoutParams as LinearLayout.LayoutParams).topMargin = EntryUi.dp(ctx, 8)
+            (row.root.layoutParams as LinearLayout.LayoutParams).topMargin = ctx.dp(8)
             b.results.addView(row.root)
         }
         b.addNewLabel.text = if (q.isEmpty()) getString(R.string.picker_add_person) else getString(R.string.picker_add_someone, q)
         // Keep the list from pushing the sheet past the screen: about five rows, then it scrolls.
         b.resultsScroll.updateLayoutParams {
-            height = if (b.results.childCount > 5) EntryUi.dp(ctx, 5 * 64) else ViewGroup.LayoutParams.WRAP_CONTENT
+            height = if (b.results.childCount > 5) ctx.dp(5 * 64) else ViewGroup.LayoutParams.WRAP_CONTENT
         }
     }
 

@@ -181,12 +181,12 @@ object Reminders {
             }
 
             Kind.TASK, Kind.MONEY_TASK -> {
-                val task = app.taskRepository.allTasks.first().firstOrNull { it.id == p.refId } ?: return
+                val task = app.taskRepository.get(p.refId) ?: return
                 val money = task.amountPaisa != null
                 if (money && task.dueDate == today) {
                     // "Internet bill is due today · PKR 3,200 from JazzCash. Tick it in Tailly to log it."
                     val amount = MoneyFormat.money(task.amountPaisa!!, hidden)
-                    val account = task.accountId?.let { id -> app.moneyRepository.activeAccounts.first().firstOrNull { it.id == id } }
+                    val account = task.accountId?.let { id -> app.database.accountDao().get(id)?.takeIf { !it.isArchived } }
                     val text = if (account != null) ctx.getString(R.string.notify_money_text, amount, AccountCards.shortName(account.name))
                     else ctx.getString(R.string.notify_money_text_no_account, amount)
                     base(ctx, CHANNEL_MONEY)
@@ -205,8 +205,8 @@ object Reminders {
 
             // "Hamza's installment is 2 days late · PKR 1,000 was due on 7 Nov."
             Kind.DEBT -> {
-                val debt = app.peopleRepository.allDebts(today).first().firstOrNull { it.details.debt.id == p.refId } ?: return
-                val person = app.peopleRepository.activePeople.first().firstOrNull { it.id == debt.details.debt.personId }?.name.orEmpty()
+                val debt = app.peopleRepository.debt(p.refId, today) ?: return
+                val person = app.peopleRepository.activePerson(debt.details.debt.personId)?.name.orEmpty()
                 val due = debt.nextDue?.dueDate ?: return
                 val amount = MoneyFormat.money(debt.nextDue?.remainingPaisa ?: debt.outstandingPaisa, hidden)
                 val lent = debt.details.debt.direction == DebtDirection.LENT

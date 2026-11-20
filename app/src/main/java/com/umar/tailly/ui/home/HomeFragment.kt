@@ -24,10 +24,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.google.android.material.snackbar.Snackbar
 import com.umar.tailly.R
 import com.umar.tailly.app
+import com.umar.tailly.data.local.Account
 import com.umar.tailly.data.local.CategoryKind
 import com.umar.tailly.data.local.Entry
 import com.umar.tailly.data.local.EntryType
-import com.umar.tailly.data.local.Frequency
 import com.umar.tailly.data.local.Task
 import com.umar.tailly.databinding.FragmentHomeBinding
 import com.umar.tailly.databinding.ItemEntryRowBinding
@@ -44,7 +44,10 @@ import com.umar.tailly.ui.entry.EntryActions
 import com.umar.tailly.ui.common.show
 import com.umar.tailly.ui.pickers.MoneyPickers
 import com.umar.tailly.ui.common.MoneyFormat
-import com.umar.tailly.ui.common.RelativeDays
+import com.umar.tailly.ui.common.DateText
+import com.umar.tailly.ui.common.Names
+import com.umar.tailly.ui.common.dp
+import com.umar.tailly.ui.tasks.TaskFormat
 import com.umar.tailly.ui.common.moneyWithCurrency
 import com.umar.tailly.ui.common.trimToLineHeight
 import com.umar.tailly.ui.common.driveStatusScrim
@@ -176,7 +179,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val across = resources.getQuantityString(R.plurals.home_across_accounts, s.accounts.size, s.accounts.size)
         binding.accountsLine.text = if (s.oldestCheck != null) {
             across + getString(R.string.dot_separator) +
-                getString(R.string.home_last_checked, RelativeDays.ago(requireContext(), s.oldestCheck, ui.today))
+                getString(R.string.home_last_checked, DateText.daysAgo(requireContext(), s.oldestCheck, ui.today))
         } else across
         binding.hideAmounts.setImageResource(if (hidden) R.drawable.ic_eye_slash else R.drawable.ic_eye)
         binding.hideAmounts.contentDescription = getString(if (hidden) R.string.home_show_amounts else R.string.home_hide_amounts)
@@ -188,14 +191,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.todayCount.text = todayTotal.toString()
         val rows = binding.todayRows
         rows.removeAllViews()
+        val accounts = s.accounts.associate { it.account.id to it.account }
         if (s.overdue.isNotEmpty()) {
             rows.addView(groupLabel(getString(R.string.home_overdue_group, s.overdue.size), R.color.status_error_text))
-            s.overdue.forEach { rows.addView(taskRow(it, ui, overdue = true)) }
+            s.overdue.forEach { rows.addView(taskRow(it, ui, accounts, overdue = true)) }
         }
         if (s.dueToday.isNotEmpty()) {
             if (s.overdue.isNotEmpty()) rows.addView(gap(12))
             rows.addView(groupLabel(getString(R.string.home_due_today_group, s.dueToday.size), R.color.text_secondary))
-            s.dueToday.forEach { rows.addView(taskRow(it, ui, overdue = false)) }
+            s.dueToday.forEach { rows.addView(taskRow(it, ui, accounts, overdue = false)) }
         }
         binding.todayTomorrow.text = if (s.tomorrowCount > 0) {
             resources.getQuantityString(R.plurals.home_tomorrow_tasks, s.tomorrowCount, s.tomorrowCount)
@@ -279,7 +283,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         // ── Recent ──
         binding.recentRows.removeAllViews()
-        val names = EntryNames(ui.categories, s.accounts.associate { it.account.id to it.account }, ui.people)
+        val names = EntryNames(ui.categories, accounts, ui.people)
         s.recent.forEach {
             binding.recentRows.addView(EntryRows.create(layoutInflater, binding.recentRows, it, names, hidden, onLongClick = { e, v -> EntryActions.showLongPress(this, e, v) }) { e -> Routes.entryDetail(this, e.id) })
         }
@@ -287,20 +291,15 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     // ───────────── Rows ─────────────
 
-    private fun taskRow(task: Task, ui: HomeUi, overdue: Boolean): View {
-        val account = task.accountId?.let { id -> ui.summary.accounts.firstOrNull { it.account.id == id }?.account }
-        val where = account?.let { AccountCards.shortName(it.name) } ?: ui.lists[task.listId]?.name.orEmpty()
+    private fun taskRow(task: Task, ui: HomeUi, accounts: Map<Long, Account>, overdue: Boolean): View {
+        val where = task.accountId?.let { accounts[it] }?.let { Names.firstWord(it.name) } ?: ui.lists[task.listId]?.name.orEmpty()
         val second = when {
             overdue -> {
                 val late = ChronoUnit.DAYS.between(task.dueDate, ui.today).toInt()
                 if (late == 1) getString(R.string.one_day_late) else getString(R.string.days_late, late)
             }
-            task.dueTimeMinutes != null -> LocalTime.of(task.dueTimeMinutes / 60, task.dueTimeMinutes % 60)
-                .format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH))
-            task.repeat == Frequency.MONTHLY -> getString(R.string.repeat_monthly)
-            task.repeat == Frequency.WEEKLY -> getString(R.string.repeat_weekly)
-            task.repeat == Frequency.DAILY -> getString(R.string.repeat_daily)
-            task.repeat == Frequency.YEARLY -> getString(R.string.repeat_yearly)
+            task.dueTimeMinutes != null -> DateText.time(task.dueTimeMinutes)
+            task.repeat != null -> getString(TaskFormat.repeatLabel(task.repeat))
             else -> null
         }
         val meta = listOfNotNull(where.ifBlank { null }, second).joinToString(getString(R.string.dot_separator))
@@ -322,8 +321,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             this.text = text
         }
 
-    private fun gap(dp: Int): View = View(requireContext()).apply {
-        layoutParams = ViewGroup.LayoutParams(1, dp(dp))
+    private fun gap(heightDp: Int): View = View(requireContext()).apply {
+        layoutParams = ViewGroup.LayoutParams(1, dp(heightDp))
     }
 
     /** Spending room bars: 36dp tall area, tallest day = 34dp, days still to come = 4dp track. */
@@ -403,5 +402,4 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     }
 
     private fun color(@ColorRes id: Int) = ContextCompat.getColor(requireContext(), id)
-    private fun dp(value: Int) = (value * resources.displayMetrics.density).roundToInt()
 }

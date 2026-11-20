@@ -19,38 +19,22 @@ import com.umar.tailly.data.local.Person
 import com.umar.tailly.data.people.DebtMath
 import com.umar.tailly.data.people.DebtSummary
 import com.umar.tailly.databinding.EntryPersonRowBinding
+import com.umar.tailly.ui.common.DateText
 import com.umar.tailly.ui.common.Icons
 import com.umar.tailly.ui.common.MoneyFormat
+import com.umar.tailly.ui.common.Names
+import com.umar.tailly.ui.common.dp
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import kotlin.math.abs
-import kotlin.math.roundToInt
 
 /** Small view helpers shared by the Add entry sheet, Entry detail and the money pickers. */
 internal object EntryUi {
 
-    const val NBSP = ' '
+    /** Kept only for EntryDetailFragment; everything else calls ui.common's Context.dp. */
+    fun dp(ctx: Context, v: Int): Int = ctx.dp(v)
 
-    fun dp(ctx: Context, v: Int) = (v * ctx.resources.displayMetrics.density).roundToInt()
-
-    /** "PKR 1,500" (the chosen currency code) with a non-breaking space; negative values keep the real minus ("−900"). */
-    fun pkr(paisa: Long) = MoneyFormat.money(paisa)
-
-    /** "−PKR 900" (real minus before the code), as Figma writes a balance below zero. */
-    fun signedPkr(paisa: Long) = MoneyFormat.signedMoney(paisa)
-
-    private val dayMonth = DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)
-
-    /** "Today", "Yesterday", "Tomorrow", else "30 Nov". */
-    fun day(ctx: Context, date: LocalDate, today: LocalDate = LocalDate.now()): String = when (date) {
-        today -> ctx.getString(R.string.day_today).replaceFirstChar { it.uppercase() }
-        today.minusDays(1) -> ctx.getString(R.string.day_yesterday).replaceFirstChar { it.uppercase() }
-        today.plusDays(1) -> ctx.getString(R.string.day_tomorrow)
-        else -> date.format(dayMonth)
-    }
-
-    fun shortDate(date: LocalDate): String = date.format(dayMonth)
+    /** Kept only for EntryDetailFragment; everything else calls [DateText.dayLabel]. */
+    fun day(ctx: Context, date: LocalDate, today: LocalDate = LocalDate.now()): String = DateText.dayLabel(ctx, date, today)
 
     /** Category icon: the stored icon name (ic_<name>) first, then the Figma pickers' icons, then Icons.forCategory. */
     @DrawableRes
@@ -86,12 +70,12 @@ internal object EntryUi {
             gravity = Gravity.CENTER_VERTICAL
             maxLines = 1
             text = label
-            setPadding(dp(ctx, 12), 0, dp(ctx, 12), 0)
+            setPadding(ctx.dp(12), 0, ctx.dp(12), 0)
             setBackgroundResource(if (selected) R.drawable.bg_pill_white else R.drawable.bg_chip)
             isSelected = selected
             setOnClickListener { onClick() }
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(ctx, 32))
-                .apply { if (!first) marginStart = dp(ctx, 8) }
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ctx.dp(32))
+                .apply { if (!first) marginStart = ctx.dp(8) }
         }
 
     /** "Next due 15 Nov · 2 of 5 paid" (red when overdue). Returns text and whether it's an error. */
@@ -100,8 +84,8 @@ internal object EntryUi {
             is EntryLogic.PersonMeta.Overdue ->
                 (if (m.days == 1) ctx.getString(R.string.entry_person_overdue_one, m.paid, m.total)
                 else ctx.getString(R.string.entry_person_overdue, m.days, m.paid, m.total)) to true
-            is EntryLogic.PersonMeta.NextDue -> ctx.getString(R.string.entry_person_next_due, shortDate(m.date), m.paid, m.total) to false
-            is EntryLogic.PersonMeta.OneTimeDue -> ctx.getString(R.string.entry_person_due_one_time, shortDate(m.date)) to false
+            is EntryLogic.PersonMeta.NextDue -> ctx.getString(R.string.entry_person_next_due, DateText.short(m.date), m.paid, m.total) to false
+            is EntryLogic.PersonMeta.OneTimeDue -> ctx.getString(R.string.entry_person_due_one_time, DateText.short(m.date)) to false
             EntryLogic.PersonMeta.OneTimeNoDate -> ctx.getString(R.string.entry_person_no_date) to false
             EntryLogic.PersonMeta.NothingOpen -> ctx.getString(R.string.entry_person_nothing_open) to false
         }
@@ -127,18 +111,18 @@ internal object EntryUi {
         }
         row.personInitials.isVisible = true
         row.personPlus.isVisible = false
-        row.personInitials.text = EntryLogic.initials(person.name)
+        row.personInitials.text = Names.initials(person.name)
         row.personName.text = person.name
         val (meta, error) = personMeta(ctx, focus, today)
         row.personMeta.text = if (withPhone && person.phone.isNotBlank()) {
             val due = focus?.nextDue?.dueDate
-            listOfNotNull(person.phone, due?.let { ctx.getString(R.string.picker_due, shortDate(it)) })
+            listOfNotNull(person.phone, due?.let { ctx.getString(R.string.picker_due, DateText.short(it)) })
                 .joinToString(ctx.getString(R.string.dot_separator))
         } else meta
         row.personMeta.setTextColor(ContextCompat.getColor(ctx, if (error && !withPhone) R.color.status_error_text else R.color.text_secondary))
         val net = DebtMath.netWithPerson(debts)
         row.personAmountBlock.isVisible = true
-        row.personAmount.text = pkr(abs(net))
+        row.personAmount.text = MoneyFormat.money(abs(net))
         row.personAmountLabel.setText(
             when {
                 net > 0 -> R.string.entry_owes_you

@@ -6,7 +6,6 @@
     <!-- Bottom tabs -->
     <string name="tab_home">Home</string>
     <string name="tab_money">Money</string>
-    <string name="tab_people">People</string>
     <string name="tab_tasks">Tasks</string>
 
     <!-- Shell: SmartAddBox -->
@@ -138,7 +137,6 @@
     <string name="money_previous_month">Previous month</string>
     <string name="money_next_month">Next month</string>
     <string name="money_so_far">%1$s so far</string>
-    <string name="money_month_total">%1$s</string>
     <string name="money_insights">Insights</string>
     <string name="money_out_label">Out</string>
     <string name="money_in_label">In</string>
@@ -168,21 +166,11 @@
     <string name="task_starred">Starred</string>
     <string name="undo">Undo</string>
 
-    <string name="coming_soon">Coming in the next step of the redesign</string>
 
     <!-- Empty states (what each tab shows before you add anything) -->
-    <string name="home_empty_title">Nothing here yet</string>
-    <string name="home_empty_message">Add your first income or expense to see your balance.</string>
-    <string name="money_empty_title">No entries yet</string>
-    <string name="money_empty_message">Income and expenses you add will show here, month by month.</string>
-    <string name="people_empty_title">No people yet</string>
-    <string name="people_empty_message">Add someone to keep track of money you lend or borrow.</string>
-    <string name="tasks_empty_title">No tasks yet</string>
-    <string name="tasks_empty_message">Tasks you add will show here.</string>
 
     <!-- ========== Login (Phase 2) ========== -->
     <!-- The first-launch and lock screens now use strings_auth.xml. These two are shared. -->
-    <string name="ok">OK</string>
     <!-- PIN / amount keypad backspace (screen reader label) -->
     <string name="pin_delete">Delete last digit</string>
 </resources>

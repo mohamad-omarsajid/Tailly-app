@@ -13,9 +13,9 @@ import com.umar.tailly.R
 import com.umar.tailly.app
 import com.umar.tailly.databinding.SettingsCurrencyBinding
 import com.umar.tailly.databinding.SettingsRadioCardBinding
+import com.umar.tailly.ui.common.dp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 /**
  * Settings · Currency (300:19606). Changes the symbol only; amounts are never converted.
@@ -93,8 +93,8 @@ class CurrencyFragment : Fragment(R.layout.settings_currency) {
             })
             return
         }
-        val gap = (8 * resources.displayMetrics.density).roundToInt()
-        val height = (54 * resources.displayMetrics.density).roundToInt()
+        val gap = dp(8)
+        val height = dp(54)
         shown.forEachIndexed { i, (code, name) ->
             val card = SettingsRadioCardBinding.inflate(layoutInflater, list, false)
             val label = if (name.isEmpty()) code else getString(R.string.auth_currency_row, code, name)

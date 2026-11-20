@@ -12,13 +12,12 @@ import com.umar.tailly.app
 import com.umar.tailly.data.backup.Backup
 import com.umar.tailly.data.backup.RestoreResult
 import com.umar.tailly.databinding.SettingsBackupBinding
+import com.umar.tailly.ui.common.DateText
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * Settings · Backup and restore (220:7942). Back up now (save dialog, any folder incl. Google Drive),
@@ -142,8 +141,8 @@ class BackupFragment : Fragment(R.layout.settings_backup) {
     /** "Today, 9:41 PM" or "8 Nov, 9:14 PM" (Figma). */
     private fun whenText(millis: Long): String {
         val time = Instant.ofEpochMilli(millis).atZone(ZoneId.systemDefault())
-        val clock = time.format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH))
+        val clock = DateText.time(time)
         return if (time.toLocalDate() == LocalDate.now()) getString(R.string.settings_today_at, clock)
-        else time.format(DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH)) + ", " + clock
+        else DateText.short(time) + ", " + clock
     }
 }

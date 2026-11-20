@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.voice
 
+import com.umar.tailly.ui.common.dpF
 import android.content.Context
 import android.view.KeyEvent
 import android.view.View
@@ -23,6 +24,7 @@ import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.databinding.ViewSmartAddBoxBinding
 import com.umar.tailly.notify.Reminders
 import com.umar.tailly.ui.common.Routes
+import com.umar.tailly.ui.common.hideKeyboard
 import com.umar.tailly.widget.Widgets
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -102,10 +104,9 @@ object SmartAdd {
             return
         }
         nav?.isVisible = false
-        val density = box.root.resources.displayMetrics.density
         // Box bottom sits (bars + 10dp margin) above the screen bottom; Figma wants (ime + 12dp).
         // Move the whole bottom bar: moving only the box takes it outside its parent, which clips it
-        (box.root.parent as? View ?: box.root).translationY = (bars + 10 * density) - (ime + 12 * density)
+        (box.root.parent as? View ?: box.root).translationY = (bars + box.root.dpF(10f)) - (ime + box.root.dpF(12f))
     }
 
     /** Called by VoiceSheet's "Type instead": focus the box with what was heard. */
@@ -124,23 +125,16 @@ object SmartAdd {
         }, 250)
     }
 
-    private fun hideKeyboard(box: ViewSmartAddBoxBinding) {
-        val field = box.smartAddField
-        val imm = field.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        imm.hideSoftInputFromWindow(field.windowToken, 0)
-        field.clearFocus()
-    }
-
     private fun submit(text: String) {
         val box = boxRef?.get() ?: return
         val host = hostRef?.invoke() ?: return
-        if (text.isBlank()) { hideKeyboard(box); return }
+        if (text.isBlank()) { box.smartAddField.hideKeyboard(); return }
         val items = SmartAddParser.parse(text, LocalDate.now())
         if (items.isEmpty()) {
             couldntRead(host, box.root)
             return
         }
-        hideKeyboard(box)
+        box.smartAddField.hideKeyboard()
         box.smartAddField.text = null
         open(host, items, fromVoice = false)
     }

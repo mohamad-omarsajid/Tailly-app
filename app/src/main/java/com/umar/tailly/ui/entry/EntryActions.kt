@@ -19,6 +19,7 @@ import com.umar.tailly.data.local.Entry
 import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.databinding.EntryPopupMenuBinding
 import com.umar.tailly.ui.common.Routes
+import com.umar.tailly.ui.common.dp
 import kotlinx.coroutines.launch
 
 /**
@@ -38,9 +39,9 @@ object EntryActions {
     fun showLongPress(fragment: Fragment, entry: Entry, anchor: View) {
         val ctx = fragment.requireContext()
         val menu = EntryPopupMenuBinding.inflate(LayoutInflater.from(ctx))
-        val popup = PopupWindow(menu.root, EntryUi.dp(ctx, 160), android.view.ViewGroup.LayoutParams.WRAP_CONTENT, true).apply {
+        val popup = PopupWindow(menu.root, ctx.dp(160), android.view.ViewGroup.LayoutParams.WRAP_CONTENT, true).apply {
             setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-            elevation = EntryUi.dp(ctx, 8).toFloat()
+            elevation = ctx.dp(8).toFloat()
             isOutsideTouchable = true
         }
         menu.menuAddAgain.setOnClickListener { popup.dismiss(); addAgain(fragment, entry) }
@@ -48,7 +49,7 @@ object EntryActions {
         menu.menuDelete.setOnClickListener { popup.dismiss(); delete(fragment.requireActivity(), entry) }
         anchor.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
         // Figma: the menu's right edge lines up with the row's, its top 24dp into the row.
-        popup.showAsDropDown(anchor, 0, -anchor.height + EntryUi.dp(ctx, 24), Gravity.END)
+        popup.showAsDropDown(anchor, 0, -anchor.height + ctx.dp(24), Gravity.END)
     }
 
     /** Opens the Add entry sheet pre-filled to edit [entryId]. */

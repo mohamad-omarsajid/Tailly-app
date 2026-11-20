@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -81,15 +82,16 @@ class InsightsViewModel(app: TaillyApp, firstMonth: YearMonth) : ViewModel() {
     @OptIn(ExperimentalCoroutinesApi::class)
     val ui: StateFlow<InsightsUi?> = combine(
         combine(month, income, app.profileStore.amountsHidden, app.currency) { m, i, h, c -> InsightsOptions(m, i, h, c) },
-        month.flatMapLatest { repo.entriesIn(it) },
+        // Tagged with its month: right after a month change the old month's list can still be the latest
+        month.flatMapLatest { m -> repo.entriesIn(m).map { m to it } },
         repo.allCategories,
         app.database.personDao().observeAll(),
-        repo.allEntries,
-    ) { (m, inc, hidden, currency), entries, categories, people, all ->
+        repo.firstEntryDate,
+    ) { (m, inc, hidden, currency), (entriesMonth, entries), categories, people, startedOn ->
         val catNames = categories.associate { it.id to it.name }
         val personNames = people.associate { it.id to it.name }
         // Group by id, then name the row: same-name categories (archived + new) stay apart
-        val inMonth = entries.filter { YearMonth.from(it.date) == m }
+        val inMonth = if (entriesMonth == m) entries else emptyList()
         val groups = if (inc) {
             val list = inMonth.filter { it.type == EntryType.INCOME }
             listOf(
@@ -108,7 +110,7 @@ class InsightsViewModel(app: TaillyApp, firstMonth: YearMonth) : ViewModel() {
             income = inc,
             totalPaisa = counted.sumOf { it.amountPaisa },
             groups = groups,
-            startedOn = all.minOfOrNull { it.date },
+            startedOn = startedOn,
             hidden = hidden,
             currency = currency,
         )

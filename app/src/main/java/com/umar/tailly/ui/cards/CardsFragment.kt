@@ -24,7 +24,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import androidx.navigation.NavOptions
 import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.RecyclerView
 import androidx.viewpager2.widget.MarginPageTransformer
@@ -37,6 +36,7 @@ import com.umar.tailly.data.money.AccountBalance
 import com.umar.tailly.data.money.MoneyMath
 import com.umar.tailly.databinding.CardsFragmentBinding
 import com.umar.tailly.ui.common.AccountCards
+import com.umar.tailly.ui.common.dp
 import com.umar.tailly.ui.common.EntryRows
 import com.umar.tailly.ui.common.MoneyFormat
 import com.umar.tailly.ui.common.Routes
@@ -44,7 +44,6 @@ import com.umar.tailly.ui.common.driveStatusScrim
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.YearMonth
-import kotlin.math.roundToInt
 
 /**
  * Cards (Figma 162:1732): swipe between account cards; the card in view drives the summary,
@@ -240,13 +239,9 @@ class CardsFragment : Fragment(R.layout.cards_fragment) {
     }
 
     private fun openEdit(accountId: Long) {
-        val options = NavOptions.Builder()
-            .setEnterAnim(R.anim.slide_in_right).setExitAnim(R.anim.fade_out)
-            .setPopEnterAnim(R.anim.fade_in).setPopExitAnim(R.anim.slide_out_right)
-            .build()
         val nav = findNavController()
         if (nav.currentDestination?.id != R.id.cardsFragment) return
-        nav.navigate(R.id.editAccountFragment, bundleOf(EditAccountFragment.ARG_ACCOUNT_ID to accountId), options)
+        nav.navigate(R.id.editAccountFragment, bundleOf(EditAccountFragment.ARG_ACCOUNT_ID to accountId), Routes.slide)
     }
 
     private fun copyNumber(label: String) {
@@ -265,7 +260,6 @@ class CardsFragment : Fragment(R.layout.cards_fragment) {
     /** "Meezan Bank" → "Meezan", "Meezan Salary" stays (Figma 162:1732, 284:19230). */
     private fun recentName(name: String): String = name.trim().removeSuffix(" Bank").ifBlank { name }
 
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
 
     private inner class CardAdapter : RecyclerView.Adapter<CardAdapter.Holder>() {
         var items: List<AccountBalance> = emptyList()

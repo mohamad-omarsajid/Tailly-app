@@ -22,6 +22,7 @@ import com.umar.tailly.databinding.PickerTaskDateBinding
 import com.umar.tailly.databinding.PickerTaskOptionBinding
 import com.umar.tailly.databinding.PickerTaskOptionsBinding
 import com.umar.tailly.ui.common.TaillySheet
+import com.umar.tailly.ui.common.dp
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
@@ -29,7 +30,6 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.TextStyle
 import java.util.Locale
-import kotlin.math.roundToInt
 
 /**
  * Pickers used by task screens (Figma "12 · Pickers and prompts"): Due date, Time, Repeat, Reminder, List.
@@ -217,8 +217,6 @@ object TaskPickers {
             .apply { if (!first) topMargin = parent.context.dp(8) })
     }
 }
-
-private fun android.content.Context.dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
 
 /**
  * The Figma PickerSheet: TaillySheet chrome with the header flush under the handle and no gap before the options.

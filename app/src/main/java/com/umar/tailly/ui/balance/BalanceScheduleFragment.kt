@@ -19,10 +19,10 @@ import com.umar.tailly.app
 import com.umar.tailly.databinding.BalanceOptionRowBinding
 import com.umar.tailly.databinding.BalanceScheduleBinding
 import com.umar.tailly.ui.common.driveStatusScrim
+import com.umar.tailly.ui.common.dp
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.time.DayOfWeek
-import kotlin.math.roundToInt
 
 /**
  * Settings · Balance check schedule (Figma 206:6828): how often, which weekday, remind me.
@@ -162,6 +162,4 @@ class BalanceScheduleFragment : Fragment(R.layout.balance_schedule) {
             )
         }
     }
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
 }

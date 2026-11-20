@@ -8,6 +8,7 @@ import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.data.local.Frequency
 import com.umar.tailly.data.local.Installment
 import com.umar.tailly.data.people.DebtMath
+import com.umar.tailly.ui.common.Names
 import com.umar.tailly.ui.entry.EntryLogic
 import com.umar.tailly.ui.entry.EntryLogic.PersonMeta
 import com.umar.tailly.ui.entry.FieldKey
@@ -122,9 +123,9 @@ class EntryLogicTest {
     @Test
     fun planEachAndNames() {
         assertEquals(1_000_00L, EntryLogic.eachInstallment(3_000_00, 3))
-        assertEquals("AR", EntryLogic.initials("Ali Raza"))
-        assertEquals("SA", EntryLogic.initials("sara"))
-        assertEquals("Ali", EntryLogic.firstName("Ali Raza"))
+        assertEquals("AR", Names.initials("Ali Raza"))
+        assertEquals("SA", Names.initials("sara"))
+        assertEquals("Ali", Names.firstWord("Ali Raza"))
         assertEquals(Frequency.MONTHLY, Frequency.valueOf("MONTHLY"))
     }
 }

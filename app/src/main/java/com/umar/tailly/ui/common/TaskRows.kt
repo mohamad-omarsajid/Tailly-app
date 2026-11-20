@@ -39,7 +39,7 @@ object TaskRows {
         }))
         // Subtasks: indented 36, regular weight. Done: muted text.
         if (subtask) {
-            row.root.updatePadding(left = (36 * ctx.resources.displayMetrics.density).toInt())
+            row.root.updatePadding(left = ctx.dp(36))
             row.taskTitle.typeface = ResourcesCompat.getFont(ctx, R.font.geist_regular)
         }
         if (done) row.taskTitle.setTextColor(ContextCompat.getColor(ctx, R.color.text_tertiary))
@@ -52,10 +52,7 @@ object TaskRows {
 
         val amount = task.amountPaisa
         row.taskAmount.isVisible = amount != null && !done
-        if (amount != null) {
-            val text = if (hidden) MoneyFormat.HIDDEN else MoneyFormat.amount(amount)
-            row.taskAmount.text = (if (task.moneyIn) "+" else "−") + MoneyFormat.withCode(text)
-        }
+        if (amount != null) row.taskAmount.text = if (task.moneyIn) MoneyFormat.moneyIn(amount, hidden) else MoneyFormat.moneyOut(amount, hidden)
         return row.root
     }
 }

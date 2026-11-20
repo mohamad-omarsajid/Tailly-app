@@ -54,14 +54,9 @@
     <color name="glow_mid">#59B3260A</color>
     <color name="glow_edge">#000B0B0C</color>
 
-    <color name="white">#FFFFFF</color>
-    <color name="black">#000000</color>
     <color name="transparent">#00000000</color>
 
     <!-- Launcher icon -->
     <color name="icon_background">#FF5D00</color>
     <!-- Status and focus tokens (Figma Foundations) -->
-    <color name="status_warning_text">#FCD34D</color>
-    <color name="status_error">#DC2626</color>
-    <color name="border_focus">#FF7D38</color>
 </resources>

@@ -64,6 +64,13 @@ class PeopleRepository(private val db: AppDatabase) {
     fun allDebts(today: LocalDate): Flow<List<DebtSummary>> =
         debts.observeAll().map { list -> list.map { DebtMath.summarize(it, today) } }
 
+    /** One debt with paid / overdue worked out for [today], or null if it's gone. */
+    suspend fun debt(debtId: Long, today: LocalDate): DebtSummary? =
+        debts.getWithDetails(debtId)?.let { DebtMath.summarize(it, today) }
+
+    /** Someone who isn't archived, or null (same people as [activePeople]). */
+    suspend fun activePerson(personId: Long): Person? = people.get(personId)?.takeIf { !it.isArchived }
+
     fun timelineOf(personId: Long): Flow<List<Entry>> = entries.observeForPerson(personId)
 
     // ── Debts: writing ──

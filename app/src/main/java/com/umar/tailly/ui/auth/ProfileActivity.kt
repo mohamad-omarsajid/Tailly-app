@@ -3,9 +3,7 @@ package com.umar.tailly.ui.auth
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.View
 import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import androidx.activity.addCallback
 import androidx.activity.viewModels
@@ -27,7 +25,9 @@ import com.umar.tailly.security.AppLock
 import com.umar.tailly.security.InputRules
 import com.umar.tailly.ui.common.Chips
 import com.umar.tailly.ui.common.MoneyFormat
+import com.umar.tailly.ui.common.dp
 import com.umar.tailly.ui.common.edgeToEdgeDark
+import com.umar.tailly.ui.common.hideKeyboard
 import kotlinx.coroutines.launch
 
 /**
@@ -68,18 +68,11 @@ class ProfileActivity : AppCompatActivity() {
 
     private fun showStep(step: Int) {
         // Leaving the name step: put the keyboard away (Figma's later steps have no keyboard)
-        if (step != 0) {
-            currentFocus?.let { focused ->
-                (getSystemService(INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
-                    .hideSoftInputFromWindow(focused.windowToken, 0)
-                focused.clearFocus()
-            }
-        }
+        if (step != 0) currentFocus?.hideKeyboard()
         vm.step = step
         binding.stepName.root.isVisible = step == 0
         binding.stepCurrency.root.isVisible = step == 1
         binding.stepAccounts.root.isVisible = step == 2
-        if (step != 0) hideKeyboard()
         when (step) {
             1 -> renderCurrencies()
             2 -> renderAccounts(vm.drafts.value)
@@ -181,7 +174,7 @@ class ProfileActivity : AppCompatActivity() {
             row.entryIcon.setImageResource(AccountIcon.of(draft.icon).drawable)
             row.entryTitle.text = draft.name
             row.entryMeta.setText(R.string.auth_opening_balance)
-            row.entryAmount.text = money(draft.openingPaisa)
+            row.entryAmount.text = MoneyFormat.withCode(MoneyFormat.amount(draft.openingPaisa), vm.currency)
             row.root.setOnClickListener { openSheet(editIndex = index, draft = null) }
             b.addedRows.addView(row.root)
         }
@@ -208,9 +201,6 @@ class ProfileActivity : AppCompatActivity() {
         AddAccountSheet().show(supportFragmentManager, AddAccountSheet.TAG)
     }
 
-    /** "PKR 4,100" with the chosen currency and a non-breaking space. */
-    fun money(paisa: Long): String = vm.currency + " " + MoneyFormat.amount(paisa)
-
     private var finishing = false
 
     private fun finishSetup() {
@@ -228,14 +218,6 @@ class ProfileActivity : AppCompatActivity() {
             )
         }
     }
-
-    private fun hideKeyboard() {
-        val view: View = currentFocus ?: return
-        (getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager).hideSoftInputFromWindow(view.windowToken, 0)
-        view.clearFocus()
-    }
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     companion object {
         /** Opened after a restore whose backup had no name: ask name and currency only. */

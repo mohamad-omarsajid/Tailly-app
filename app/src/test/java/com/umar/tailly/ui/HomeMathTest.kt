@@ -37,16 +37,6 @@ class HomeMathTest {
     )
 
     @Test
-    fun `weeks left - 9 November has 21 days left, so 3 weeks`() {
-        assertEquals(3, HomeMath.weeksLeftInMonth(nov9))
-    }
-
-    @Test
-    fun `weeks left - never below one on the last day`() {
-        assertEquals(1, HomeMath.weeksLeftInMonth(LocalDate.of(2026, 11, 30)))
-    }
-
-    @Test
     fun `must-pays - ticked this month counts as paid, biggest unpaid first`() {
         val result = HomeMath.mustPays(mustPays, YearMonth.of(2026, 11), utc)
         assertEquals(4, result.total)

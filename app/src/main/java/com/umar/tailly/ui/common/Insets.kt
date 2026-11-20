@@ -7,39 +7,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.updatePadding
 
 /**
- * Adds padding so this view's content never sits under the status bar, the gesture bar
- * or the on-screen keyboard.
- *
- * Why we need it: on new Android versions apps draw edge-to-edge (behind the bars), and the
- * keyboard no longer pushes the screen up by itself. "Insets" are the sizes of those bars
- * and the keyboard, and Android sends them to us whenever they change, e.g. keyboard opens.
- */
-fun View.padForSystemBarsAndKeyboard() {
-    // Remember the padding from XML so we add to it instead of replacing it
-    val startLeft = paddingLeft
-    val startTop = paddingTop
-    val startRight = paddingRight
-    val startBottom = paddingBottom
-
-    ViewCompat.setOnApplyWindowInsetsListener(this) { view, insets ->
-        // For each side, the bigger of: system bar or keyboard
-        val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
-        view.updatePadding(
-            left = startLeft + bars.left,
-            top = startTop + bars.top,
-            right = startRight + bars.right,
-            bottom = startBottom + bars.bottom,
-        )
-        insets
-    }
-}
-
-/**
  * Fades in the shell's status bar scrim as this page scrolls, so cards never sit under the clock,
  * while the glow at the top stays fully visible when the page is at rest (as in Figma).
  */
 fun androidx.core.widget.NestedScrollView.driveStatusScrim() {
-    val fadeOver = 24 * resources.displayMetrics.density
+    val fadeOver = dpF(24f)
     fun update(y: Int) {
         rootView.findViewById<View>(com.umar.tailly.R.id.statusScrim)?.alpha = (y / fadeOver).coerceIn(0f, 1f)
     }

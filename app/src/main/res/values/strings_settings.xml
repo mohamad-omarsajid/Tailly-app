@@ -23,7 +23,6 @@
     <string name="settings_on">On</string>
     <string name="settings_off">Off</string>
     <string name="settings_version_short">v%1$s</string>
-    <string name="settings_balance_check_monthly">Monthly, %1$s</string>
     <string name="settings_app_lock_on">App lock is on.</string>
     <string name="settings_app_lock_unavailable">PIN setup isn\'t available yet.</string>
     <string name="settings_exported">Exported %1$d entries to %2$s.</string>
@@ -88,9 +87,6 @@
     <string name="settings_restored">Restored. Your old data was backed up first.</string>
     <string name="settings_not_a_backup">That file isn\'t a Tailly backup.</string>
     <string name="settings_restore_failed">Restore didn\'t finish. Your data wasn\'t changed.</string>
-    <string name="settings_place_this_phone">This phone</string>
-    <string name="settings_place_drive">Google Drive</string>
-    <string name="settings_place_downloads">Downloads</string>
     <string name="settings_place_folder">your folder</string>
 
     <!-- Edit profile -->
@@ -153,7 +149,6 @@
     <string name="settings_monthly_limit">Monthly limit</string>
     <string name="settings_hold_back_must_pays">Hold back unpaid must-pays</string>
     <string name="settings_spending_note">Left this month is your limit, minus what you spent, minus unpaid must-pays. Left this week is the share for the days left this week, out of the days left this month.</string>
-    <string name="settings_not_set">Not set</string>
     <string name="settings_amount_hint">40,000</string>
 
     <!-- App lock -->

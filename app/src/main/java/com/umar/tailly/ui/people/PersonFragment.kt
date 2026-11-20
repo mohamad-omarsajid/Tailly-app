@@ -28,16 +28,19 @@ import com.umar.tailly.data.local.Entry
 import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.data.local.Frequency
 import com.umar.tailly.data.local.Person
+import com.umar.tailly.data.local.isRepayment
 import com.umar.tailly.data.people.DebtSummary
 import com.umar.tailly.data.people.InstallmentState
 import com.umar.tailly.databinding.ItemTaskRowBinding
 import com.umar.tailly.databinding.PeopleCardInstallmentsBinding
 import com.umar.tailly.databinding.PeopleItemTimelineBinding
 import com.umar.tailly.databinding.PeoplePersonBinding
-import com.umar.tailly.ui.common.AccountCards
+import com.umar.tailly.ui.common.DateText
 import com.umar.tailly.ui.common.Icons
 import com.umar.tailly.ui.common.MoneyFormat
+import com.umar.tailly.ui.common.Names
 import com.umar.tailly.ui.common.Routes
+import com.umar.tailly.ui.common.dp
 import com.umar.tailly.ui.common.driveStatusScrim
 import com.umar.tailly.ui.common.moneyWithCurrency
 import com.umar.tailly.ui.entry.EntryUi
@@ -50,7 +53,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import kotlin.math.roundToInt
 
 /** Everything a person's screen shows. [person] is null once they're gone (archived or deleted). */
 data class PersonUi(
@@ -125,10 +127,7 @@ class PersonFragment : Fragment(R.layout.people_person) {
             nav.navigate(
                 R.id.editPersonFragment,
                 bundleOf("personId" to viewModel.personId),
-                androidx.navigation.NavOptions.Builder()
-                    .setEnterAnim(R.anim.slide_in_right).setExitAnim(R.anim.fade_out)
-                    .setPopEnterAnim(R.anim.fade_in).setPopExitAnim(R.anim.slide_out_right)
-                    .build(),
+                Routes.slide,
             )
         }
 
@@ -157,7 +156,7 @@ class PersonFragment : Fragment(R.layout.people_person) {
             return
         }
         val ctx = requireContext()
-        val first = PersonLedger.firstName(person.name)
+        val first = Names.firstWord(person.name)
         val lent = ledger.direction == DebtDirection.LENT
 
         binding.topBar.topTitle.text = person.name
@@ -224,15 +223,15 @@ class PersonFragment : Fragment(R.layout.people_person) {
                     R.string.people_overdue_line,
                     PeopleText.overdueDays(ctx, ledger.overdueDays),
                     MoneyFormat.amountOrHidden(overdue.second.remainingPaisa, hidden),
-                    PeopleText.date(overdue.second.dueDate!!, ledger.today),
+                    DateText.shortOrLong(overdue.second.dueDate!!, ledger.today),
                     MoneyFormat.currency,
                 )
             }
             next != null -> {
                 // Just repaid today: a tick instead of the clock (Figma "Hamza after a repayment")
-                val repaidToday = timeline.any { (it.type == EntryType.GOT_BACK || it.type == EntryType.PAID_BACK) && it.date == ledger.today }
+                val repaidToday = timeline.any { it.type.isRepayment && it.date == ledger.today }
                 if (repaidToday) icon = R.drawable.ic_check_circle
-                getString(R.string.people_next, MoneyFormat.amountOrHidden(next.second.remainingPaisa, hidden), PeopleText.date(next.second.dueDate!!, ledger.today), MoneyFormat.currency)
+                getString(R.string.people_next, MoneyFormat.amountOrHidden(next.second.remainingPaisa, hidden), DateText.shortOrLong(next.second.dueDate!!, ledger.today), MoneyFormat.currency)
             }
             ledger.open.isNotEmpty() -> getString(R.string.people_no_due_yet)
             else -> getString(R.string.people_nothing_owed)
@@ -260,16 +259,16 @@ class PersonFragment : Fragment(R.layout.people_person) {
                     val by = finishedBy[inst.number]
                     listOfNotNull(
                         by?.let { getString(R.string.people_paid_on, PeopleText.dateOrToday(ctx, it.date, today)) },
-                        by?.let { ui.accounts[it.accountId] }?.let { AccountCards.shortName(it.name) },
+                        by?.let { ui.accounts[it.accountId] }?.let { Names.firstWord(it.name) },
                     ).joinToString(getString(R.string.dot_separator))
                 }
                 inst.state == InstallmentState.OVERDUE && due != null -> {
                     val days = ChronoUnit.DAYS.between(due, today).toInt()
-                    val date = PeopleText.date(due, today)
+                    val date = DateText.shortOrLong(due, today)
                     if (days == 1) getString(R.string.people_was_due_one, date) else getString(R.string.people_was_due, date, days)
                 }
                 due == null -> getString(R.string.people_no_deadline)
-                inst.paidPaisa > 0 -> getString(R.string.people_due_partly, PeopleText.date(due, today), MoneyFormat.amountOrHidden(inst.paidPaisa, ui.hidden), MoneyFormat.currency)
+                inst.paidPaisa > 0 -> getString(R.string.people_due_partly, DateText.shortOrLong(due, today), MoneyFormat.amountOrHidden(inst.paidPaisa, ui.hidden), MoneyFormat.currency)
                 else -> getString(R.string.people_due_on, PeopleText.dateOrToday(ctx, due, today))
             }
             row.taskMeta.isVisible = row.taskMeta.text.isNotBlank()
@@ -278,7 +277,7 @@ class PersonFragment : Fragment(R.layout.people_person) {
                 inst.state == InstallmentState.OVERDUE -> R.color.status_error_text
                 else -> R.color.text_secondary
             }))
-            row.taskAmount.text = PeopleText.money(ctx, inst.amountPaisa, ui.hidden)
+            row.taskAmount.text = MoneyFormat.money(inst.amountPaisa, ui.hidden)
             if (done) {
                 row.taskTitle.setTextColor(ContextCompat.getColor(ctx, R.color.text_tertiary))
                 row.taskAmount.setTextColor(ContextCompat.getColor(ctx, R.color.text_tertiary))
@@ -311,7 +310,7 @@ class PersonFragment : Fragment(R.layout.people_person) {
         val today = LocalDate.now()
         val row = PeopleItemTimelineBinding.inflate(layoutInflater, binding.timelineRows, false)
         val dot = getString(R.string.dot_separator)
-        val account = ui.accounts[entry.accountId]?.let { AccountCards.shortName(it.name) }
+        val account = ui.accounts[entry.accountId]?.let { Names.firstWord(it.name) }
         val date = PeopleText.dateOrToday(ctx, entry.date, today)
         val debt = entry.debtId?.let { debts[it] }
 
@@ -337,7 +336,7 @@ class PersonFragment : Fragment(R.layout.people_person) {
                     parts += getString(R.string.people_one_time)
                     parts += account
                     val due = plan.firstOrNull()?.dueDate
-                    parts += if (due != null) getString(R.string.people_due_short, PeopleText.date(due, today)) else date
+                    parts += if (due != null) getString(R.string.people_due_short, DateText.shortOrLong(due, today)) else date
                 }
             }
             EntryType.GOT_BACK, EntryType.PAID_BACK -> {
@@ -357,9 +356,9 @@ class PersonFragment : Fragment(R.layout.people_person) {
         }
         row.meta.text = parts.filterNot { it.isNullOrBlank() }.joinToString(dot)
         row.amount.text = when {
-            entry.type.balanceSign > 0 -> PeopleText.moneyIn(ctx, entry.amountPaisa, ui.hidden)
-            entry.type.balanceSign < 0 -> PeopleText.moneyOut(ctx, entry.amountPaisa, ui.hidden)
-            else -> PeopleText.money(ctx, entry.amountPaisa, ui.hidden)
+            entry.type.balanceSign > 0 -> MoneyFormat.moneyIn(entry.amountPaisa, ui.hidden)
+            entry.type.balanceSign < 0 -> MoneyFormat.moneyOut(entry.amountPaisa, ui.hidden)
+            else -> MoneyFormat.money(entry.amountPaisa, ui.hidden)
         }
         row.root.setOnClickListener { Routes.entryDetail(this, entry.id) }
         return row.root
@@ -373,7 +372,7 @@ class PersonFragment : Fragment(R.layout.people_person) {
         val who = if (opening.details.debt.direction == DebtDirection.LENT) getString(R.string.people_they_owed_you, first)
         else getString(R.string.people_you_owed_them, first)
         row.meta.text = getString(R.string.people_before_tailly) + getString(R.string.dot_separator) + who
-        row.amount.text = PeopleText.money(ctx, opening.principalPaisa, hidden)
+        row.amount.text = MoneyFormat.money(opening.principalPaisa, hidden)
         row.root.isClickable = false
         row.root.background = null
         return row.root
@@ -410,6 +409,4 @@ class PersonFragment : Fragment(R.layout.people_person) {
             else viewModel.undoEntry(newest)
         }
     }
-
-    private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
 }

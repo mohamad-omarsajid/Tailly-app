@@ -5,12 +5,6 @@
     A small, fixed set of spacings is what makes a screen look tidy.
 -->
 <resources>
-    <dimen name="space_xs">4dp</dimen>
-    <dimen name="space_sm">8dp</dimen>
-    <dimen name="space_md">12dp</dimen>
-    <dimen name="space_lg">16dp</dimen>
-    <dimen name="space_xl">24dp</dimen>
-    <dimen name="space_xxl">32dp</dimen>
 
     <!-- Space under the last Home card: SmartAddBox 56 + 10 + nav 68 + 16 breathing room -->
     <dimen name="home_bottom_space">150dp</dimen>
@@ -18,21 +12,12 @@
     <dimen name="tab_bottom_space">84dp</dimen>
 
     <!-- Screen edge padding -->
-    <dimen name="screen_padding">16dp</dimen>
 
     <!-- Compact bars (Material 3 defaults are 64dp and 80dp) -->
-    <dimen name="toolbar_height">56dp</dimen>
 
     <!-- Smallest area a finger can tap reliably. Never go below this. -->
-    <dimen name="min_touch_target">48dp</dimen>
 
-    <dimen name="empty_state_icon">56dp</dimen>
 
     <!-- PIN entry -->
-    <dimen name="pin_dot">14dp</dimen>
-    <dimen name="pin_key_height">64dp</dimen>
-    <dimen name="pin_pad_width">288dp</dimen>
 
-    <dimen name="auth_logo">64dp</dimen>
-    <dimen name="welcome_feature_icon">24dp</dimen>
 </resources>
