@@ -1,0 +1,172 @@
+package com.umar.tailly
+
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import com.umar.tailly.ui.common.edgeToEdgeDark
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.lifecycleScope
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavOptions
+import androidx.navigation.fragment.NavHostFragment
+import com.umar.tailly.databinding.ActivityMainBinding
+import com.umar.tailly.ui.common.TaillyNav
+import com.umar.tailly.ui.voice.SmartAdd
+import com.umar.tailly.notify.TaillyLaunch
+import com.umar.tailly.security.AppLock
+import com.umar.tailly.ui.auth.LockActivity
+import com.umar.tailly.ui.auth.WelcomeActivity
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+
+/**
+ * The app's front door AND its main screen.
+ *
+ * On launch:
+ *   no profile yet  → Welcome (first-time setup)
+ *   profile exists  → main screen, with the Lock screen on top until the PIN is entered
+ *
+ * It also holds the "shell" (top bar + bottom tabs); each tab is a Fragment.
+ */
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var binding: ActivityMainBinding
+
+    /** Becomes true once we've read the saved profile. Until then the splash stays up. */
+    private var profileChecked = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Must come before super.onCreate(): shows the splash while the app starts
+        val splash = installSplashScreen()
+        super.onCreate(savedInstanceState)
+        // Draw behind the status and gesture bars, keeping their icons light (Tailly is dark only)
+        edgeToEdgeDark()
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        setUpTabs()
+
+        // Keep the splash on screen until we know where to go
+        splash.setKeepOnScreenCondition { !profileChecked }
+
+        // Reading saved data takes a moment, so it runs in the background (never freeze the screen)
+        lifecycleScope.launch {
+            // Debug builds only, and only when launched with --ez seed_demo true: add the Figma sample data
+            DemoData.seedIfRequested(app, intent)
+            val profile = app.profileStore.profile.first()
+            if (profile == null) {
+                // First time: go to setup and close this screen so Back doesn't return here
+                startActivity(Intent(this@MainActivity, WelcomeActivity::class.java))
+                finish()
+                return@launch
+            }
+            showLockIfNeeded()
+            profileChecked = true
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Coming back after more than a minute away? AppLock will say we're locked.
+        if (profileChecked) {
+            // Hide right away (before the async check) so balances never flash
+            if (AppLock.isLocked) binding.root.visibility = View.INVISIBLE
+            lifecycleScope.launch { showLockIfNeeded() }
+        }
+    }
+
+    /**
+     * App lock is optional: the lock screen shows only when it's turned on in Settings and a PIN exists.
+     * While locked, the main screen is hidden (INVISIBLE), so balances never flash on screen
+     * for a moment before the lock screen appears.
+     */
+    private suspend fun showLockIfNeeded() {
+        if (AppLock.isLocked && !app.profileStore.lockRequired.first()) AppLock.unlock()
+        if (AppLock.isLocked) {
+            binding.root.visibility = View.INVISIBLE
+            startActivity(Intent(this, LockActivity::class.java))
+        } else {
+            binding.root.visibility = View.VISIBLE
+            handleLaunch()
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (profileChecked && !AppLock.isLocked) handleLaunch()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        // Keep home-screen widgets and scheduled reminders in step with whatever changed
+        com.umar.tailly.widget.Widgets.refresh(this)
+        com.umar.tailly.notify.Reminders.rescheduleAllAsync(this)
+    }
+
+    /** Opened from a widget or a reminder: go where it points (after the lock, never around it). */
+    private fun handleLaunch() {
+        val (open, id) = TaillyLaunch.consume(intent) ?: return
+        when (open) {
+            TaillyLaunch.Open.HOME -> findViewById<View>(R.id.tabHome)?.performClick()
+            TaillyLaunch.Open.TASKS -> findViewById<View>(R.id.tabTasks)?.performClick()
+            else -> binding.root.post {
+                val navHost = supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment
+                navHost.childFragmentManager.primaryNavigationFragment?.let { TaillyLaunch.route(it, open, id) }
+            }
+        }
+    }
+
+    private fun setUpTabs() {
+        // The NavController is the "driver" that moves between screens in nav_graph.xml
+        val navHost = supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment
+        val navController = navHost.navController
+        val nav = TaillyNav(binding.nav)
+
+        val tabDestinations = mapOf(
+            TaillyNav.Tab.HOME to R.id.homeFragment,
+            TaillyNav.Tab.MONEY to R.id.moneyFragment,
+            TaillyNav.Tab.TASKS to R.id.tasksFragment,
+        )
+
+        // Tapping a tab opens its screen. Going back to Home pops everything in between,
+        // and each tab remembers where you were inside it (saveState / restoreState).
+        nav.setOnTabClick { tab ->
+            val destination = tabDestinations.getValue(tab)
+            if (navController.currentDestination?.id == destination) return@setOnTabClick
+            val options = NavOptions.Builder()
+                .setLaunchSingleTop(true)
+                .setRestoreState(true)
+                .setPopUpTo(navController.graph.findStartDestination().id, inclusive = false, saveState = true)
+                .build()
+            navController.navigate(destination, null, options)
+        }
+
+        // Keep the white pill on the open tab; SmartAddBox only shows on Home (as in Figma)
+        navController.addOnDestinationChangedListener { _, destination, _ ->
+            // Sheets and the drawer float over the screen: keep the tab bar behind them (Figma)
+            if (destination is androidx.navigation.FloatingWindow) return@addOnDestinationChangedListener
+            val tab = tabDestinations.entries.firstOrNull { it.value == destination.id }?.key
+            if (tab != null) nav.select(tab)
+            binding.smartAdd.root.isVisible = destination.id == R.id.homeFragment
+            binding.bottomBar.isVisible = tab != null
+        }
+
+        // The bottom bar sits above the phone's gesture bar; the top scrim covers the status bar
+        val scrimExtra = (16 * resources.displayMetrics.density).toInt()
+        ViewCompat.setOnApplyWindowInsetsListener(binding.bottomBar) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.updatePadding(bottom = bars.bottom)
+            binding.statusScrim.layoutParams.height = bars.top + scrimExtra
+            binding.statusScrim.requestLayout()
+            insets
+        }
+        binding.statusScrim.alpha = 0f
+
+        SmartAdd.attach(binding.smartAdd) { navHost.childFragmentManager.primaryNavigationFragment }
+    }
+}

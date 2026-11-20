@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Divider (Figma 37:10839): 1dp border/default -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/border_default" />
+    <size android:height="1dp" />
+</shape>

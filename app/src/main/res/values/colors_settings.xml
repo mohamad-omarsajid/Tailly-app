@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Figma tokens the Settings area needs that aren't in colors.xml yet (candidates to promote). -->
+<resources>
+    <!-- bg/overlay rgba(11,11,12,0.7) at 80% opacity = drawer scrim -->
+    <color name="settings_scrim">#8F0B0B0C</color>
+    <!-- bg/muted: switch track when off -->
+    <color name="settings_bg_muted">#2A2A2E</color>
+    <!-- status/error: error Alert border and icon -->
+    <color name="settings_status_error">#DC2626</color>
+    <!-- text/disabled: TextInput helper text -->
+    <color name="settings_text_disabled">#6C6C72</color>
+    <!-- bg/shadow: drawer shadow, switch thumb shadow -->
+    <color name="settings_shadow">#800B0B0C</color>
+</resources>

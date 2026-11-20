@@ -1,0 +1,207 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    First launch · Restore from a backup (Figma 247:9083) and Restore, not a Tailly backup (253:11457).
+    ScreenTopBar (back + "Restore") · title (h2) · description · "In this file" rows · App lock note (Alert) ·
+    Restore + "Choose a different file". The error state swaps the rows and note for a red Alert.
+    20 top, 24 sides, 20 between.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_canvas"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingTop="20dp"
+    android:paddingEnd="24dp">
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/topBack"
+                    style="@style/Tailly.IconButton.Secondary"
+                    android:layout_marginEnd="12dp"
+                    android:contentDescription="@string/back"
+                    android:src="@drawable/ic_arrow_left" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/auth_restore_top"
+                    android:textAppearance="@style/TextAppearance.Tailly.HeadingH4"
+                    android:textColor="@color/text_primary"
+                    app:lineHeight="24sp" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/restoreTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:accessibilityHeading="true"
+                android:text="@string/auth_restore_title"
+                android:textAppearance="@style/TextAppearance.Tailly.Auth.HeadingH2"
+                android:textColor="@color/text_primary"
+                app:lineHeight="31sp" />
+
+            <TextView
+                android:id="@+id/restoreDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/auth_restore_description"
+                android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+                android:textColor="@color/text_secondary"
+                app:lineHeight="20sp" />
+
+            <!-- SettingsGroup "In this file" -->
+            <LinearLayout
+                android:id="@+id/fileGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:text="@string/auth_restore_in_file"
+                    android:textAppearance="@style/TextAppearance.Tailly.BodySm.Medium"
+                    android:textColor="@color/text_tertiary"
+                    app:lineHeight="17sp" />
+
+                <LinearLayout style="@style/Tailly.Auth.InfoRow">
+                    <ImageView style="@style/Tailly.Auth.InfoRowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_cloud_arrow_up" />
+                    <TextView style="@style/Tailly.Auth.InfoRowLabel" android:text="@string/auth_restore_file" />
+                    <TextView android:id="@+id/fileName" style="@style/Tailly.Auth.InfoRowValue" android:maxWidth="220dp" tools:text="tailly-backup-8-nov.json" />
+                </LinearLayout>
+
+                <LinearLayout android:id="@+id/savedRow" style="@style/Tailly.Auth.InfoRow">
+                    <ImageView style="@style/Tailly.Auth.InfoRowIcon" android:importantForAccessibility="no" android:src="@drawable/ic_clock" />
+                    <TextView style="@style/Tailly.Auth.InfoRowLabel" android:text="@string/auth_restore_saved" />
+                    <TextView android:id="@+id/fileSaved" style="@style/Tailly.Auth.InfoRowValue" tools:text="8 Nov, 9:14 PM" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Alert (info): App lock starts off -->
+            <LinearLayout
+                android:id="@+id/lockNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/auth_bg_alert"
+                android:orientation="horizontal"
+                android:padding="20dp">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/auth_ic_alert_info" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="22dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/auth_restore_lock_title"
+                        android:textAppearance="@style/TextAppearance.Tailly.HeadingH5"
+                        android:textColor="@color/text_primary" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/auth_restore_lock_body"
+                        android:textAppearance="@style/TextAppearance.Tailly.BodyLg"
+                        android:textColor="@color/text_secondary"
+                        app:lineHeight="22sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- Alert (error): Nothing was changed -->
+            <LinearLayout
+                android:id="@+id/errorNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/auth_bg_alert_error"
+                android:orientation="horizontal"
+                android:padding="20dp"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/auth_ic_alert_error" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="22dp"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/auth_restore_unchanged_title"
+                        android:textAppearance="@style/TextAppearance.Tailly.HeadingH5"
+                        android:textColor="@color/status_error_text" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/auth_restore_unchanged_body"
+                        android:textAppearance="@style/TextAppearance.Tailly.BodyLg"
+                        android:textColor="@color/text_secondary"
+                        app:lineHeight="22sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <TextView
+        android:id="@+id/restoreButton"
+        style="@style/Tailly.Auth.Button"
+        android:layout_marginTop="20dp"
+        android:text="@string/auth_restore_action" />
+
+    <TextView
+        android:id="@+id/chooseOtherLink"
+        style="@style/Tailly.Auth.LinkUnderline"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="12dp"
+        android:text="@string/auth_restore_choose_other"
+        app:lineHeight="20sp" />
+</LinearLayout>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text styles and components used only by the first-launch and lock screens (ui/auth). -->
+<resources>
+    <!-- heading/h2: Geist Medium 26, line height 1.2 -->
+    <style name="TextAppearance.Tailly.Auth.HeadingH2" parent="TextAppearance.Tailly.HeadingH3">
+        <item name="android:textSize">26sp</item>
+        <item name="lineHeight">31sp</item>
+    </style>
+
+    <!-- display/lg: Geist Medium 40, line height 1.2 -->
+    <style name="TextAppearance.Tailly.Auth.DisplayLg" parent="TextAppearance.Tailly.HeadingH3">
+        <item name="android:textSize">40sp</item>
+        <item name="lineHeight">48sp</item>
+    </style>
+
+    <!-- label/lg: Geist Medium 14, line height 1.2 -->
+    <style name="TextAppearance.Tailly.Auth.LabelLg" parent="TextAppearance.Tailly.BodyMd.Medium">
+        <item name="lineHeight">17sp</item>
+    </style>
+
+    <!-- Button lg: 48 tall full-width pill (Figma Button "Get started" / "Continue") -->
+    <style name="Tailly.Auth.Button" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.ButtonMd</item>
+        <item name="android:background">@drawable/auth_bg_button_primary</item>
+        <item name="android:textColor">@color/auth_button_primary_text</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <!-- Link md, secondary, underlined ("Restore from a backup") -->
+    <style name="Tailly.Auth.LinkUnderline" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">20dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodyMd.Medium</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+
+    <!-- KeypadKey (PinPad): 56 tall, bg/subtle radius 16, Geist Medium 24 -->
+    <style name="Tailly.Auth.PinKey" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_key</item>
+        <item name="android:fontFamily">@font/geist_medium</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="Tailly.Auth.PinIconKey" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/bg_key</item>
+        <item name="android:scaleType">center</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="Tailly.Auth.PinDot" parent="">
+        <item name="android:layout_width">14dp</item>
+        <item name="android:layout_height">14dp</item>
+        <item name="android:background">@drawable/auth_pin_dot</item>
+    </style>
+
+    <!-- Radio card row (Currency list): 54 tall, surface, 1dp border, radius 16, 12 side padding -->
+    <style name="Tailly.Auth.RadioRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">54dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:background">@drawable/auth_bg_field</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+
+    <!-- SettingsRow without chevron (Restore summary): 48 tall, icon 22, 12 gaps -->
+    <style name="Tailly.Auth.InfoRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+    <style name="Tailly.Auth.InfoRowIcon" parent="">
+        <item name="android:layout_width">22dp</item>
+        <item name="android:layout_height">22dp</item>
+        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="tint">@color/text_primary</item>
+    </style>
+    <style name="Tailly.Auth.InfoRowLabel" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodyLg</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+    <style name="Tailly.Auth.InfoRowValue" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">12dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">middle</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodyMd</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+</resources>

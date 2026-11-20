@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tasks area: Figma tokens that colors.xml doesn't have yet. -->
+<resources>
+    <!-- text/disabled: field captions, other-month days in the date picker -->
+    <color name="tasks_text_disabled">#6C6C72</color>
+</resources>

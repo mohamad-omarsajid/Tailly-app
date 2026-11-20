@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SectionCard "Installments · 2 of 5 paid" with one TaskRow per installment. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Tailly.SectionCard"
+    android:layout_marginTop="12dp">
+
+    <LinearLayout style="@style/Tailly.SectionHeader">
+
+        <TextView
+            android:id="@+id/installmentsTitle"
+            style="@style/Tailly.SectionTitle"
+            tools:text="Installments · 2 of 5 paid" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/installmentRows"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="vertical" />
+</LinearLayout>

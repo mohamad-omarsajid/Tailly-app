@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Android 12 splash icon (Figma 300:19411): the 96dp brand mark, centred on bg/canvas.
+    A splash icon WITHOUT an icon background is scaled to 288dp (visible circle 192dp).
+    56dp mark + 2 x 56dp inset = 168 → scaled ×288/168, the mark lands at 96dp.
+-->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/auth_brand_mark"
+    android:inset="56dp" />

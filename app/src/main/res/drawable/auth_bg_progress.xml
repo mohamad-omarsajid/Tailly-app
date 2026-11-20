@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- StepHeader progress segment: 4 tall, radius 2. Activated = done (bg/brand), else to do (bg/subtle) -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_activated="true">
+        <shape android:shape="rectangle"><solid android:color="@color/bg_brand" /><corners android:radius="2dp" /></shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle"><solid android:color="@color/bg_subtle" /><corners android:radius="2dp" /></shape>
+    </item>
+</selector>

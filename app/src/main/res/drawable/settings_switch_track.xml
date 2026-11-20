@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Switch track: 44 x 24 pill, action/primary when on, bg/muted when off. 2dp side padding = knob inset. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/action_primary" />
+            <corners android:radius="12dp" />
+            <size android:width="44dp" android:height="24dp" />
+            <padding android:left="2dp" android:right="2dp" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/settings_bg_muted" />
+            <corners android:radius="12dp" />
+            <size android:width="44dp" android:height="24dp" />
+            <padding android:left="2dp" android:right="2dp" />
+        </shape>
+    </item>
+</selector>

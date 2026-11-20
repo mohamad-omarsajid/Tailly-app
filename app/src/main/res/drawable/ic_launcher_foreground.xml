@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icon mark: a "T" whose crossbar is a tally line. Canvas is 108dp; only the centre 66dp is always visible. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- crossbar -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,38h36a4,4 0,0 1,4 4v0a4,4 0,0 1,-4 4h-36a4,4 0,0 1,-4 -4v0a4,4 0,0 1,4 -4z" />
+    <!-- stem -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,46h8v22a4,4 0,0 1,-4 4v0a4,4 0,0 1,-4 -4z" />
+    <!-- tally tick -->
+    <path
+        android:fillColor="#7FD6C8"
+        android:pathData="M62,56l10,-6l3,5l-10,6z" />
+</vector>

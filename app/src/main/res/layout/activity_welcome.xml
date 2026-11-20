@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    First launch · Welcome (Figma 201:6525).
+    Glow behind · wordmark (Anton 22.4) · hero with two tilted AccountCards (0.86 scale, −10° and +6°) ·
+    "Welcome to Tailly" + display/lg headline · Get started (48 pill) · Restore link · offline footnote.
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_canvas"
+    android:clipChildren="false">
+
+    <!-- Glow (artwork) 520 x 470 at (−59, 110): the shared glow scaled ×1.238 -->
+    <ImageView
+        android:id="@+id/glow"
+        android:layout_width="669dp"
+        android:layout_height="619dp"
+        android:layout_marginStart="-133dp"
+        android:layout_marginTop="35dp"
+        android:importantForAccessibility="no"
+        android:scaleType="fitXY"
+        android:src="@drawable/glow_artwork" />
+
+    <LinearLayout
+        android:id="@+id/content"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipChildren="false"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="56dp"
+        android:paddingEnd="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:fontFamily="@font/anton_regular"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.01"
+            android:text="@string/auth_wordmark"
+            android:textColor="@color/text_primary"
+            android:textSize="22.4sp" />
+
+        <!-- Hero (two account cards). Card centres from Figma: back (177.7, 200.5), front (171.5, 213.1) -->
+        <FrameLayout
+            android:id="@+id/hero"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:clipChildren="false"
+            android:importantForAccessibility="noHideDescendants" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/auth_welcome_eyebrow"
+            android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+            android:textColor="@color/text_secondary"
+            app:lineHeight="20sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:accessibilityHeading="true"
+            android:text="@string/auth_welcome_title"
+            android:textAppearance="@style/TextAppearance.Tailly.Auth.DisplayLg"
+            android:textColor="@color/text_primary"
+            app:lineHeight="48sp" />
+
+        <TextView
+            android:id="@+id/getStartedButton"
+            style="@style/Tailly.Auth.Button"
+            android:layout_marginTop="32dp"
+            android:text="@string/auth_get_started" />
+
+        <TextView
+            android:id="@+id/restoreLink"
+            style="@style/Tailly.Auth.LinkUnderline"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:text="@string/auth_restore_link"
+            app:lineHeight="20sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="12dp"
+            android:text="@string/auth_welcome_footnote"
+            android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+            android:textColor="@color/text_tertiary"
+            app:lineHeight="17sp" />
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,109 @@
+package com.umar.tailly.ui.people
+
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.os.Bundle
+import android.provider.ContactsContract
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.view.WindowManager
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.os.bundleOf
+import androidx.core.view.WindowCompat
+import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
+import androidx.navigation.FloatingWindow
+import androidx.navigation.NavOptions
+import androidx.navigation.fragment.findNavController
+import com.google.android.material.snackbar.Snackbar
+import com.umar.tailly.R
+import com.umar.tailly.app
+import com.umar.tailly.databinding.PeopleFormBinding
+import kotlinx.coroutines.launch
+
+/**
+ * New person (Figma 209:7041). A full screen in Figma; it's a full-screen dialog here so it can also open
+ * above a sheet (e.g. Add entry's person picker) without closing it.
+ *
+ * Opened from Money › People: saves, then shows the new person's screen with "Bilal added.".
+ * Opened from a sheet: saves and returns the id as "newPersonId" in the caller's savedStateHandle.
+ */
+class NewPersonSheet : DialogFragment() {
+
+    private var _binding: PeopleFormBinding? = null
+    private val binding get() = _binding!!
+    private lateinit var form: PersonForm
+
+    /** The system contact picker: Tailly only gets the one contact picked, no contacts permission. */
+    private val pickContact = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        result.data?.data?.let { form.fillFromContact(it) }
+    }
+
+    override fun getTheme(): Int = R.style.People_FullScreenDialog
+
+    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+        _binding = PeopleFormBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.let { w ->
+            w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+            WindowCompat.setDecorFitsSystemWindows(w, false)
+            WindowCompat.getInsetsController(w, w.decorView).isAppearanceLightStatusBars = false
+            WindowCompat.getInsetsController(w, w.decorView).isAppearanceLightNavigationBars = false
+        }
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        form = PersonForm(binding, editing = false)
+        form.restoreState(savedInstanceState)
+        binding.topBar.topBack.setOnClickListener { findNavController().navigateUp() }
+        binding.pickContact.setOnClickListener {
+            try {
+                pickContact.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
+            } catch (e: ActivityNotFoundException) {
+                Snackbar.make(binding.root, R.string.people_no_contacts_app, Snackbar.LENGTH_SHORT).show()
+            }
+        }
+        binding.save.setOnClickListener { save() }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        if (_binding != null) form.saveState(outState)
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+    private fun save() {
+        val r = form.result() ?: return
+        binding.save.isEnabled = false
+        val app = requireContext().app
+        val nav = findNavController()
+        val fromSheet = nav.previousBackStackEntry?.destination is FloatingWindow
+        lifecycleScope.launch {
+            val id = OpeningBalances(app.database).addPerson(r.name, r.phone, r.opening, r.amountPaisa)
+            if (fromSheet) {
+                nav.previousBackStackEntry?.savedStateHandle?.set("newPersonId", id)
+                nav.navigateUp()
+            } else {
+                PeopleEvents.postMessage(id, getString(R.string.people_added, PersonLedger.firstName(r.name)))
+                nav.navigate(
+                    R.id.nav_person,
+                    bundleOf("personId" to id),
+                    NavOptions.Builder()
+                        .setPopUpTo(R.id.nav_new_person, true)
+                        .setEnterAnim(R.anim.fade_in).setPopExitAnim(R.anim.slide_out_right)
+                        .build(),
+                )
+            }
+        }
+    }
+}

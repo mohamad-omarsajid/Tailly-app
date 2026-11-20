@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Money · Add account sheet content (Figma 264:12531), under TaillySheet's header ("Add NayaPay" /
+    "How much is in it today?"): AmountDisplay (opening balance) · 16 · AmountKeypad with field keys
+    Name / Icon / Used for / Note and "Add account" · 16.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="16dp">
+
+    <include
+        android:id="@+id/amount"
+        layout="@layout/view_amount_display" />
+
+    <include
+        android:id="@+id/keypad"
+        layout="@layout/view_amount_keypad"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" />
+</LinearLayout>

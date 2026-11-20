@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SETTINGS · ABOUT TAILLY (300:19640): brand mark 64, "Tailly" heading/h2, version, one-line pitch
+    (16 top / 8 bottom padding, 8 apart), then the "Details" group. 16 between blocks.
+-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_canvas"
+    android:clipToPadding="false"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:id="@+id/content"
+        style="@style/Tailly.Settings.Content"
+        android:paddingBottom="24dp">
+
+        <include
+            android:id="@+id/topBar"
+            layout="@layout/view_screen_top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <ImageView
+            android:layout_width="64dp"
+            android:layout_height="64dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="32dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/settings_brand_mark" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:text="@string/settings_app_name"
+            android:textAppearance="@style/TextAppearance.Tailly.Settings.HeadingH2"
+            android:textColor="@color/text_primary"
+            app:lineHeight="31sp" />
+
+        <TextView
+            android:id="@+id/version"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+            android:textColor="@color/text_secondary"
+            app:lineHeight="20sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:gravity="center_horizontal"
+            android:text="@string/settings_about_body"
+            android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+            android:textColor="@color/text_secondary"
+            app:lineHeight="20sp" />
+
+        <TextView
+            style="@style/Tailly.Settings.GroupTitle"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_details" />
+
+        <LinearLayout
+            android:id="@+id/details"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

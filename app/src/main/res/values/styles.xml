@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    COMPONENT STYLES
+    Small adjustments on top of Material 3's components to make them compact.
+    The theme applies them to every Toolbar and BottomNavigationView automatically.
+-->
+<resources>
+    <!-- ───────────── Figma components (Components page) ───────────── -->
+
+    <!-- SectionCard: surface, radius 20, padding 16, 12 between header and content -->
+    <style name="Tailly.SectionCard" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:background">@drawable/bg_card_surface</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">16dp</item>
+    </style>
+
+    <!-- SectionCard header: title on the left, actions on the right, 36dp tall -->
+    <style name="Tailly.SectionHeader" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">36dp</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+
+    <style name="Tailly.SectionTitle" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.HeadingH5</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- Badge (count): min 40 x 24, pill, 8dp inner padding left/right -->
+    <style name="Tailly.CountBadge" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginStart">8dp</item>
+        <item name="android:minWidth">40dp</item>
+        <item name="android:minHeight">24dp</item>
+        <item name="android:gravity">center_vertical|start</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:background">@drawable/bg_badge_count</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.LabelMd</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- IconButton 36, outline (the + on Today) -->
+    <style name="Tailly.IconButton.Outline" parent="">
+        <item name="android:layout_width">36dp</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:background">@drawable/bg_circle_outline</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="tint">@color/text_primary</item>
+        <item name="android:foreground">?attr/selectableItemBackgroundBorderless</item>
+    </style>
+
+    <!-- IconButton 38, secondary (eye on Home, + in page headers uses 44) -->
+    <style name="Tailly.IconButton.Secondary" parent="">
+        <item name="android:layout_width">38dp</item>
+        <item name="android:layout_height">38dp</item>
+        <item name="android:background">@drawable/bg_circle_secondary</item>
+        <item name="android:padding">11dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="tint">@color/text_primary</item>
+        <item name="android:foreground">?attr/selectableItemBackgroundBorderless</item>
+    </style>
+
+    <!-- Button md: 36 tall pill, 16 side padding, button/md text -->
+    <style name="Tailly.Button" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.ButtonMd</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+    </style>
+    <style name="Tailly.Button.Primary">
+        <item name="android:background">@drawable/bg_pill_primary</item>
+        <item name="android:textColor">@color/text_on_brand</item>
+    </style>
+    <style name="Tailly.Button.Secondary">
+        <item name="android:background">@drawable/bg_pill_secondary</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+    <style name="Tailly.Button.Ghost">
+        <item name="android:background">@null</item>
+        <item name="android:textColor">@color/text_link</item>
+    </style>
+
+    <!-- Small group label inside a card: "Overdue · 1", "Due today · 3" -->
+    <style name="Tailly.GroupLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodySm.Medium</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- "PKR" next to an amount, and the amount itself (MoneyBlock stats) -->
+    <style name="Tailly.Currency" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginEnd">4dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodySm.Medium</item>
+    </style>
+
+    <!-- _TaillyNav/Tab: 56 tall, icon 22, label 12, 2 between, 8 top/bottom padding -->
+    <style name="Tailly.NavTab" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+    <style name="Tailly.NavTabIcon" parent="">
+        <item name="android:layout_width">22dp</item>
+        <item name="android:layout_height">22dp</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="tint">@color/text_secondary</item>
+    </style>
+    <style name="Tailly.NavTabLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodySm</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- _SegmentedControl/Segment: fills its share, 16 side padding, 14 regular -->
+    <style name="Tailly.Segment" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodyMd</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+    </style>
+
+    <!-- IconButton 36, ghost (month arrows) -->
+    <style name="Tailly.IconButton.Plain" parent="">
+        <item name="android:layout_width">36dp</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:padding">10dp</item>
+        <item name="android:scaleType">fitCenter</item>
+        <item name="tint">@color/text_primary</item>
+        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+    </style>
+
+    <style name="Tailly.Shape.Circle" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">50%</item>
+    </style>
+
+    <style name="Widget.Tailly.Snackbar" parent="Widget.Material3.Snackbar">
+        <item name="backgroundTint">@color/text_primary</item>
+    </style>
+
+    <!-- ───────────── Older compact styles (auth screens, until they're redesigned) ───────────── -->
+
+    <!-- Top bar: 56dp tall with a smaller title -->
+    <style name="Widget.Tailly.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:minHeight">@dimen/toolbar_height</item>
+        <item name="titleTextAppearance">?attr/textAppearanceTitleLarge</item>
+    </style>
+
+    <!-- Bottom tabs: tighter padding, labels always visible (icons alone are guesswork) -->
+    <style name="Widget.Tailly.BottomNavigation" parent="Widget.Material3.BottomNavigationView">
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="itemPaddingTop">@dimen/space_sm</item>
+        <item name="itemPaddingBottom">@dimen/space_md</item>
+        <item name="backgroundTint">?attr/colorSurfaceContainer</item>
+    </style>
+
+    <!-- Login screens: big title at the top of each step -->
+    <style name="Widget.Tailly.AuthTitle" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">?attr/textAppearanceHeadlineSmall</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Widget.Tailly.AuthSubtitle" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/space_sm</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- Welcome screen: icon + bold title + one line -->
+    <style name="Widget.Tailly.FeatureRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">@dimen/space_xl</item>
+        <item name="android:drawablePadding">@dimen/space_lg</item>
+        <item name="android:drawableTint">?attr/colorPrimary</item>
+        <item name="android:textAppearance">?attr/textAppearanceBodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+        <item name="android:lineSpacingExtra">2dp</item>
+    </style>
+
+    <!-- "Step 1 of 2" label -->
+    <style name="Widget.Tailly.StepLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">@dimen/space_sm</item>
+        <item name="android:textAppearance">?attr/textAppearanceLabelMedium</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
+    <!-- One digit key on the PIN keypad. Each key is 1/3 of the row and 64dp tall. -->
+    <style name="Widget.Tailly.PinKey" parent="Widget.Material3.Button.TextButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">@dimen/pin_key_height</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">?attr/textAppearanceHeadlineSmall</item>
+        <item name="android:textColor">@color/pin_key_text</item>
+    </style>
+
+    <!-- Keypad keys that show an icon instead of a digit (delete, fingerprint) -->
+    <style name="Widget.Tailly.PinIconKey" parent="Widget.Tailly.PinKey">
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+        <item name="iconSize">26dp</item>
+        <item name="iconTint">@color/pin_key_icon</item>
+    </style>
+    <!-- ───────────── AmountKeypad keys ───────────── -->
+    <style name="Tailly.KeyRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+    <style name="Tailly.KeyDigit" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_key</item>
+        <item name="android:fontFamily">@font/geist_medium</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+    <style name="Tailly.KeyOperator" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:background">@drawable/bg_key_operator</item>
+        <item name="android:fontFamily">@font/geist_medium</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- Bottom sheets: transparent window so bg_sheet corners show; keyboard pushes content up -->
+    <style name="Tailly.BottomSheetDialog" parent="Theme.Material3.Dark.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Tailly.BottomSheet</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="android:navigationBarColor">@color/bg_surface</item>
+    </style>
+    <style name="Tailly.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:background">@android:color/transparent</item>
+    </style>
+</resources>

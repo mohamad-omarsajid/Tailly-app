@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Today widget group label: "Overdue · 1" (status/error-text) or "Due today · 3" (text/secondary) -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetLabel"
+    style="@style/WidgetGroupLabel" />

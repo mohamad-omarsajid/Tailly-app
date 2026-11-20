@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Balance widget (Figma 301:20051, hidden 301:20152, app lock 364:23438: amounts hidden and "Locked · tap to unlock").
+    Surface card radius 24, padding 16, 6 between blocks.
+    Top: "Total balance" body/md-medium secondary · eye IconButton 38 (Hide amounts).
+    Amount: "PKR" Anton 32 secondary + number Anton 72 primary (line height 1).
+    Accounts: 2 columns (12 apart), rows 10 apart: name body/md secondary, amount heading/h4.
+-->
+<FrameLayout xmlns:tools="http://schemas.android.com/tools"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="38dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:fontFamily="@font/geist_medium"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:id="@+id/widgetLabel"
+                android:text="@string/widget_total_balance"
+                android:textColor="@color/text_secondary"
+                android:textSize="14sp" />
+
+            <ImageView
+                android:id="@+id/widgetEye"
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:background="@drawable/bg_circle_secondary"
+                android:contentDescription="@string/widget_hide_amounts"
+                android:padding="11dp"
+                android:src="@drawable/ic_eye"
+                android:tint="@color/text_primary"
+                tools:ignore="UseAppTint" />
+        </LinearLayout>
+
+        <!-- Unlocked: amount and accounts -->
+        <LinearLayout
+            android:id="@+id/widgetUnlocked"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+            <!-- "PKR 120,334" in Anton, drawn to a bitmap in code: home screens don't load app fonts in widgets -->
+            <ImageView
+                android:id="@+id/widgetAmount"
+                android:contentDescription="@string/widget_balance_total"
+                android:layout_width="match_parent"
+                android:layout_height="72dp"
+                android:layout_marginTop="6dp"
+                android:scaleType="fitStart" />
+
+            <LinearLayout
+                android:id="@+id/widgetAccRow1"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/widgetAcc1"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView android:id="@+id/widgetAcc1Name" style="@style/WidgetAccountName" />
+                    <TextView android:id="@+id/widgetAcc1Amount" style="@style/WidgetAccountAmount" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/widgetAcc2"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView android:id="@+id/widgetAcc2Name" style="@style/WidgetAccountName" />
+                    <TextView android:id="@+id/widgetAcc2Amount" style="@style/WidgetAccountAmount" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/widgetAccRow2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/widgetAcc3"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView android:id="@+id/widgetAcc3Name" style="@style/WidgetAccountName" />
+                    <TextView android:id="@+id/widgetAcc3Amount" style="@style/WidgetAccountAmount" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/widgetAcc4"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView android:id="@+id/widgetAcc4Name" style="@style/WidgetAccountName" />
+                    <TextView android:id="@+id/widgetAcc4Amount" style="@style/WidgetAccountAmount" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+    </LinearLayout>
+</FrameLayout>

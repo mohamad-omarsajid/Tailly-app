@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SettingsRow (Figma 168:3815): icon 22 · label body/lg · value body/md secondary · caret 16 tertiary.
+    48dp tall, 12dp between the parts. Used in the drawer and on every Settings screen.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="48dp"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/rowIcon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_marginEnd="12dp"
+        android:importantForAccessibility="no"
+        app:tint="@color/text_primary"
+        tools:src="@drawable/ic_wallet" />
+
+    <TextView
+        android:id="@+id/rowLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Tailly.BodyLg"
+        android:textColor="@color/text_primary"
+        app:lineHeight="22sp"
+        tools:text="Accounts and cards" />
+
+    <TextView
+        android:id="@+id/rowValue"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+        android:textColor="@color/text_secondary"
+        app:lineHeight="20sp"
+        tools:text="4" />
+
+    <ImageView
+        android:id="@+id/rowCaret"
+        android:layout_width="16dp"
+        android:layout_height="16dp"
+        android:layout_marginStart="12dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_caret_right"
+        app:tint="@color/text_tertiary" />
+</LinearLayout>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TaillyNav: Home, Money, Tasks. 68 tall pill, 6 padding, 4 between tabs.
+    The open tab is a white pill with a filled dark icon; the others are muted outline icons.
+    TaillyNav.kt switches the look; MainActivity wires the taps to the nav graph.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="68dp"
+    android:background="@drawable/bg_smart_add"
+    android:elevation="4dp"
+    android:orientation="horizontal"
+    android:padding="6dp">
+
+    <LinearLayout
+        android:id="@+id/tabHome"
+        style="@style/Tailly.NavTab">
+
+        <ImageView
+            android:id="@+id/tabHomeIcon"
+            style="@style/Tailly.NavTabIcon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_house" />
+
+        <TextView
+            android:id="@+id/tabHomeLabel"
+            style="@style/Tailly.NavTabLabel"
+            android:text="@string/tab_home" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/tabMoney"
+        style="@style/Tailly.NavTab"
+        android:layout_marginStart="4dp">
+
+        <ImageView
+            android:id="@+id/tabMoneyIcon"
+            style="@style/Tailly.NavTabIcon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_wallet" />
+
+        <TextView
+            android:id="@+id/tabMoneyLabel"
+            style="@style/Tailly.NavTabLabel"
+            android:text="@string/tab_money" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/tabTasks"
+        style="@style/Tailly.NavTab"
+        android:layout_marginStart="4dp">
+
+        <ImageView
+            android:id="@+id/tabTasksIcon"
+            style="@style/Tailly.NavTabIcon"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_check_square" />
+
+        <TextView
+            android:id="@+id/tabTasksLabel"
+            style="@style/Tailly.NavTabLabel"
+            android:text="@string/tab_tasks" />
+    </LinearLayout>
+</LinearLayout>

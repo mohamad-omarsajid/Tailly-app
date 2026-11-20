@@ -1,0 +1,351 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    BALANCE CHECK, Figma "9 · Balance check":
+      206:6528 / 270:16293  one account (CheckHeader + AccountCard, It matches / It's different)
+      206:6671 / 270:16351  difference (CheckHeader + CheckCompare + "Fix it by" radios, Continue)
+      206:6734              all checked (summary + Results card, Done)
+    24 side padding, 20 top, 24 between blocks. Buttons stay at the bottom (48 tall, 12 apart).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_canvas"
+    android:orientation="vertical">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:fillViewport="true"
+        android:overScrollMode="never">
+
+        <LinearLayout
+            android:id="@+id/content"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="24dp"
+            android:paddingTop="20dp"
+            android:paddingEnd="24dp"
+            android:paddingBottom="24dp">
+
+            <include
+                android:id="@+id/topBar"
+                layout="@layout/view_screen_top_bar" />
+
+            <!-- CheckHeader (205:4804): one 4dp bar per account, 6 apart; question; description. 12 between. -->
+            <LinearLayout
+                android:id="@+id/checkHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:id="@+id/progress"
+                    android:layout_width="match_parent"
+                    android:layout_height="4dp"
+                    android:orientation="horizontal" />
+
+                <TextView
+                    android:id="@+id/checkTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textAppearance="@style/TextAppearance.Tailly.BalanceHeadingH2"
+                    app:lineHeight="31sp"
+                    tools:text="What does your bank app show?" />
+
+                <TextView
+                    android:id="@+id/checkDescription"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+                    android:textColor="@color/text_secondary"
+                    app:lineHeight="20sp"
+                    tools:text="Open your Meezan app and compare. Tailly says PKR 100,084." />
+            </LinearLayout>
+
+            <!-- AccountCard (33:188), 350 wide, built by AccountCards.bind -->
+            <FrameLayout
+                android:id="@+id/cardHost"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp" />
+
+            <!-- Difference: CheckCompare + Fix it by -->
+            <LinearLayout
+                android:id="@+id/diffGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <!-- CheckCompare (205:4841): surface, radius 20, 16 padding, 14 between parts -->
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:background="@drawable/bg_card_surface"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/balance_compare_tailly"
+                                android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+                                app:lineHeight="17sp" />
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:baselineAligned="true"
+                                android:orientation="horizontal">
+
+                                <com.umar.tailly.ui.common.CurrencyLabel
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginEnd="4dp"
+                                    android:text="@string/currency_pkr"
+                                    android:textAppearance="@style/TextAppearance.Tailly.BodySm.Medium" />
+
+                                <TextView
+                                    android:id="@+id/compareTailly"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:maxLines="1"
+                                    android:textAppearance="@style/TextAppearance.Tailly.HeadingH4"
+                                    app:lineHeight="24sp"
+                                    tools:text="100,084" />
+                            </LinearLayout>
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="16dp"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/compareYoursLabel"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="@string/balance_compare_yours"
+                                android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+                                app:lineHeight="17sp" />
+
+                            <LinearLayout
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:baselineAligned="true"
+                                android:orientation="horizontal">
+
+                                <com.umar.tailly.ui.common.CurrencyLabel
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginEnd="4dp"
+                                    android:text="@string/currency_pkr"
+                                    android:textAppearance="@style/TextAppearance.Tailly.BodySm.Medium" />
+
+                                <TextView
+                                    android:id="@+id/compareYours"
+                                    android:layout_width="wrap_content"
+                                    android:layout_height="wrap_content"
+                                    android:maxLines="1"
+                                    android:textAppearance="@style/TextAppearance.Tailly.HeadingH4"
+                                    app:lineHeight="24sp"
+                                    tools:text="98,300" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <!-- Divider (37:10839) -->
+                    <View
+                        android:layout_width="match_parent"
+                        android:layout_height="1dp"
+                        android:layout_marginTop="14dp"
+                        android:background="@color/border_default" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_warning_circle"
+                            app:tint="@color/balance_status_warning_text" />
+
+                        <TextView
+                            android:id="@+id/compareResult"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:textAppearance="@style/TextAppearance.Tailly.BodyMd.Medium"
+                            android:textColor="@color/balance_status_warning_text"
+                            app:lineHeight="20sp"
+                            tools:text="PKR 1,784 less than Tailly" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- Fix it by: label, two Radio cards, explanation. 8 between. -->
+                <TextView
+                    style="@style/Tailly.BalanceGroupLabel"
+                    android:layout_marginTop="24dp"
+                    android:text="@string/balance_fix_by" />
+
+                <LinearLayout
+                    android:id="@+id/optionEntry"
+                    style="@style/Tailly.BalanceOption"
+                    android:layout_marginTop="8dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/balance_fix_entry"
+                        android:textAppearance="@style/TextAppearance.Tailly.BodyMd" />
+
+                    <ImageView
+                        android:id="@+id/radioEntry"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginStart="8dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/balance_radio_on" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/optionAdjust"
+                    style="@style/Tailly.BalanceOption"
+                    android:layout_marginTop="8dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:maxLines="1"
+                        android:text="@string/balance_fix_adjust"
+                        android:textAppearance="@style/TextAppearance.Tailly.BodyMd" />
+
+                    <ImageView
+                        android:id="@+id/radioAdjust"
+                        android:layout_width="24dp"
+                        android:layout_height="24dp"
+                        android:layout_marginStart="8dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/balance_radio_off" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/fixExplain"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+                    android:textColor="@color/text_tertiary"
+                    app:lineHeight="17sp"
+                    tools:text="Adding the entry opens Add entry with −PKR 1,784 from Meezan ready to go." />
+            </LinearLayout>
+
+            <!-- All checked: summary (8 apart) and the Results SectionCard -->
+            <LinearLayout
+                android:id="@+id/doneGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/doneTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.Tailly.BalanceHeadingH2"
+                    app:lineHeight="31sp"
+                    tools:text="All 4 accounts checked" />
+
+                <TextView
+                    android:id="@+id/doneSummary"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+                    android:textColor="@color/text_secondary"
+                    app:lineHeight="20sp"
+                    tools:text="Two matched, two are fixed. Next check: Sunday 15 Nov." />
+
+                <LinearLayout
+                    style="@style/Tailly.SectionCard"
+                    android:layout_marginTop="24dp">
+
+                    <LinearLayout style="@style/Tailly.SectionHeader">
+
+                        <TextView
+                            style="@style/Tailly.SectionTitle"
+                            android:text="@string/balance_results" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/resultRows"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:orientation="vertical" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Bottom: buttons, 12 apart -->
+    <LinearLayout
+        android:id="@+id/bottom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="12dp">
+
+        <TextView
+            android:id="@+id/primaryButton"
+            style="@style/Tailly.BalanceButton.Primary"
+            tools:text="@string/balance_it_matches" />
+
+        <TextView
+            android:id="@+id/secondaryButton"
+            style="@style/Tailly.BalanceButton.Secondary"
+            android:layout_marginTop="12dp"
+            android:text="@string/balance_its_different" />
+    </LinearLayout>
+</LinearLayout>

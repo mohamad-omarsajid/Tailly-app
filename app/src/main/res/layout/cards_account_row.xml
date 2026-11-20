@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Account row in Money › Accounts (EntryRow look, Figma 172:2654): icon holder 36 (icon 20), name + "Checked ...",
+    balance. At least 52 tall, 8 top/bottom, 12 between; a long name wraps (Figma 364:23375).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:minHeight="52dp"
+    android:orientation="horizontal"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <ImageView
+        android:id="@+id/rowIcon"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:background="@drawable/bg_circle_subtle"
+        android:importantForAccessibility="no"
+        android:padding="8dp"
+        app:tint="@color/text_primary"
+        tools:src="@drawable/ic_bank" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/rowName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Tailly.BodyMd.Medium"
+            app:lineHeight="20sp"
+            tools:text="Meezan Bank" />
+
+        <TextView
+            android:id="@+id/rowMeta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+            app:lineHeight="17sp"
+            tools:text="Checked 3 days ago" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/rowBalance"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Tailly.BodyMd.Medium"
+        app:lineHeight="20sp"
+        tools:text="PKR 100,084" />
+</LinearLayout>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tasks area styles (Figma TextInput, Textarea, Select, SettingsRow, Radio card, Button lg). -->
+<resources>
+    <!-- TextInput label: label/lg (Geist Medium 14, line 1.2), text/tertiary -->
+    <style name="Tasks.FieldLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodyMd.Medium</item>
+        <item name="android:textColor">@color/text_tertiary</item>
+        <item name="lineHeight">17sp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- TextInput field: min 54 tall, surface, 1dp border, radius 16, 12 side padding, body/lg -->
+    <style name="Tasks.Field" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="android:background">@drawable/tasks_bg_field</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:paddingBottom">14dp</item>
+        <item name="android:gravity">center_vertical|start</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodyLg</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_tertiary</item>
+        <item name="android:textColorHighlight">@color/bg_brand_subtle</item>
+        <item name="android:textCursorDrawable">@drawable/tasks_cursor</item>
+        <item name="lineHeight">22sp</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- Field caption: label/md (12, line 1.2), text/disabled -->
+    <style name="Tasks.FieldCaption" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.LabelMd</item>
+        <item name="android:textColor">@color/tasks_text_disabled</item>
+        <item name="lineHeight">14sp</item>
+    </style>
+
+    <!-- SettingsGroup title: body/sm-medium, text/tertiary -->
+    <style name="Tasks.GroupTitle" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodySm.Medium</item>
+        <item name="android:textColor">@color/text_tertiary</item>
+        <item name="lineHeight">17sp</item>
+    </style>
+
+    <!-- Button lg: 48 tall pill (Footer actions, Save, Confirm) -->
+    <style name="Tasks.ButtonLg" parent="Tailly.Button">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="lineHeight">16sp</item>
+    </style>
+    <style name="Tasks.ButtonLg.Primary">
+        <item name="android:background">@drawable/bg_pill_primary</item>
+        <item name="android:textColor">@color/text_on_brand</item>
+    </style>
+    <style name="Tasks.ButtonLg.Secondary">
+        <item name="android:background">@drawable/bg_pill_secondary</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+</resources>

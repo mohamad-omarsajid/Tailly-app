@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "Glow (artwork)": orange radial glow behind the top of Home, Money, Tasks and Cards. 75% opacity. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="540dp" android:height="500dp"
+    android:viewportWidth="540" android:viewportHeight="500"
+    android:alpha="0.75">
+    <!-- A circle squashed to 210 x 190, so the round gradient becomes an ellipse like in Figma -->
+    <group android:pivotX="270" android:pivotY="250" android:scaleY="0.904762">
+        <path android:pathData="M60,250a210,210 0,1 1,420 0a210,210 0,1 1,-420 0Z">
+            <aapt:attr name="android:fillColor">
+                <gradient android:type="radial" android:centerX="270" android:centerY="250" android:gradientRadius="210">
+                    <item android:offset="0" android:color="@color/glow_center" />
+                    <item android:offset="0.55" android:color="@color/glow_mid" />
+                    <item android:offset="1" android:color="@color/glow_edge" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

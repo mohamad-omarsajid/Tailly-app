@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    First launch · Your name (Figma 194:6101; empty state 253:11290 with Continue disabled).
+    56 top, 24 sides, 24 between blocks. Continue sits at the bottom, 12 above the gesture bar area.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nameRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_canvas"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingTop="56dp"
+    android:paddingEnd="24dp">
+
+    <include
+        android:id="@+id/nameHeader"
+        layout="@layout/auth_step_header" />
+
+    <TextView
+        android:id="@+id/nameLabel"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:labelFor="@id/nameInput"
+        android:text="@string/auth_name_label"
+        android:textAppearance="@style/TextAppearance.Tailly.Auth.LabelLg"
+        android:textColor="@color/text_tertiary"
+        app:lineHeight="17sp" />
+
+    <EditText
+        android:id="@+id/nameInput"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:layout_marginTop="8dp"
+        android:autofillHints="name"
+        android:background="@drawable/auth_bg_field"
+        android:hint="@string/auth_name_hint"
+        android:imeOptions="actionDone"
+        android:importantForAutofill="yes"
+        android:inputType="textPersonName|textCapWords"
+        android:maxLength="40"
+        android:maxLines="1"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:textAppearance="@style/TextAppearance.Tailly.BodyLg"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_tertiary"
+        android:textCursorDrawable="@drawable/auth_cursor" />
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <TextView
+        android:id="@+id/nameContinue"
+        style="@style/Tailly.Auth.Button"
+        android:layout_marginTop="24dp"
+        android:enabled="false"
+        android:text="@string/auth_continue" />
+</LinearLayout>

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Figma EmptyState (246:4800), card size: 16/20 padding, 8 between items,
+    40dp bg/subtle icon tile (radius 12) with a 20dp icon, title heading/h5, message body/sm secondary,
+    then (optional) a 38-tall secondary button 4dp further down. Filled in by EmptyState.kt.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="20dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="20dp">
+
+    <FrameLayout
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_empty_icon_tile">
+
+        <ImageView
+            android:id="@+id/emptyIcon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:tint="@color/text_primary" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/emptyTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.Tailly.HeadingH5"
+        android:textColor="@color/text_primary"
+        app:lineHeight="19sp" />
+
+    <TextView
+        android:id="@+id/emptyMessage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+        android:textColor="@color/text_secondary"
+        app:lineHeight="17sp" />
+
+    <TextView
+        android:id="@+id/emptyAction"
+        style="@style/Tailly.Button.Secondary"
+        android:layout_height="38dp"
+        android:layout_marginTop="12dp"
+        android:visibility="gone" />
+</LinearLayout>

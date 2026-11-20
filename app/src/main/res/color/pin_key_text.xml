@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    COLOR STATE LIST: a color that changes with the button's state.
+    Disabled keys (during a wrong-PIN wait) fade to 38% so it's obvious they won't respond.
+    Android checks the items top to bottom and uses the first one that matches.
+-->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:alpha="0.38" android:color="?attr/colorOnSurface" android:state_enabled="false" />
+    <item android:color="?attr/colorOnSurface" />
+</selector>

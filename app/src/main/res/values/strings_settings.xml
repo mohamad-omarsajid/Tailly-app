@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings area: drawer (Figma "4 · Drawer") and the Settings screens ("11 · Settings"). -->
+<resources>
+    <!-- Drawer -->
+    <string name="settings_edit_profile">Edit profile</string>
+    <string name="settings_group_money">Money</string>
+    <string name="settings_group_reminders">Reminders</string>
+    <string name="settings_group_privacy">Privacy and data</string>
+    <string name="settings_group_about">About</string>
+    <string name="settings_accounts_and_cards">Accounts and cards</string>
+    <string name="settings_categories">Categories</string>
+    <string name="settings_currency">Currency</string>
+    <string name="settings_spending_room">Spending room</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_night_reminder">Night reminder</string>
+    <string name="settings_balance_check">Balance check</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_hide_amounts">Hide amounts</string>
+    <string name="settings_backup_and_restore">Backup and restore</string>
+    <string name="settings_export_csv">Export CSV</string>
+    <string name="settings_archived">Archived</string>
+    <string name="settings_about_tailly">About Tailly</string>
+    <string name="settings_on">On</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_version_short">v%1$s</string>
+    <string name="settings_balance_check_monthly">Monthly, %1$s</string>
+    <string name="settings_app_lock_on">App lock is on.</string>
+    <string name="settings_app_lock_unavailable">PIN setup isn\'t available yet.</string>
+    <string name="settings_exported">Exported %1$d entries to %2$s.</string>
+    <string name="settings_export_failed">Export didn\'t save. Try another folder.</string>
+    <string name="settings_close_drawer">Close menu</string>
+
+    <!-- Categories -->
+    <string name="settings_expense">Expense</string>
+    <string name="settings_income">Income</string>
+    <string name="settings_quick_title">Quick · chips on Home and in Add entry</string>
+    <string name="settings_more_title">More</string>
+    <string name="settings_categories_note">Drag to reorder. Tap a category to edit it. A category with entries is archived instead of deleted, so old entries keep it.</string>
+    <string name="settings_new_category">New category</string>
+    <string name="settings_edit_category">Edit category</string>
+    <string name="settings_name">Name</string>
+    <string name="settings_category_hint">For example, Fuel</string>
+    <string name="settings_icon">Icon</string>
+    <string name="settings_show_in_quick_add">Show in Quick add</string>
+    <string name="settings_save">Save</string>
+    <string name="settings_create_category">Create category</string>
+    <string name="settings_archive_category">Archive category</string>
+    <string name="settings_delete_category">Delete category</string>
+    <plurals name="settings_used_by_entries">
+        <item quantity="one">Used by %1$d entry, so it is archived, not deleted.</item>
+        <item quantity="other">Used by %1$d entries, so it is archived, not deleted.</item>
+    </plurals>
+    <string name="settings_name_needed">Give it a name first.</string>
+    <string name="settings_name_taken">There\'s already a category with that name.</string>
+    <string name="settings_drag">Drag to reorder</string>
+
+    <!-- Notifications -->
+    <string name="settings_task_debt_reminders">Task and debt reminders</string>
+    <string name="settings_money_task_due">Money task due</string>
+    <string name="settings_balance_check_day">Balance check day</string>
+    <string name="settings_time">Time</string>
+    <string name="settings_preview">Preview</string>
+    <string name="settings_night_preview_title">Anything to log today?</string>
+    <string name="settings_night_preview_body">Tap to open Add entry. Nothing is logged unless you save.</string>
+    <string name="settings_night_note">Tailly asks once a day, at the time you pick.</string>
+
+    <!-- Backup and restore -->
+    <string name="settings_backup">Backup</string>
+    <string name="settings_last_backup">Last backup</string>
+    <string name="settings_saved_to">Saved to</string>
+    <string name="settings_never">Never</string>
+    <string name="settings_today_at">Today, %1$s</string>
+    <string name="settings_back_up_now">Back up now</string>
+    <string name="settings_try_again">Try again</string>
+    <string name="settings_backup_note">Saves one file with everything: entries, accounts, people and tasks. Pick any folder, including Google Drive.</string>
+    <string name="settings_restore">Restore</string>
+    <string name="settings_restore_confirm_title">Restore this backup?</string>
+    <string name="settings_restore_confirm_body">Everything on this phone is replaced with %1$s. A copy of your current data is saved first.</string>
+    <string name="settings_this_backup">this backup</string>
+    <string name="settings_restore_warning_title">Restore replaces this phone\'s data</string>
+    <string name="settings_restore_warning_body">Tailly saves a backup of the current data first, so nothing is lost.</string>
+    <string name="settings_restore_from_file">Restore from a file</string>
+    <string name="settings_export">Export</string>
+    <string name="settings_export_note">For Excel or Google Sheets. Works offline; the file stays where you save it.</string>
+    <string name="settings_backup_failed_title">Backup didn\'t save</string>
+    <string name="settings_backup_failed_body">The file couldn\'t be written. Free some space or choose another folder.</string>
+    <string name="settings_backup_saved">Backup saved to %1$s.</string>
+    <string name="settings_restored">Restored. Your old data was backed up first.</string>
+    <string name="settings_not_a_backup">That file isn\'t a Tailly backup.</string>
+    <string name="settings_restore_failed">Restore didn\'t finish. Your data wasn\'t changed.</string>
+    <string name="settings_place_this_phone">This phone</string>
+    <string name="settings_place_drive">Google Drive</string>
+    <string name="settings_place_downloads">Downloads</string>
+    <string name="settings_place_folder">your folder</string>
+
+    <!-- Edit profile -->
+    <string name="settings_your_name">Your name</string>
+    <string name="settings_name_helper">Tailly uses it to greet you on Home. It stays on this phone.</string>
+    <string name="settings_save_changes">Save changes</string>
+    <string name="settings_change_photo">Change photo</string>
+
+    <!-- Currency -->
+    <string name="settings_currency_question">Which currency do you use?</string>
+    <string name="settings_currency_why">Every amount shows in this currency. Changing it changes the symbol only: your amounts are not converted.</string>
+
+    <!-- About -->
+    <string name="settings_app_name">Tailly</string>
+    <string name="settings_version">Version %1$s</string>
+    <string name="settings_about_body">Money and tasks in one calm place. Offline: no bank or SMS access, no account, no ads.</string>
+    <string name="settings_details">Details</string>
+    <string name="settings_open_source">Open source</string>
+    <string name="settings_github">GitHub</string>
+    <string name="settings_your_data">Your data</string>
+    <string name="settings_only_on_phone">Only on this phone</string>
+    <string name="settings_icons">Icons</string>
+    <string name="settings_icons_value">Phosphor (MIT)</string>
+    <string name="settings_fonts">Fonts</string>
+    <string name="settings_fonts_value">Geist, Anton (OFL)</string>
+
+    <!-- Archived -->
+    <string name="settings_archived_group">Kept, out of the way</string>
+    <string name="settings_accounts">Accounts</string>
+    <string name="settings_people">People</string>
+    <string name="settings_lists">Lists</string>
+    <string name="settings_archived_note">Archived items leave Home and your lists. Old entries keep them. Open a group to restore one.</string>
+    <string name="settings_archived_accounts">Archived accounts</string>
+    <string name="settings_archived_categories">Archived categories</string>
+    <string name="settings_archived_people">Archived people</string>
+    <string name="settings_archived_lists">Archived lists</string>
+    <plurals name="settings_n_people">
+        <item quantity="one">%1$d person</item>
+        <item quantity="other">%1$d people</item>
+    </plurals>
+    <plurals name="settings_n_accounts">
+        <item quantity="one">%1$d account</item>
+        <item quantity="other">%1$d accounts</item>
+    </plurals>
+    <plurals name="settings_n_categories">
+        <item quantity="one">%1$d category</item>
+        <item quantity="other">%1$d categories</item>
+    </plurals>
+    <plurals name="settings_n_lists">
+        <item quantity="one">%1$d list</item>
+        <item quantity="other">%1$d lists</item>
+    </plurals>
+    <string name="settings_restore_item">Restore</string>
+    <string name="settings_archived_people_note">Restoring brings back the page and the full timeline.</string>
+    <string name="settings_restored_item">%1$s is back.</string>
+
+    <!-- Spending room -->
+    <string name="settings_limit">Limit</string>
+    <string name="settings_no_limit">No limit</string>
+    <string name="settings_monthly_limit">Monthly limit</string>
+    <string name="settings_hold_back_must_pays">Hold back unpaid must-pays</string>
+    <string name="settings_spending_note">Left this month is your limit, minus what you spent, minus unpaid must-pays. Left this week is the share for the days left this week, out of the days left this month.</string>
+    <string name="settings_not_set">Not set</string>
+    <string name="settings_amount_hint">40,000</string>
+
+    <!-- App lock -->
+    <string name="settings_unlock_fingerprint">Unlock with fingerprint</string>
+    <string name="settings_pin">PIN</string>
+    <string name="settings_change_pin">Change PIN</string>
+    <string name="settings_app_lock_note">Locks after 1 minute in the background. Forgot your PIN? Your phone’s screen lock lets you set a new one. Widgets hide amounts while the lock is on.</string>
+    <string name="settings_quick_full">Home has room for %1$d quick tiles. Turn one off first.</string>
+    <string name="settings_saved_nowhere">Not saved yet</string>
+</resources>

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Add entry, Entry detail and the money pickers (Figma 7, 8 and 12). -->
+<resources>
+    <!-- Sheet titles -->
+    <string name="entry_new">New entry</string>
+    <string name="entry_edit_title">Edit entry</string>
+    <string name="entry_new_from_voice">New entry from voice</string>
+    <string name="entry_missing_spend">Add the missing spend</string>
+
+    <!-- Type segments -->
+    <string name="entry_type_expense">Expense</string>
+    <string name="entry_type_income">Income</string>
+    <string name="entry_type_transfer">Transfer</string>
+    <string name="entry_type_people">People</string>
+    <string name="entry_i_lent">I lent</string>
+    <string name="entry_i_borrowed">I borrowed</string>
+    <string name="entry_i_got_back">I got back</string>
+    <string name="entry_i_paid_back">I paid back</string>
+    <string name="entry_type_adjustment">Balance fix</string>
+
+    <!-- Details block -->
+    <string name="entry_category">Category</string>
+    <string name="entry_source">Source</string>
+    <string name="entry_more">More</string>
+    <string name="entry_transfer_label">Transfer</string>
+    <string name="entry_transfer_note">Moves money between your own accounts. It doesn\'t count as money in or out.</string>
+    <string name="entry_one_time">One-time</string>
+    <string name="entry_installments">Installments</string>
+    <string name="entry_got_back_note">Goes to the oldest unpaid installment first.</string>
+    <string name="entry_paid_back_note">Paying the full amount marks the debt as settled.</string>
+    <string name="entry_note_balance_check">Balance check</string>
+    <string name="entry_choose_person">Choose a person</string>
+    <string name="entry_choose_person_meta">Tap to pick who</string>
+    <string name="entry_no_open_debt">Nothing to repay yet</string>
+
+    <!-- Field keys -->
+    <string name="entry_field_account">Account</string>
+    <string name="entry_field_from">From</string>
+    <string name="entry_field_to">To</string>
+    <string name="entry_field_date">Date</string>
+    <string name="entry_field_person">Person</string>
+    <string name="entry_field_payer">Payer</string>
+    <string name="entry_field_note">Note</string>
+    <string name="entry_field_due">Due</string>
+    <string name="entry_field_first_due">First due</string>
+    <string name="entry_field_plan">Plan</string>
+    <string name="entry_field_applies_to">Applies to</string>
+    <string name="entry_value_none">None</string>
+    <string name="entry_value_add">Add</string>
+    <string name="entry_value_choose">Choose</string>
+    <string name="entry_value_installment">Installment %1$d</string>
+    <string name="entry_value_one_time_debt">One-time debt</string>
+    <string name="entry_value_plan_monthly">%1$d &#215; monthly</string>
+    <string name="entry_value_plan_weekly">%1$d &#215; weekly</string>
+
+    <!-- Save -->
+    <string name="entry_save_expense">Save expense</string>
+    <string name="entry_save_income">Save income</string>
+    <string name="entry_save_transfer">Save transfer</string>
+    <string name="entry_save_loan">Save loan</string>
+    <string name="entry_save_debt">Save debt</string>
+    <string name="entry_save_repayment">Save repayment</string>
+    <string name="entry_save_changes">Save changes</string>
+
+    <!-- Helper line under the amount -->
+    <string name="entry_helper_no_amount">Type an amount to save</string>
+    <string name="entry_helper_left">From %1$s &#183; %2$s left after this</string>
+    <string name="entry_helper_income">Into %1$s &#183; %2$s after this</string>
+    <string name="entry_helper_transfer">%1$s has %2$s</string>
+    <string name="entry_helper_below_zero">%1$s will go to %2$s. You can still save.</string>
+    <string name="entry_helper_matches_bank">From %1$s &#183; matches the bank at %2$s</string>
+    <string name="entry_helper_editing">Editing %1$s &#183; from %2$s</string>
+    <string name="entry_helper_installments_monthly">%1$d monthly installments of %2$s &#183; first on %3$s</string>
+    <string name="entry_helper_installments_weekly">%1$d weekly installments of %2$s &#183; first on %3$s</string>
+    <string name="entry_helper_from">From %1$s</string>
+    <string name="entry_helper_into">Into %1$s</string>
+    <string name="entry_helper_will_owe_you">%1$s will owe you %2$s</string>
+    <string name="entry_helper_you_will_owe">you\'ll owe %1$s %2$s</string>
+    <string name="entry_helper_clears_you_owe">clears what you owe %1$s</string>
+    <string name="entry_helper_clears_owes_you">clears what %1$s owes you</string>
+    <string name="entry_helper_even">you and %1$s are even</string>
+    <string name="entry_helper_too_much">Only %1$s is still owed on this debt</string>
+    <string name="entry_helper_too_much_total">Only %1$s is still owed in total</string>
+    <string name="entry_helper_amount_locked">To change a loan\'s amount, delete it and add it again</string>
+
+    <!-- Person row -->
+    <string name="entry_person_overdue">Overdue %1$d days &#183; %2$d of %3$d paid</string>
+    <string name="entry_person_overdue_one">Overdue 1 day &#183; %1$d of %2$d paid</string>
+    <string name="entry_person_next_due">Next due %1$s &#183; %2$d of %3$d paid</string>
+    <string name="entry_person_due_one_time">Due %1$s &#183; one-time</string>
+    <string name="entry_person_no_date">No due date &#183; one-time</string>
+    <string name="entry_person_nothing_open">Nothing owed</string>
+    <string name="entry_owes_you">owes you</string>
+    <string name="entry_you_owe">you owe</string>
+    <string name="entry_settled">settled</string>
+
+    <!-- Snackbars -->
+    <string name="entry_saved">%1$s saved.</string>
+    <string name="entry_changes_saved">Changes saved.</string>
+    <string name="entry_deleted">Entry deleted.</string>
+    <string name="entry_not_saved">Couldn\'t save: %1$s</string>
+
+    <!-- Entry detail -->
+    <string name="entry_detail_title">Entry</string>
+    <string name="entry_details">Details</string>
+    <string name="entry_row_type">Type</string>
+    <string name="entry_row_category">Category</string>
+    <string name="entry_row_account">Account</string>
+    <string name="entry_row_from">From</string>
+    <string name="entry_row_to">To</string>
+    <string name="entry_row_date">Date</string>
+    <string name="entry_row_person">Person</string>
+    <string name="entry_row_note">Note</string>
+    <string name="entry_edit">Edit</string>
+    <string name="entry_add_again">Add again</string>
+    <string name="entry_delete_entry">Delete entry</string>
+    <string name="entry_delete">Delete</string>
+    <string name="entry_delete_confirm_title">Delete this entry?</string>
+    <string name="entry_delete_confirm_message">It comes off your balance and history. You can Undo right after.</string>
+    <string name="entry_delete_confirm_loan">This deletes the whole loan: its payment plan and every repayment on it. You can Undo right after.</string>
+    <string name="entry_date_time">%1$s, %2$s</string>
+
+    <!-- Pickers -->
+    <string name="picker_account">Account</string>
+    <string name="picker_category">Category</string>
+    <string name="picker_who">Who?</string>
+    <string name="picker_installment_plan">Installment plan</string>
+    <string name="picker_account_option">%1$s &#183; %2$s</string>
+    <string name="picker_monthly_installments">%1$d monthly installments</string>
+    <string name="picker_weekly_installments">%1$d weekly installments</string>
+    <string name="picker_weekly_instead">Weekly instead</string>
+    <string name="picker_monthly_instead">Monthly instead</string>
+    <string name="picker_new">New</string>
+    <string name="picker_none">None</string>
+    <string name="picker_search_people">Search people</string>
+    <string name="picker_add_someone">Add \"%1$s\" as someone new</string>
+    <string name="picker_add_person">Add someone new</string>
+    <string name="picker_clear_search">Clear search</string>
+    <string name="picker_due">due %1$s</string>
+    <string name="picker_new_category">New category</string>
+    <string name="picker_category_name">Category name</string>
+    <string name="picker_person_name">Their name</string>
+    <string name="picker_note_hint">What was it for?</string>
+    <string name="picker_done">Done</string>
+    <string name="picker_applies_to">Applies to</string>
+    <string name="picker_debt_option">%1$s left &#183; from %2$s</string>
+</resources>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    TaskRow (Figma 92:3502): checkbox, title + meta, optional star (18), optional amount.
+    Min 60 tall, 10 top/bottom, line at the bottom. Subtasks are indented 36 (set in code).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_divider_bottom"
+    android:gravity="center_vertical"
+    android:minHeight="60dp"
+    android:orientation="horizontal"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
+
+    <ImageView
+        android:id="@+id/taskCheck"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:background="@drawable/bg_checkbox"
+        android:contentDescription="@string/task_mark_done"
+        android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:padding="6dp"
+        app:tint="@color/text_on_brand" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/taskTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Tailly.BodyMd.Medium"
+            tools:text="Internet bill" />
+
+        <TextView
+            android:id="@+id/taskMeta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+            tools:text="JazzCash · Monthly" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/taskStar"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginStart="12dp"
+        android:contentDescription="@string/task_starred"
+        android:src="@drawable/ic_star_fill"
+        android:visibility="gone"
+        app:tint="@color/text_brand" />
+
+    <TextView
+        android:id="@+id/taskAmount"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Tailly.BodyMd.Medium"
+        tools:text="−PKR 3,200" />
+</LinearLayout>

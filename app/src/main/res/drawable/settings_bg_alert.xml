@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alert (37:16260), info: bg/subtle, 2dp border/subtle, radius 2xl (20) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/bg_subtle" />
+    <stroke android:width="2dp" android:color="@color/bg_surface" />
+    <corners android:radius="20dp" />
+</shape>

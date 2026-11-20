@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- First launch, restore, app lock and lock screen (ui/auth). Figma page "1 · First launch and lock". -->
+<resources>
+    <!-- Welcome (201:6525) -->
+    <string name="auth_wordmark" translatable="false">Tailly</string>
+    <string name="auth_welcome_eyebrow">Welcome to Tailly</string>
+    <string name="auth_welcome_title">Money and tasks, in one calm place.</string>
+    <string name="auth_get_started">Get started</string>
+    <string name="auth_restore_link">Restore from a backup</string>
+    <string name="auth_welcome_footnote">Offline. No bank or SMS access.</string>
+    <string name="auth_hero_back_name" translatable="false">Jazz\nCash</string>
+    <string name="auth_hero_back_balance" translatable="false">PKR 12,250</string>
+    <string name="auth_hero_back_number" translatable="false">0300 • • • 4421</string>
+    <string name="auth_hero_back_checked">Checked today</string>
+    <string name="auth_hero_front_name" translatable="false">Meezan\nBank</string>
+    <string name="auth_hero_front_balance" translatable="false">PKR 100,084</string>
+    <string name="auth_hero_front_number" translatable="false">"• • • •    5678"</string>
+    <string name="auth_hero_front_checked">Checked 3 days ago</string>
+
+    <!-- StepHeader -->
+    <string name="auth_step_of">Step %1$d of %2$d</string>
+    <string name="auth_continue">Continue</string>
+
+    <!-- Your name (194:6101, 253:11290) -->
+    <string name="auth_name_title">What should I call you?</string>
+    <string name="auth_name_description">Tailly uses your name to greet you. It stays on this phone.</string>
+    <string name="auth_name_label">Your name</string>
+    <string name="auth_name_hint">Type your name</string>
+
+    <!-- Currency (194:6129, 363:22246) -->
+    <string name="auth_currency_title">Which currency do you use?</string>
+    <string name="auth_currency_description">Every amount shows in this currency. You can change it later in Settings.</string>
+    <string name="auth_currency_search">Search currencies</string>
+    <string name="auth_currency_none">No currency matches “%1$s”.</string>
+    <!-- code|name. The first five show before the user searches. -->
+    <string-array name="auth_currencies" translatable="false">
+        <item>PKR|Pakistani rupee</item>
+        <item>USD|US dollar</item>
+        <item>AED|UAE dirham</item>
+        <item>SAR|Saudi riyal</item>
+        <item>GBP|British pound</item>
+        <item>EUR|Euro</item>
+        <item>INR|Indian rupee</item>
+        <item>BDT|Bangladeshi taka</item>
+        <item>QAR|Qatari riyal</item>
+        <item>KWD|Kuwaiti dinar</item>
+        <item>OMR|Omani rial</item>
+        <item>BHD|Bahraini dinar</item>
+        <item>CAD|Canadian dollar</item>
+        <item>AUD|Australian dollar</item>
+        <item>MYR|Malaysian ringgit</item>
+        <item>TRY|Turkish lira</item>
+        <item>CNY|Chinese yuan</item>
+        <item>JPY|Japanese yen</item>
+    </string-array>
+    <string name="auth_currency_row" translatable="false">%1$s · %2$s</string>
+
+    <!-- Your accounts (194:6181) -->
+    <string name="auth_accounts_title">Your accounts</string>
+    <string name="auth_accounts_description">Add each one with what\'s in it today. That\'s its opening balance, not income.</string>
+    <string name="auth_accounts_added">Added</string>
+    <string name="auth_accounts_add_another">Add another</string>
+    <string name="auth_opening_balance">Opening balance</string>
+    <string name="auth_start_using">Start using Tailly</string>
+    <string name="auth_suggestion_cash">Cash</string>
+    <string name="auth_suggestion_jazzcash" translatable="false">JazzCash</string>
+    <string name="auth_suggestion_easypaisa" translatable="false">Easypaisa</string>
+    <string name="auth_suggestion_nayapay" translatable="false">NayaPay</string>
+    <string name="auth_suggestion_sadapay" translatable="false">SadaPay</string>
+    <string name="auth_suggestion_bank">Bank</string>
+    <string name="auth_suggestion_other">Other</string>
+    <string name="auth_new_account">New account</string>
+
+    <!-- Add account sheet (194:6310) -->
+    <string name="auth_add_account_title">Add %1$s</string>
+    <string name="auth_edit_account_title">Edit %1$s</string>
+    <string name="auth_add_account_description">How much is in it today?</string>
+    <string name="auth_add_account_helper">Opening balance · not counted as income</string>
+    <string name="auth_add_account_save">Add account</string>
+    <string name="auth_save_account">Save account</string>
+    <string name="auth_remove_account">Remove</string>
+    <string name="auth_field_name">Name</string>
+    <string name="auth_field_icon">Icon</string>
+    <string name="auth_field_used_for">Used for</string>
+    <string name="auth_field_note">Note</string>
+    <string name="auth_field_add">Add</string>
+    <string name="auth_icon_money">Cash</string>
+    <string name="auth_icon_phone">Phone</string>
+    <string name="auth_icon_bank">Bank</string>
+    <string name="auth_icon_wallet">Wallet</string>
+    <string name="auth_icon_card">Card</string>
+    <string name="auth_used_for_daily">Daily spending</string>
+    <string name="auth_used_for_salary">Salary and bills</string>
+    <string name="auth_used_for_savings">Savings</string>
+    <string name="auth_dialog_save">Save</string>
+    <string name="auth_dialog_cancel">Cancel</string>
+
+    <!-- Restore (247:9083, 253:11457) -->
+    <string name="auth_restore_top">Restore</string>
+    <string name="auth_restore_title">Restore this backup?</string>
+    <string name="auth_restore_description">Everything in it comes back on this phone: accounts, entries, people, tasks and settings.</string>
+    <string name="auth_restore_in_file">In this file</string>
+    <string name="auth_restore_file">File</string>
+    <string name="auth_restore_saved">Saved</string>
+    <string name="auth_restore_lock_title">App lock starts off</string>
+    <string name="auth_restore_lock_body">If you used a PIN before, turn the lock on again in Settings on this phone.</string>
+    <string name="auth_restore_action">Restore</string>
+    <string name="auth_restore_choose_other">Choose a different file</string>
+    <string name="auth_restore_bad_title">Can\'t restore this file</string>
+    <string name="auth_restore_bad_body">\"%1$s\" isn\'t a Tailly backup. Pick the file whose name starts with tailly-backup.</string>
+    <string name="auth_restore_failed_body">Tailly couldn\'t read “%1$s”. %2$s</string>
+    <string name="auth_restore_unchanged_title">Nothing was changed</string>
+    <string name="auth_restore_unchanged_body">Your phone\'s data is exactly as it was.</string>
+    <string name="auth_restore_working">Restoring…</string>
+
+    <!-- App lock setup (194:6562, 253:11394) and Forgot PIN reset (281:16668, 281:16731) -->
+    <string name="auth_app_lock_top">App lock</string>
+    <string name="auth_reset_top">Reset PIN</string>
+    <string name="auth_pin_create_title">Create a 4-digit PIN</string>
+    <string name="auth_pin_create_body">You\'ll enter it when Tailly opens. If you forget it, your phone\'s own screen lock lets you set a new one. No data is lost.</string>
+    <string name="auth_pin_again_title">Type the PIN again</string>
+    <string name="auth_pin_again_body">Type the same 4 digits once more. If they don\'t match, Tailly asks you to start again.</string>
+    <string name="auth_pin_mismatch">The PINs don\'t match. Type the same 4 digits you chose a moment ago.</string>
+    <string name="auth_pin_reset_title">Set a new PIN</string>
+    <string name="auth_pin_reset_body">Your phone confirmed it’s you. Choose a new 4-digit PIN for Tailly. Your entries and balances stay as they are.</string>
+    <string name="auth_pin_reset_again_title">Type the new PIN again</string>
+    <string name="auth_fingerprint_too">Unlock with fingerprint too</string>
+
+    <!-- Lock (194:6420, 253:11336, 194:6492) -->
+    <string name="auth_lock_greeting">Welcome back, %1$s</string>
+    <string name="auth_lock_body_fingerprint">Enter your PIN, or use your fingerprint.</string>
+    <string name="auth_lock_body">Enter your PIN.</string>
+    <plurals name="auth_lock_wrong">
+        <item quantity="one">Wrong PIN. %d try left.</item>
+        <item quantity="other">Wrong PIN. %d tries left.</item>
+    </plurals>
+    <string name="auth_lock_wait">Wrong PIN %1$d times. Try again in %2$s.</string>
+    <plurals name="auth_seconds">
+        <item quantity="one">%d second</item>
+        <item quantity="other">%d seconds</item>
+    </plurals>
+    <plurals name="auth_minutes">
+        <item quantity="one">%d minute</item>
+        <item quantity="other">%d minutes</item>
+    </plurals>
+    <string name="auth_forgot_pin">Forgot PIN?</string>
+
+    <!-- Fingerprint prompt (281:16595) and phone screen lock (281:16624): Android system UI -->
+    <string name="auth_fingerprint_prompt_title">Unlock Tailly</string>
+    <string name="auth_fingerprint_prompt_subtitle">Use your fingerprint to continue</string>
+    <string name="auth_fingerprint_prompt_use_pin">Use PIN</string>
+    <string name="auth_confirm_title">Confirm it’s you</string>
+    <string name="auth_confirm_subtitle">Tailly wants to reset its PIN. Enter your phone’s PIN to continue.</string>
+    <string name="auth_no_screen_lock_title">Add a screen lock first</string>
+    <string name="auth_no_screen_lock_body">To reset your PIN, Tailly checks it\'s you with your phone\'s own screen lock (PIN, pattern or fingerprint). This phone doesn\'t have one yet.\n\nAdd one in your phone\'s Settings, under Security, then tap Forgot PIN again. Your data is safe.</string>
+    <string name="auth_ok">OK</string>
+
+    <!-- PinPad (screen readers) -->
+    <string name="auth_pin_delete">Delete last digit</string>
+    <string name="auth_pin_use_fingerprint">Use fingerprint</string>
+    <string name="auth_pin_progress">%1$d of %2$d digits entered</string>
+</resources>

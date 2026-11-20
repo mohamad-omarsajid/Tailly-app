@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    One-field sheet body (Figma "Tasks · New list" 263:12135): TextInput (label/lg label, 8, 54 field), then 16 down a
+    primary Button lg. The sheet adds 16 side padding and its 16 top gap.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="16dp">
+
+    <TextView
+        android:id="@+id/textFieldLabel"
+        style="@style/Tasks.FieldLabel"
+        tools:text="List name" />
+
+    <EditText
+        android:id="@+id/textFieldInput"
+        style="@style/Tasks.Field"
+        android:imeOptions="actionDone"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences"
+        android:maxLines="1"
+        tools:ignore="LabelFor"
+        tools:text="Groceries" />
+
+    <TextView
+        android:id="@+id/textFieldButton"
+        style="@style/Tasks.ButtonLg.Primary"
+        android:layout_marginTop="16dp"
+        tools:text="Create list" />
+</LinearLayout>

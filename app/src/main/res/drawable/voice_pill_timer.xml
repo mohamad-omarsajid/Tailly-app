@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- VoiceSheet timer pill: bg/brand-subtle, full radius -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/bg_brand_subtle" />
+    <corners android:radius="999dp" />
+</shape>

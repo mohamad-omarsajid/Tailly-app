@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Balance check area. Figma tokens that are not in colors.xml yet (lead: move to colors.xml). -->
+<resources>
+    <!-- status/warning-text (CheckCompare "PKR 1,784 less than Tailly") -->
+    <color name="balance_status_warning_text">#FCD34D</color>
+    <!-- bg/shadow under the Switch thumb -->
+    <color name="balance_switch_shadow">#800B0B0C</color>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SearchField (Figma 37:12023), focused: bg/tint, 1dp border/focus, pill -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/bg_tint" />
+    <stroke android:width="1dp" android:color="@color/entry_border_focus" />
+    <corners android:radius="999dp" />
+</shape>

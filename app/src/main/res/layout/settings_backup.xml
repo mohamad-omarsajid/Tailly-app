@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SETTINGS · BACKUP AND RESTORE (220:7942), with the "Backup didn't save" error Alert (253:11583).
+    Backup group (Last backup, Saved to) · [error] · Back up now / Try again · note ·
+    Restore label · warning Alert · Restore from a file · Export label · Export CSV · note. 16 between blocks.
+-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_canvas"
+    android:clipToPadding="false"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:id="@+id/content"
+        style="@style/Tailly.Settings.Content"
+        android:paddingBottom="24dp">
+
+        <include
+            android:id="@+id/topBar"
+            layout="@layout/view_screen_top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/Tailly.Settings.GroupTitle"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_backup" />
+
+        <include
+            android:id="@+id/lastBackup"
+            layout="@layout/settings_row"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp" />
+
+        <include
+            android:id="@+id/savedTo"
+            layout="@layout/settings_row"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <include
+            android:id="@+id/error"
+            layout="@layout/settings_alert"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/backUpNow"
+            style="@style/Tailly.Settings.Button.Primary"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_back_up_now" />
+
+        <TextView
+            style="@style/Tailly.Settings.Note"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_backup_note" />
+
+        <TextView
+            style="@style/Tailly.Settings.GroupTitle"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_restore" />
+
+        <include
+            android:id="@+id/restoreWarning"
+            layout="@layout/settings_alert"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" />
+
+        <TextView
+            android:id="@+id/restore"
+            style="@style/Tailly.Settings.Button.Secondary"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_restore_from_file" />
+
+        <TextView
+            style="@style/Tailly.Settings.GroupTitle"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_export" />
+
+        <TextView
+            android:id="@+id/exportCsv"
+            style="@style/Tailly.Settings.Button.Secondary"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_export_csv" />
+
+        <TextView
+            style="@style/Tailly.Settings.Note"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_export_note" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

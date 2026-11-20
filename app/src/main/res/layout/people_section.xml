@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    MONEY › PEOPLE (Figma 172:2716, empty 248:9780). Sits in MoneyFragment's sectionHost,
+    which already gives the 16 side padding and the 16 gap under the segmented control.
+    Totals (MoneyBlock surface) · People SectionCard with PersonRows · or the EmptyState.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- MoneyBlock (surface): title, two stats 8 apart, footnote. 16 padding, 12 between parts -->
+    <LinearLayout
+        android:id="@+id/totals"
+        style="@style/Tailly.SectionCard"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            style="@style/Tailly.SectionTitle"
+            android:text="@string/people_totals" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="@string/people_owed_to_me"
+            android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+            app:lineHeight="17sp" />
+
+        <TextView
+            android:id="@+id/owedToMe"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Tailly.HeadingH4"
+            app:lineHeight="24sp"
+            tools:text="PKR 7,000" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="@string/people_i_owe"
+            android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+            app:lineHeight="17sp" />
+
+        <TextView
+            android:id="@+id/iOwe"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Tailly.HeadingH4"
+            app:lineHeight="24sp"
+            tools:text="PKR 2,000" />
+
+        <TextView
+            android:id="@+id/totalsFootnote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+            app:lineHeight="17sp"
+            tools:text="3 people · 1 overdue" />
+    </LinearLayout>
+
+    <!-- People SectionCard: title + count, outline add button; rows 12 below -->
+    <LinearLayout
+        android:id="@+id/peopleCard"
+        style="@style/Tailly.SectionCard"
+        android:layout_marginTop="12dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <LinearLayout style="@style/Tailly.SectionHeader">
+
+            <TextView
+                style="@style/Tailly.SectionTitle"
+                android:text="@string/people_title" />
+
+            <TextView
+                android:id="@+id/peopleCount"
+                style="@style/Tailly.CountBadge"
+                tools:text="3" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:layout_weight="1" />
+
+            <ImageView
+                android:id="@+id/addPerson"
+                style="@style/Tailly.IconButton.Outline"
+                android:contentDescription="@string/people_add"
+                android:src="@drawable/ic_plus" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/rows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="vertical" />
+    </LinearLayout>
+
+    <!-- EmptyState (screen size): icon tile 56 (icon 28), title h3, body, action. 48 top/bottom, 24 sides, 12 between -->
+    <LinearLayout
+        android:id="@+id/empty"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="48dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="48dp"
+        android:visibility="gone">
+
+        <ImageView
+            android:layout_width="56dp"
+            android:layout_height="56dp"
+            android:background="@drawable/people_bg_icon_tile"
+            android:importantForAccessibility="no"
+            android:padding="14dp"
+            android:src="@drawable/ic_users"
+            app:tint="@color/text_primary" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="@string/people_empty_heading"
+            android:textAppearance="@style/TextAppearance.Tailly.HeadingH3"
+            app:lineHeight="29sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="@string/people_empty_body"
+            android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+            android:textColor="@color/text_secondary"
+            app:lineHeight="20sp" />
+
+        <!-- 4 gap spacer + 12 = 16 above the action -->
+        <TextView
+            android:id="@+id/emptyAdd"
+            style="@style/Tailly.Button.Secondary"
+            android:layout_height="38dp"
+            android:layout_marginTop="16dp"
+            android:text="@string/people_add" />
+    </LinearLayout>
+</LinearLayout>

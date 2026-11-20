@@ -1,0 +1,188 @@
+<resources>
+    <!-- All text lives here, never typed directly in layouts or Kotlin.
+         One place to fix a typo, and it makes translating to Urdu possible later. -->
+    <string name="app_name">Tailly</string>
+
+    <!-- Bottom tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_money">Money</string>
+    <string name="tab_people">People</string>
+    <string name="tab_tasks">Tasks</string>
+
+    <!-- Shell: SmartAddBox -->
+    <string name="smart_add_hint">Try “Rickshaw 300” or “Call Ali tomorrow”</string>
+    <string name="smart_add_mic">Speak an entry or task</string>
+
+    <!-- Money formatting. %1$s = amount like 120,334, "PKR" here is the default code only: screens should use MoneyFormat.money/moneyIn/moneyOut,
+         which use the code chosen in Settings › Currency. -->    <string name="currency_pkr">PKR</string>
+    <string name="money_plain">%1$s</string>
+    <string name="money_out">−%1$s</string>
+    <string name="money_in">+%1$s</string>
+    <string name="dot_separator">" · "</string>
+
+    <!-- Home -->
+    <string name="home_open_drawer">Open profile and settings</string>
+    <string name="home_hide_amounts">Hide amounts</string>
+    <string name="home_show_amounts">Show amounts</string>
+    <string name="home_cards_open">Open your cards</string>
+    <string name="home_greeting_morning">Good morning, %1$s</string>
+    <string name="home_greeting_afternoon">Good afternoon, %1$s</string>
+    <string name="home_greeting_evening">Good evening, %1$s</string>
+    <string name="home_total_balance">Total balance</string>
+    <plurals name="home_across_accounts">
+        <item quantity="one">Across %d account</item>
+        <item quantity="other">Across %d accounts</item>
+    </plurals>
+    <string name="home_last_checked">last checked %1$s</string>
+    <string name="home_today">Today</string>
+    <string name="home_add_task">Add a task</string>
+    <string name="home_overdue_group">Overdue · %1$d</string>
+    <string name="home_due_today_group">Due today · %1$d</string>
+    <string name="home_open_tasks">Open Tasks</string>
+    <plurals name="home_tomorrow_tasks">
+        <item quantity="one">Tomorrow · %d task</item>
+        <item quantity="other">Tomorrow · %d tasks</item>
+    </plurals>
+    <string name="home_nothing_tomorrow">Nothing tomorrow</string>
+    <string name="home_balance_check">Balance check</string>
+    <plurals name="home_balance_check_meta">
+        <item quantity="one">%d account · 1 min</item>
+        <item quantity="other">%d accounts · %d min</item>
+    </plurals>
+    <string name="home_later">Later</string>
+    <string name="home_check_moved">Balance check moved to tomorrow.</string>
+    <string name="home_start">Start</string>
+    <string name="home_quick_add">Quick add</string>
+    <string name="home_spending_room">Spending room</string>
+    <string name="home_add_expense">Add an expense</string>
+    <string name="home_left_this_week">Left this week</string>
+    <string name="home_left_this_month">Left this month</string>
+    <string name="home_after_must_pays">After %1$s in must-pays</string>
+    <string name="home_must_pays">Must-pays</string>
+    <string name="home_paid_this_month">Paid this month</string>
+    <string name="home_must_pays_left">%1$d of %2$d paid · Left: %3$s</string>
+    <string name="home_must_pays_all_paid">%1$d of %2$d paid · All done this month</string>
+    <string name="home_must_pays_none">None this month. A task with an amount that repeats monthly counts here.</string>
+    <string name="home_people">People</string>
+    <string name="home_owed_to_me">Owed to me</string>
+    <string name="home_i_owe">I owe</string>
+    <plurals name="home_people_count">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
+    <string name="home_people_overdue">%1$s · %2$d overdue</string>
+    <string name="home_recent">Recent</string>
+    <string name="home_this_month">This month</string>
+    <string name="home_set_up_today">set up today</string>
+    <string name="home_nothing_due_title">Nothing due today</string>
+    <string name="home_nothing_due_message">Add a task, a bill or a reminder, and it shows here on its day.</string>
+    <string name="home_first_entry_title">Your first entry starts the month</string>
+    <string name="home_first_entry_message">Tap a Quick add category, or type “Lunch 450” in the box below. Must-pays, People and Recent appear once there is something to show.</string>
+    <string name="home_out">Out</string>
+    <string name="home_in">In</string>
+    <string name="home_set_a_limit">Set a limit to see what’s left</string>
+    <string name="home_close_to_limit">Close to your limit · after %1$s in must-pays</string>
+    <string name="home_over_this_month">Over this month</string>
+    <string name="home_over_by">Over by %1$s once must-pays are paid</string>
+    <string name="home_all_must_pays_paid">All must-pays are paid</string>
+    <string name="home_close_plain">Close to your limit</string>
+    <string name="home_of_limit">Of your %1$s limit this month</string>
+    <string name="see_all">See all</string>
+
+    <!-- Relative days -->
+    <string name="day_today">today</string>
+    <string name="day_yesterday">yesterday</string>
+    <string name="day_tomorrow">Tomorrow</string>
+    <string name="days_ago">%1$d days ago</string>
+    <string name="days_late">%1$d days late</string>
+    <string name="one_day_late">1 day late</string>
+    <string name="checked_on">Checked %1$s</string>
+    <string name="repeat_monthly">Monthly</string>
+    <string name="repeat_daily">Daily</string>
+    <string name="repeat_weekly">Weekly</string>
+    <string name="repeat_yearly">Yearly</string>
+    <string name="transfer_arrow">%1$s → %2$s</string>
+
+    <!-- Debt movements in entry rows -->
+    <string name="entry_lent">Lent</string>
+    <string name="entry_borrowed">Borrowed</string>
+    <string name="entry_got_back">Got back</string>
+    <string name="entry_paid_back">Paid back</string>
+    <string name="entry_not_recorded">Not recorded</string>
+    <string name="entry_adjustment">Balance adjustment</string>
+
+    <!-- Rows -->
+    <string name="task_mark_done">Mark as done</string>
+    <string name="card_copy_number">Copy number</string>
+
+    <!-- Quick add tiles -->
+    <string name="tile_food">Food</string>
+    <string name="tile_transport">Transport</string>
+    <string name="tile_bills">Bills</string>
+    <string name="tile_shopping">Shopping</string>
+    <string name="tile_more">More</string>
+
+    <!-- Money -->
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <!-- Sheet header action (screen reader label; TaillySheet.headerAction sets the real one) -->
+    <string name="sheet_action">More options</string>
+    <string name="add">Add</string>
+    <plurals name="money_subtitle">
+        <item quantity="one">%3$s&#160;%2$s across %1$d account</item>
+        <item quantity="other">%3$s&#160;%2$s across %1$d accounts</item>
+    </plurals>
+    <string name="money_activity">Activity</string>
+    <string name="money_accounts">Accounts</string>
+    <string name="money_people">People</string>
+    <string name="money_previous_month">Previous month</string>
+    <string name="money_next_month">Next month</string>
+    <string name="money_so_far">%1$s so far</string>
+    <string name="money_month_total">%1$s</string>
+    <string name="money_insights">Insights</string>
+    <string name="money_out_label">Out</string>
+    <string name="money_in_label">In</string>
+    <string name="money_top_spending">Top spending</string>
+    <string name="money_today_day">Today · %1$s</string>
+    <string name="money_yesterday_day">Yesterday · %1$s</string>
+    <string name="money_empty_month">No entries in %1$s yet</string>
+    <string name="money_empty_month_message">Log a spend or income and it shows here, grouped by day, with Insights on top.</string>
+    <string name="money_add_entry">Add entry</string>
+    <string name="money_filter_title">%1$s in %2$s</string>
+    <string name="money_clear_filter">Clear filter</string>
+
+    <!-- Tasks -->
+    <string name="tasks_subtitle">%1$d open · %2$d overdue</string>
+    <string name="tasks_subtitle_open">%1$d open</string>
+    <string name="tasks_starred">Starred</string>
+    <string name="tasks_new_list">New list</string>
+    <string name="tasks_completed">Completed (%1$d)</string>
+    <string name="tasks_list_empty">Nothing here. Add a task with +.</string>
+    <string name="tasks_overdue_days">Overdue %1$d days</string>
+    <string name="tasks_overdue_one_day">Overdue 1 day</string>
+    <string name="tasks_today">Today</string>
+    <string name="tasks_subtasks_done">%1$d of %2$d done</string>
+    <string name="tasks_done">Done</string>
+    <string name="task_done">“%1$s” done</string>
+    <string name="task_moved_on">“%1$s” moved to its next date</string>
+    <string name="task_starred">Starred</string>
+    <string name="undo">Undo</string>
+
+    <string name="coming_soon">Coming in the next step of the redesign</string>
+
+    <!-- Empty states (what each tab shows before you add anything) -->
+    <string name="home_empty_title">Nothing here yet</string>
+    <string name="home_empty_message">Add your first income or expense to see your balance.</string>
+    <string name="money_empty_title">No entries yet</string>
+    <string name="money_empty_message">Income and expenses you add will show here, month by month.</string>
+    <string name="people_empty_title">No people yet</string>
+    <string name="people_empty_message">Add someone to keep track of money you lend or borrow.</string>
+    <string name="tasks_empty_title">No tasks yet</string>
+    <string name="tasks_empty_message">Tasks you add will show here.</string>
+
+    <!-- ========== Login (Phase 2) ========== -->
+    <!-- The first-launch and lock screens now use strings_auth.xml. These two are shared. -->
+    <string name="ok">OK</string>
+    <!-- PIN / amount keypad backspace (screen reader label) -->
+    <string name="pin_delete">Delete last digit</string>
+</resources>

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Radio, card type (37:6614): 54 tall field, label body/md, 24dp radio on the right. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Tailly.Settings.FieldRow">
+
+    <TextView
+        android:id="@+id/radioLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+        android:textColor="@color/text_primary"
+        app:lineHeight="20sp"
+        tools:text="PKR · Pakistani rupee" />
+
+    <View
+        android:id="@+id/radioDot"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:background="@drawable/settings_radio"
+        android:duplicateParentState="true" />
+</LinearLayout>

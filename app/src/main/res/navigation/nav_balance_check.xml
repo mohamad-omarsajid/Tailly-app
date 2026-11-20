@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Owned by the screen area. Callers open it with Routes (ui/common/Routes.kt). -->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_balance_check"
+    app:startDestination="@id/balanceCheckFragment">
+
+    <fragment
+        android:id="@+id/balanceCheckFragment"
+        android:name="com.umar.tailly.ui.balance.BalanceCheckFragment">
+    </fragment>
+</navigation>

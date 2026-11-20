@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Switch, card type (37:6860): 54 tall field, label body/md, 44 x 24 switch. The whole card toggles. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Tailly.Settings.FieldRow">
+
+    <TextView
+        android:id="@+id/switchLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+        android:textColor="@color/text_primary"
+        app:lineHeight="20sp"
+        tools:text="Night reminder" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/switchToggle"
+        style="@style/Tailly.Settings.Switch"
+        android:clickable="false"
+        android:focusable="false" />
+</LinearLayout>

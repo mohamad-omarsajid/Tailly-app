@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    MAIN SCREEN FRAME (the "shell"), as in the Figma Home / Money / Tasks frames.
+    There is no top bar: each tab draws its own header, edge to edge under the status bar.
+
+    ┌──────────────────────┐
+    │                      │
+    │  Current tab         │  FragmentContainerView, full screen, scrolls under the bottom bar
+    │                      │
+    │ ░░░░ fade ░░░░░░░░░░ │
+    │ (Try "Rickshaw 300") │  SmartAddBox: Home only
+    │ ( Home  Money Tasks )│  TaillyNav: white pill = the open tab
+    └──────────────────────┘
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_canvas">
+
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/navHost"
+        android:name="androidx.navigation.fragment.NavHostFragment"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:defaultNavHost="true"
+        app:navGraph="@navigation/nav_graph" />
+
+    <!-- Behind the status bar: fades scrolled cards out so they never sit under the clock.
+         Height = status bar + 16dp, set in code. -->
+    <View
+        android:id="@+id/statusScrim"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="top"
+        android:background="@drawable/bg_status_scrim" />
+
+    <!-- Bottom bar. Its bottom padding (the phone's gesture bar) is added in code. -->
+    <LinearLayout
+        android:id="@+id/bottomBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_bottom_fade"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="24dp"
+        android:paddingEnd="16dp">
+
+        <include
+            android:id="@+id/smartAdd"
+            layout="@layout/view_smart_add_box"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginBottom="10dp" />
+
+        <include
+            android:id="@+id/nav"
+            layout="@layout/view_tailly_nav"
+            android:layout_width="match_parent"
+            android:layout_height="68dp" />
+    </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    COLOR TOKENS, copied from the Figma file (Foundations → Semantic tokens, Dark).
+    Tailly is dark only, so there is no values-night copy: one set of colors everywhere.
+    Names follow Figma with "/" and "-" turned into "_": bg/brand-subtle → bg_brand_subtle.
+    Layouts use these names directly, so a screen reads like its Figma frame.
+-->
+<resources>
+    <!-- Backgrounds -->
+    <color name="bg_canvas">#0B0B0C</color>         <!-- the screen behind everything -->
+    <color name="bg_surface">#161618</color>        <!-- cards -->
+    <color name="bg_subtle">#1D1D20</color>         <!-- tiles, icon holders, inputs -->
+    <color name="bg_tint">#1D1D20</color>           <!-- count badges -->
+    <color name="bg_brand">#FF5D00</color>          <!-- orange blocks -->
+    <color name="bg_brand_subtle">#471704</color>   <!-- dark orange circle behind icons -->
+    <color name="bg_on_brand_track">#CC4A00</color> <!-- empty days on the orange bar chart -->
+    <color name="bg_highlight">#EFE6D4</color>      <!-- sand card (Must-pays) -->
+    <color name="bg_tint_strong">#2A2A2E</color>    <!-- selected segment -->
+
+    <!-- Text -->
+    <color name="text_primary">#F5F5F5</color>
+    <color name="text_secondary">#9A9AA0</color>
+    <color name="text_inverse">#161618</color>
+    <color name="text_on_color">#FFFFFF</color>
+    <color name="text_brand">#FF7D38</color>
+    <color name="text_link">#FF7D38</color>
+    <color name="text_on_brand">#140A04</color>
+    <color name="text_on_brand_secondary">#5A2306</color>
+    <color name="text_on_highlight">#140A04</color>
+    <color name="text_on_highlight_secondary">#5C4A2E</color>
+    <color name="text_tertiary">#85858C</color>
+
+    <!-- Borders -->
+    <color name="border_default">#2A2A2E</color>
+    <color name="border_strong">#3A3A3E</color>
+    <color name="border_on_highlight">#D6CBB4</color>
+
+    <!-- Actions (buttons) -->
+    <color name="action_primary">#FF5D00</color>
+    <color name="action_secondary">#2A2A2E</color>
+
+    <!-- Status -->
+    <color name="status_error_text">#FF6B6B</color>
+
+    <!-- Account card artwork (AccountCard in Figma): base, then a 65% colour layer on top -->
+    <color name="card_base">#292929</color>
+    <color name="card_purple">#A6C700FF</color>
+    <color name="card_red">#A6FF0004</color>
+    <color name="card_orange">#A6F74D18</color>
+    <color name="card_teal">#A663E6C9</color>
+
+    <!-- Glow behind the top of Home, Money, Tasks and Cards -->
+    <color name="glow_center">#D9FF5D00</color>
+    <color name="glow_mid">#59B3260A</color>
+    <color name="glow_edge">#000B0B0C</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+    <color name="transparent">#00000000</color>
+
+    <!-- Launcher icon -->
+    <color name="icon_background">#FF5D00</color>
+    <!-- Status and focus tokens (Figma Foundations) -->
+    <color name="status_warning_text">#FCD34D</color>
+    <color name="status_error">#DC2626</color>
+    <color name="border_focus">#FF7D38</color>
+</resources>

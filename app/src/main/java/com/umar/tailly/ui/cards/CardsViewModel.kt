@@ -1,0 +1,62 @@
+package com.umar.tailly.ui.cards
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.umar.tailly.TaillyApp
+import com.umar.tailly.data.local.Account
+import com.umar.tailly.data.local.Entry
+import com.umar.tailly.data.money.AccountBalance
+import com.umar.tailly.ui.common.EntryNames
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+
+/** Everything the Cards screen and Money › Accounts need. */
+data class CardsUi(
+    val today: LocalDate,
+    val balances: List<AccountBalance>,
+    val entries: List<Entry>,
+    val names: EntryNames,
+    val hidden: Boolean,
+) {
+    val total: Long get() = balances.sumOf { it.balancePaisa }
+}
+
+class CardsViewModel(private val app: TaillyApp) : ViewModel() {
+
+    /** The card in view. -1 = not chosen yet (the first card, or the accountId argument). */
+    var focusedId: Long = -1L
+
+    /** Recent list expanded with "See all". */
+    var showAll: Boolean = false
+
+    private val names = combine(
+        app.database.accountDao().observeAll(),
+        app.moneyRepository.allCategories,
+        app.peopleRepository.activePeople,
+    ) { accounts, categories, people ->
+        EntryNames(categories.associateBy { it.id }, accounts.associateBy { it.id }, people.associateBy { it.id })
+    }
+
+    val ui: StateFlow<CardsUi?> = combine(
+        app.moneyRepository.balances,
+        app.moneyRepository.allEntries,
+        names,
+        app.profileStore.amountsHidden,
+    ) { balances, entries, n, hidden ->
+        // Same order as the card stack on Home: biggest balance in front
+        CardsUi(LocalDate.now(), balances.sortedByDescending { it.balancePaisa }, entries, n, hidden)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Undo for "Account updated.": put the old values back. */
+    fun restore(before: Account) {
+        viewModelScope.launch {
+            val dao = app.database.accountDao()
+            val now = dao.get(before.id) ?: return@launch
+            dao.update(now.copy(name = before.name, icon = before.icon, colour = before.colour, usedFor = before.usedFor, type = before.type))
+        }
+    }
+}
