@@ -101,8 +101,8 @@ class DebtMathTest {
 
     // ---------- Whole debts and people ----------
 
-    private fun debt(direction: DebtDirection, principalRupees: Long, repaidRupees: Long, due: LocalDate?): DebtWithDetails {
-        val d = Debt(id = 1, personId = 1, direction = direction, principalPaisa = principalRupees * 100, startDate = today)
+    private fun debt(direction: DebtDirection, principalRupees: Long, repaidRupees: Long, due: LocalDate?, personId: Long = 1): DebtWithDetails {
+        val d = Debt(id = 1, personId = personId, direction = direction, principalPaisa = principalRupees * 100, startDate = today)
         val start = Entry(type = EntryType.valueOf(direction.name), amountPaisa = principalRupees * 100, date = today, accountId = 1, personId = 1, debtId = 1)
         val repayType = if (direction == DebtDirection.LENT) EntryType.GOT_BACK else EntryType.PAID_BACK
         val repay = Entry(type = repayType, amountPaisa = repaidRupees * 100, date = today, accountId = 1, personId = 1, debtId = 1)
@@ -130,6 +130,40 @@ class DebtMathTest {
         val lent = DebtMath.summarize(debt(DebtDirection.LENT, 5_000, 0, null), today)
         val borrowed = DebtMath.summarize(debt(DebtDirection.BORROWED, 2_000, 0, null), today)
         assertEquals(3_000_00L, DebtMath.netWithPerson(listOf(lent, borrowed))) // they owe me 3,000
+    }
+
+    // ---------- "Owed to me" and "I owe" (Home and Money › People share this) ----------
+
+    private fun open(direction: DebtDirection, rupees: Long, personId: Long, due: LocalDate? = null) =
+        DebtMath.summarize(debt(direction, rupees, 0, due, personId), today)
+
+    @Test
+    fun totalsNetEachPersonBeforeAddingUp() {
+        // Ali (1) owes me 1,000 and I owe Ali 300: Ali owes me 700, and I owe nobody
+        val totals = DebtMath.totals(listOf(open(DebtDirection.LENT, 1_000, 1), open(DebtDirection.BORROWED, 300, 1)))
+        assertEquals(700_00L, totals.owedToMePaisa)
+        assertEquals(0L, totals.iOwePaisa)
+        assertEquals(1, totals.peopleCount)
+    }
+
+    @Test
+    fun totalsKeepDifferentPeopleApart() {
+        // Ali (1) owes me 1,000. I owe Sara (2) 400. One does not cancel the other.
+        val totals = DebtMath.totals(listOf(open(DebtDirection.LENT, 1_000, 1), open(DebtDirection.BORROWED, 400, 2)))
+        assertEquals(1_000_00L, totals.owedToMePaisa)
+        assertEquals(400_00L, totals.iOwePaisa)
+        assertEquals(2, totals.peopleCount)
+    }
+
+    @Test
+    fun totalsLeaveOutSettledDebtsAndCountOverduePeopleOnce() {
+        val settled = DebtMath.summarize(debt(DebtDirection.LENT, 500, 500, null, personId = 3), today)
+        val late1 = open(DebtDirection.LENT, 200, 1, due = today.minusDays(3))
+        val late2 = open(DebtDirection.LENT, 300, 1, due = today.minusDays(9))
+        val totals = DebtMath.totals(listOf(settled, late1, late2))
+        assertEquals(500_00L, totals.owedToMePaisa)
+        assertEquals(1, totals.peopleCount)   // the settled person isn't counted
+        assertEquals(1, totals.overdueCount)  // two late loans, one late person
     }
 
     @Test

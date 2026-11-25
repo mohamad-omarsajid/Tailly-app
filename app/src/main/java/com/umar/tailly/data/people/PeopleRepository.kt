@@ -21,6 +21,16 @@ import java.time.LocalDate
 class OverpaymentException(val outstandingPaisa: Long) :
     IllegalArgumentException("Only $outstandingPaisa paisa is still owed")
 
+/** What happened when the user asked to archive a person. */
+enum class ArchiveResult {
+    /** No entries and no debts at all: simply removed. */
+    DELETED,
+    /** Hidden, history kept. */
+    ARCHIVED,
+    /** Refused: money is still owed one way or the other. Settle it first. */
+    HAS_OPEN_BALANCE,
+}
+
 /**
  * People, debts and repayments.
  *
@@ -46,6 +56,22 @@ class PeopleRepository(private val db: AppDatabase) {
 
     /** One person, kept up to date (null once they're deleted). */
     fun observePerson(id: Long): Flow<Person?> = people.observeAll().map { all -> all.firstOrNull { it.id == id } }
+
+    /**
+     * "Archive person". Someone who still owes money (or is owed) can't be archived: they would vanish
+     * from Money › People while the money is still open. Someone with no history at all is deleted instead.
+     */
+    suspend fun archivePerson(person: Person): ArchiveResult = db.withTransaction {
+        val open = debts.getForPerson(person.id).any { it.debt.principalPaisa - DebtMath.repaidOf(it) > 0 }
+        when {
+            open -> ArchiveResult.HAS_OPEN_BALANCE
+            deletePersonIfUnused(person) -> ArchiveResult.DELETED
+            else -> {
+                people.update(person.copy(isArchived = true))
+                ArchiveResult.ARCHIVED
+            }
+        }
+    }
 
     /** Hides or brings back a person. Their entries and debts stay as they are. */
     suspend fun setArchived(person: Person, archived: Boolean) = people.update(person.copy(isArchived = archived))

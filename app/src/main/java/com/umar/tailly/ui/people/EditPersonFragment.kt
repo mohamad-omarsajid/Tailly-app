@@ -82,12 +82,16 @@ class EditPersonFragment : Fragment(R.layout.people_form) {
         val anchor: View? = requireActivity().findViewById(R.id.nav)
         val deletedText = getString(R.string.people_deleted, p.name)
         val archivedText = getString(R.string.people_archived, p.name)
+        val openText = getString(R.string.people_archive_open_balance, p.name)
         lifecycleScope.launch {
-            val message = if (app.peopleRepository.deletePersonIfUnused(p)) {
-                deletedText
-            } else {
-                app.peopleRepository.updatePerson(p.copy(isArchived = true))
-                archivedText
+            val message = when (app.peopleRepository.archivePerson(p)) {
+                com.umar.tailly.data.people.ArchiveResult.DELETED -> deletedText
+                com.umar.tailly.data.people.ArchiveResult.ARCHIVED -> archivedText
+                com.umar.tailly.data.people.ArchiveResult.HAS_OPEN_BALANCE -> {
+                    // Stay on this screen: nothing was archived
+                    Snackbar.make(root, openText, Snackbar.LENGTH_LONG).apply { anchor?.let { setAnchorView(it) } }.show()
+                    return@launch
+                }
             }
             // Leave the person's screen too
             nav.popBackStack(R.id.nav_person, true)

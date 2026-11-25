@@ -58,7 +58,11 @@ class HomeViewModel(private val app: TaillyApp) : ViewModel() {
     /** Debts are worked out for a date (overdue or not), so they follow Today: moves on at midnight. */
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     private val peopleData = com.umar.tailly.ui.common.Today.flow.flatMapLatest { day ->
-        combine(app.peopleRepository.allDebts(day), app.peopleRepository.activePeople) { d, p -> Triple(d, p, day) }
+        combine(app.peopleRepository.allDebts(day), app.peopleRepository.activePeople) { d, p ->
+            // Only the people Money › People lists, so both screens add up the same debts
+            val active = p.map { it.id }.toSet()
+            Triple(d.filter { it.details.debt.personId in active }, p, day)
+        }
     }
 
     val ui: StateFlow<HomeUi?> = combine(moneyData, taskData, peopleData, settings, amountsHidden) { money, taskPair, peoplePair, s, hidden ->
