@@ -123,7 +123,7 @@ class PermissionPromptSheet : TaillySheet() {
 
         fun show(host: Fragment, kind: Kind) {
             val fm = host.childFragmentManager
-            if (fm.findFragmentByTag(TAG) != null) return
+            if (fm.isStateSaved || fm.findFragmentByTag(TAG) != null) return
             PermissionPromptSheet().apply { arguments = bundleOf(ARG_KIND to kind.name) }.show(fm, TAG)
         }
 

@@ -11,6 +11,7 @@ import androidx.core.view.updatePadding
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
 import com.umar.tailly.R
+import com.umar.tailly.notify.NotifyPermission
 import com.umar.tailly.app
 import com.umar.tailly.data.local.Frequency
 import com.umar.tailly.data.local.ReminderOption
@@ -143,7 +144,12 @@ class QuickAddTaskSheet : TaillySheet() {
         }
         val reminderSet = reminder != ReminderOption.NONE
         add(if (reminderSet) getString(TaskPickers.reminderLabel(reminder)) else getString(R.string.tasks_qa_reminder), R.drawable.ic_bell, reminderSet) {
-            TaskPickers.reminder(this, reminder) { reminder = it; drawChips() }
+            TaskPickers.reminder(this, reminder) {
+                reminder = it
+                drawChips()
+                // A reminder can only reach you if Android lets Tailly show notifications
+                if (it != ReminderOption.NONE) NotifyPermission.request(this)
+            }
         }
         b.qaHint.isVisible = amountPaisa != null
     }

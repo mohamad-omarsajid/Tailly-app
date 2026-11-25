@@ -13,6 +13,8 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.umar.tailly.R
+import com.umar.tailly.notify.NotifyPermission
+import com.umar.tailly.data.local.ReminderOption
 import com.umar.tailly.app
 import com.umar.tailly.data.local.CategoryKind
 import com.umar.tailly.data.local.Task
@@ -129,7 +131,11 @@ class EditTaskFragment : Fragment(R.layout.tasks_edit_task) {
         }
         b.rowReminder.root.setOnClickListener {
             val current = draft?.reminder ?: return@setOnClickListener
-            TaskPickers.reminder(this, current) { r -> update { it.copy(reminder = r) } }
+            TaskPickers.reminder(this, current) { r ->
+                update { it.copy(reminder = r) }
+                // A reminder can only reach you if Android lets Tailly show notifications
+                if (r != ReminderOption.NONE) NotifyPermission.request(this)
+            }
         }
         b.rowAmount.root.setOnClickListener { askAmount() }
         b.rowType.root.setOnClickListener {
