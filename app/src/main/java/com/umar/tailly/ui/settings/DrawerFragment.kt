@@ -74,6 +74,8 @@ class DrawerFragment : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        // Its own window: with App lock on it stays out of screenshots, like the screen behind it
+        com.umar.tailly.ui.common.ScreenPrivacy.match(requireActivity().window, dialog?.window)
         dialog?.window?.let { window ->
             window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
             window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)

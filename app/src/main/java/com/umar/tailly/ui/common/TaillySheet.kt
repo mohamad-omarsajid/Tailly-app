@@ -73,6 +73,8 @@ abstract class TaillySheet : BottomSheetDialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        // A sheet is its own window: with App lock on it stays out of screenshots, like the screen behind it
+        ScreenPrivacy.match(requireActivity().window, dialog?.window)
         // A tap outside the sheet asks first too
         dialog?.findViewById<View>(com.google.android.material.R.id.touch_outside)?.setOnClickListener { closeOrAsk() }
     }

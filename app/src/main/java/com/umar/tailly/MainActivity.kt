@@ -1,5 +1,6 @@
 package com.umar.tailly
 
+import com.umar.tailly.ui.common.ScreenPrivacy
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
@@ -50,6 +51,7 @@ class MainActivity : AppCompatActivity() {
         edgeToEdgeDark()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        followAppLockForScreenshots()
         // Each screen paints its own background: the window's fill underneath was a wasted full-screen layer
         // on every frame (overdraw). Dropped once the screens are in place.
         binding.root.post { window.setBackgroundDrawable(null) }
@@ -75,6 +77,16 @@ class MainActivity : AppCompatActivity() {
             }
             showLockIfNeeded()
             profileChecked = true
+        }
+    }
+
+    /**
+     * With App lock on, the app stays out of screenshots and the recent-apps preview (see ScreenPrivacy).
+     * It follows the switch live, so turning the lock on or off in Settings takes effect at once.
+     */
+    private fun followAppLockForScreenshots() {
+        lifecycleScope.launch {
+            app.profileStore.lockRequired.collect { locked -> ScreenPrivacy.apply(window, secure = locked) }
         }
     }
 

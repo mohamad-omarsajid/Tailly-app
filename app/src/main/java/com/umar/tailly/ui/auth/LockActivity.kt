@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.auth
 
+import android.os.SystemClock
 import android.os.Bundle
 import androidx.activity.addCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -37,6 +38,9 @@ class LockActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.content.applyAuthInsets(gapAboveBottomDp = 16, glow = binding.glow)
 
+        // The PIN is typed here: keep this screen out of screenshots and the recent-apps preview
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+
         // Back on the lock screen must NOT reveal the app. Send the whole app to the background instead.
         onBackPressedDispatcher.addCallback(this) { moveTaskToBack(true) }
 
@@ -52,9 +56,9 @@ class LockActivity : AppCompatActivity() {
             if (fingerprintReady) pinPad.showFingerprintKey { askForFingerprint() }
 
             // If a wrong-PIN wait is still running (even after restarting the app), continue it
-            val waitUntil = app.profileStore.waitUntilMillis()
-            if (waitUntil > System.currentTimeMillis()) {
-                startWait(waitUntil, app.profileStore.failedAttempts())
+            val remaining = app.profileStore.waitRemainingMillis()
+            if (remaining > 0) {
+                startWait(remaining, app.profileStore.failedAttempts())
             } else if (fingerprintReady && savedInstanceState == null) {
                 // Ask straight away on first open, so the user just touches the sensor
                 askForFingerprint()
@@ -84,19 +88,21 @@ class LockActivity : AppCompatActivity() {
                 }
                 is PinCheckResult.MustWait -> {
                     pinPad.showError()
-                    startWait(result.untilMillis, app.profileStore.failedAttempts())
+                    startWait(result.remainingMillis, app.profileStore.failedAttempts())
                 }
             }
         }
     }
 
     /** Dims the keypad (Locked) and counts down once a second until the wait is over. */
-    private fun startWait(untilMillis: Long, failed: Int) {
+    private fun startWait(remainingMillis: Long, failed: Int) {
         countdown?.cancel()
         pinPad.setLocked(true)
+        // Counted on the phone's "time since switched on" clock: changing the time in Settings can't shorten it
+        val until = SystemClock.elapsedRealtime() + remainingMillis
         countdown = lifecycleScope.launch {
             while (true) {
-                val secondsLeft = (untilMillis - System.currentTimeMillis() + 999) / 1000
+                val secondsLeft = (until - SystemClock.elapsedRealtime() + 999) / 1000
                 if (secondsLeft <= 0) break
                 showError(getString(R.string.auth_lock_wait, failed, waitText(secondsLeft)))
                 delay(1000)
