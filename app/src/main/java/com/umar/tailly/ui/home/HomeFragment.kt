@@ -139,7 +139,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         binding.cardStack.setOnClickListener { Routes.cards(this) }
 
-        binding.cards.setOnClickListener { Routes.cards(this) }
+        // (binding.cards is the column of section cards below the balance, NOT the account cards.
+        //  It used to open the Cards page when tapped, so a tap on any gap between sections did. Removed.)
         binding.recentSeeAll.setOnClickListener { openTab(R.id.tabMoney) }
         binding.todayFooter.setOnClickListener { openTab(R.id.tabTasks) }
         binding.mustPays.setOnClickListener { openTab(R.id.tabTasks) }

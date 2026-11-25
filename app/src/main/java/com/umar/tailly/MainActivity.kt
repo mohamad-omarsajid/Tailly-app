@@ -153,9 +153,7 @@ class MainActivity : AppCompatActivity() {
     private val sidebarSwipe by lazy {
         SwipeRightWatcher(
             minDistancePx = 96 * resources.displayMetrics.density,
-            isBlocked = { x, y ->
-                SwipeRightWatcher.isOn(findViewById(R.id.cardStack), x, y) || SwipeRightWatcher.isOn(findViewById(R.id.cards), x, y)
-            },
+            isBlocked = { x, y -> SwipeRightWatcher.isOn(findViewById(R.id.cardStack), x, y) },
             onSwipe = {
                 val navHost = supportFragmentManager.findFragmentById(R.id.navHost) as? NavHostFragment
                 val onHome = navHost?.navController?.currentDestination?.id == R.id.homeFragment
