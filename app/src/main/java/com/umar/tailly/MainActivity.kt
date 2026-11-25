@@ -17,6 +17,8 @@ import androidx.navigation.fragment.NavHostFragment
 import com.umar.tailly.databinding.ActivityMainBinding
 import com.umar.tailly.ui.common.TaillyNav
 import com.umar.tailly.ui.common.dp
+import com.umar.tailly.ui.common.pressFeedback
+import com.umar.tailly.ui.common.showAnimated
 import com.umar.tailly.ui.voice.SmartAdd
 import com.umar.tailly.notify.TaillyLaunch
 import com.umar.tailly.security.AppLock
@@ -49,6 +51,13 @@ class MainActivity : AppCompatActivity() {
         edgeToEdgeDark()
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        // Each screen paints its own background: the window's fill underneath was a wasted full-screen layer
+        // on every frame (overdraw). Dropped once the screens are in place.
+        binding.root.post { window.setBackgroundDrawable(null) }
+        // Build the Add entry sheet's views once the app is idle, so the first + or Quick add opens fast
+        binding.root.post { com.umar.tailly.ui.entry.EntrySheetPrewarm.schedule(this) }
+        // If this phone struggles with full animations, offer (once) to make them lighter
+        com.umar.tailly.ui.common.LagTip.watch(this)
         setUpTabs()
 
         // Keep the splash on screen until we know where to go
@@ -104,6 +113,15 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
+        // Leaving the app (Home button, Back, app switcher, screen off) hides amounts again, so coming
+        // back never shows money that was left visible. Rotation doesn't count as leaving.
+        if (!isChangingConfigurations) {
+            val store = app.profileStore
+            // App-wide scope: finishes even though this screen is going away
+            androidx.lifecycle.ProcessLifecycleOwner.get().lifecycleScope.launch {
+                if (!store.amountsHidden.first()) store.setAmountsHidden(true)
+            }
+        }
         // Keep home-screen widgets and scheduled reminders in step with whatever changed
         com.umar.tailly.widget.Widgets.refresh(this)
         com.umar.tailly.notify.Reminders.rescheduleAllAsync(this)
@@ -122,6 +140,9 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** False until the first screen is shown: the bottom bar appears at once, then animates after. */
+    private var barReady = false
+
     private fun setUpTabs() {
         // The NavController is the "driver" that moves between screens in nav_graph.xml
         val navHost = supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment
@@ -139,11 +160,16 @@ class MainActivity : AppCompatActivity() {
         nav.setOnTabClick { tab ->
             val destination = tabDestinations.getValue(tab)
             if (navController.currentDestination?.id == destination) return@setOnTabClick
-            val options = NavOptions.Builder()
+            val builder = NavOptions.Builder()
                 .setLaunchSingleTop(true)
                 .setRestoreState(true)
                 .setPopUpTo(navController.graph.findStartDestination().id, inclusive = false, saveState = true)
-                .build()
+            // Fade through: the old tab fades out quickly, then the new one fades in and settles (not with
+            // Settings › Animations off)
+            if (!com.umar.tailly.ui.common.Motion.off) builder
+                .setEnterAnim(R.anim.tab_enter).setExitAnim(R.anim.tab_exit)
+                .setPopEnterAnim(R.anim.tab_enter).setPopExitAnim(R.anim.tab_exit)
+            val options = builder.build()
             navController.navigate(destination, null, options)
         }
 
@@ -153,8 +179,10 @@ class MainActivity : AppCompatActivity() {
             if (destination is androidx.navigation.FloatingWindow) return@addOnDestinationChangedListener
             val tab = tabDestinations.entries.firstOrNull { it.value == destination.id }?.key
             if (tab != null) nav.select(tab)
-            binding.smartAdd.root.isVisible = destination.id == R.id.homeFragment
-            binding.bottomBar.isVisible = tab != null
+            // Slide/fade instead of popping in and out (not on the very first screen)
+            // The typing box is gone from Home: voice (the round mic) and Quick add replace it
+            binding.bottomBar.showAnimated(tab != null, animate = barReady)
+            barReady = true
         }
 
         // The bottom bar sits above the phone's gesture bar; the top scrim covers the status bar
@@ -168,6 +196,29 @@ class MainActivity : AppCompatActivity() {
         }
         binding.statusScrim.alpha = 0f
 
+        // Typing never hides the field: drawing edge to edge turns off Android's own "shrink above the
+        // keyboard", so the screens area does it here. With the keyboard up, every screen ends just above it
+        // and its scroll view brings the field being typed in (and the next one) into view. The screens get no
+        // keyboard inset of their own any more, so the few that made room themselves don't add it twice.
+        val navHostView = findViewById<View>(R.id.navHost)
+        ViewCompat.setOnApplyWindowInsetsListener(navHostView) { v, insets ->
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+            // The screens already keep their own room for the gesture bar: only the rest of the keyboard here
+            v.updatePadding(bottom = (ime - bars).coerceAtLeast(0))
+            if (ime == 0) insets
+            else WindowInsetsCompat.Builder(insets).setInsets(WindowInsetsCompat.Type.ime(), androidx.core.graphics.Insets.NONE).build()
+        }
+
+        binding.smartAdd.root.visibility = View.GONE
         SmartAdd.attach(binding.smartAdd) { navHost.childFragmentManager.primaryNavigationFragment }
+
+        // The round mic beside the tabs: listens right where you are (Home, Money or Tasks); what it heard
+        // opens its sheets on that same screen
+        binding.navMic.pressFeedback()
+        binding.navMic.setOnClickListener {
+            val host = navHost.childFragmentManager.primaryNavigationFragment ?: return@setOnClickListener
+            com.umar.tailly.ui.voice.VoicePermission.openVoice(host)
+        }
     }
 }

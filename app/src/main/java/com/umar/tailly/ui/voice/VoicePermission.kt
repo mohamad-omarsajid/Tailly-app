@@ -24,9 +24,9 @@ object VoicePermission {
         val context = host.requireContext()
         when {
             hasMic(context) -> Routes.voice(host)
-            wasAsked(context, PermissionPromptSheet.MIC) &&
-                !host.shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) ->
-                PermissionPromptSheet.show(host, PermissionPromptSheet.Kind.MIC_BLOCKED)
+            // "Blocked" and "Android will ask again" (after "Only this time", or a reset) look the same from
+            // here, so always let Android try first; the prompt switches to "Microphone is blocked" only when
+            // Android really refuses without asking.
             else -> PermissionPromptSheet.show(host, PermissionPromptSheet.Kind.MIC_ASK)
         }
     }

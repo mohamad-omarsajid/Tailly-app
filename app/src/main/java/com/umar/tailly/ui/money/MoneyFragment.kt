@@ -18,6 +18,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.umar.tailly.R
+import com.umar.tailly.ui.common.staggerIn
 import com.umar.tailly.app
 import com.umar.tailly.data.local.CategoryKind
 import com.umar.tailly.databinding.FragmentMoneyBinding
@@ -41,6 +42,9 @@ class MoneyFragment : Fragment(R.layout.fragment_money) {
         viewModelFactory { initializer { MoneyViewModel(requireContext().app) } }
     }
 
+    /** The sections already rose in (only the first time this screen opens). */
+    private var entered = false
+
     private var _binding: FragmentMoneyBinding? = null
     private val binding get() = _binding!!
 
@@ -58,6 +62,8 @@ class MoneyFragment : Fragment(R.layout.fragment_money) {
 
         binding.scroll.driveStatusScrim()
         binding.topBar.topTitle.setText(R.string.tab_money)
+        // The app-wide eye, right here: no need to go back to Home to show or hide amounts
+        com.umar.tailly.ui.common.EyeButton.attach(this, binding.topBar.topEye)
         binding.prevMonth.setOnClickListener { viewModel.previousMonth() }
         binding.nextMonth.setOnClickListener { viewModel.nextMonth() }
         binding.insightsLink.setOnClickListener { Routes.insights(this, viewModel.currentMonth) }
@@ -116,12 +122,11 @@ class MoneyFragment : Fragment(R.layout.fragment_money) {
     private fun showSection(s: Section) {
         section = s
         lastSection = s
-        listOf(binding.segActivity to Section.ACTIVITY, binding.segAccounts to Section.ACCOUNTS, binding.segPeople to Section.PEOPLE)
-            .forEach { (seg, which) ->
-                val on = which == s
-                seg.setBackgroundResource(if (on) R.drawable.bg_segment_selected else 0)
-                seg.setTextColor(requireContext().getColor(if (on) R.color.text_primary else R.color.text_secondary))
-            }
+        // The pill slides to the tapped section
+        com.umar.tailly.ui.common.Segments.select(
+            listOf(binding.segActivity, binding.segAccounts, binding.segPeople),
+            listOf(Section.ACTIVITY, Section.ACCOUNTS, Section.PEOPLE).indexOf(s),
+        )
         binding.activityPane.isVisible = s == Section.ACTIVITY
         binding.sectionHost.isVisible = s != Section.ACTIVITY
         val cls = s.fragmentClass ?: return
@@ -208,6 +213,8 @@ class MoneyFragment : Fragment(R.layout.fragment_money) {
             days.addView(card)
         }
         binding.emptyMonth.isVisible = empty
+        // First data on this screen: its sections rise in one after another (once)
+        if (!entered) { entered = true; binding.activityPane.staggerIn() }
     }
 
     /** "Food   PKR 6,200" over a 6dp sand bar. */

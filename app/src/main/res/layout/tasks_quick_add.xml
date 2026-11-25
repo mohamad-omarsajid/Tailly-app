@@ -31,6 +31,28 @@
         tools:ignore="LabelFor"
         tools:text="Pay rent" />
 
+    <!-- Description (optional): a few lines about the task, saved as its notes -->
+    <TextView
+        android:id="@+id/qaNotesLabel"
+        style="@style/Tasks.FieldLabel"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:text="@string/tasks_qa_field_description" />
+
+    <EditText
+        android:id="@+id/qaNotes"
+        style="@style/Tasks.Field"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:gravity="top|start"
+        android:hint="@string/tasks_qa_description_hint"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences|textMultiLine"
+        android:maxLines="4"
+        android:minHeight="48dp"
+        tools:ignore="LabelFor" />
+
     <HorizontalScrollView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

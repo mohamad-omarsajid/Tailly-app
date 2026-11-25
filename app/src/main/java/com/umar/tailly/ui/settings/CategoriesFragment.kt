@@ -85,12 +85,10 @@ class CategoriesFragment : Fragment(R.layout.settings_categories) {
     }
 
     private fun showSegments(selected: CategoryKind) {
-        fun style(view: android.widget.TextView, on: Boolean) {
-            view.setBackgroundResource(if (on) R.drawable.bg_segment_selected else 0)
-            view.setTextColor(ContextCompat.getColor(requireContext(), if (on) R.color.text_primary else R.color.text_secondary))
-        }
-        style(binding.segmentExpense, selected == CategoryKind.EXPENSE)
-        style(binding.segmentIncome, selected == CategoryKind.INCOME)
+        com.umar.tailly.ui.common.Segments.select(
+            listOf(binding.segmentExpense, binding.segmentIncome),
+            if (selected == CategoryKind.INCOME) 1 else 0,
+        )
     }
 
     private fun setUpList(list: RecyclerView, adapter: CategoryAdapter) {

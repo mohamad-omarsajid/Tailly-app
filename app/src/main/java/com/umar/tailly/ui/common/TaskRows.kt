@@ -14,6 +14,9 @@ import com.umar.tailly.databinding.ItemTaskRowBinding
 /** TaskRow (Figma 92:3502), shared by Home › Today and the Tasks lists. Callers work out the meta text. */
 object TaskRows {
 
+    /** How long the tick shows before the task is saved (and its row moves away). */
+    private const val TICK_DELAY_MS = 260L
+
     fun create(
         inflater: LayoutInflater,
         parent: ViewGroup,
@@ -46,7 +49,23 @@ object TaskRows {
 
         row.taskCheck.setBackgroundResource(if (done) R.drawable.bg_checkbox_checked else R.drawable.bg_checkbox)
         row.taskCheck.setImageResource(if (done) R.drawable.ic_check else 0)
-        row.taskCheck.setOnClickListener { onCheck(task) }
+        row.taskCheck.setOnClickListener { check ->
+            // A plain open task: show the tick first (box fills with a small bounce, row dims), then save,
+            // so the row doesn't just vanish. Money tasks open their sheet and unticking is immediate.
+            if (done || task.amountPaisa != null) { onCheck(task); return@setOnClickListener }
+            check.isClickable = false
+            check.confirmHaptic()
+            check.setBackgroundResource(R.drawable.bg_checkbox_checked)
+            (check as android.widget.ImageView).setImageResource(R.drawable.ic_check)
+            check.scaleX = 0.6f
+            check.scaleY = 0.6f
+            check.animate().scaleX(1f).scaleY(1f)
+                .setDuration(Motion.duration(check, R.integer.motion_medium))
+                .setInterpolator(android.view.animation.OvershootInterpolator(2.5f)).start()
+            row.root.animate().alpha(0.55f).setDuration(Motion.duration(check, R.integer.motion_short)).start()
+            check.postDelayed({ if (check.isAttachedToWindow) onCheck(task) }, TICK_DELAY_MS)
+        }
+        row.taskCheck.expandTouchArea(10) // 44dp to tap, 24dp drawn
 
         row.taskStar.isVisible = showStar && task.isStarred && !done
 

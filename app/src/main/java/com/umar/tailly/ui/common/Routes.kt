@@ -15,11 +15,17 @@ import java.time.YearMonth
  */
 object Routes {
 
-    /** The slide every pushed screen uses (Settings, Edit account, Edit person...). */
-    val slide: NavOptions = NavOptions.Builder()
-        .setEnterAnim(R.anim.slide_in_right).setExitAnim(R.anim.fade_out)
-        .setPopEnterAnim(R.anim.fade_in).setPopExitAnim(R.anim.slide_out_right)
+    /**
+     * The slide every pushed screen uses (Settings, Edit account, Edit person...): the new screen glides in
+     * from the right while the one underneath drifts left and fades; Back plays it in reverse.
+     */
+    private val SLIDE: NavOptions = NavOptions.Builder()
+        .setEnterAnim(R.anim.slide_in_right).setExitAnim(R.anim.slide_out_left)
+        .setPopEnterAnim(R.anim.slide_in_left).setPopExitAnim(R.anim.slide_out_right)
         .build()
+
+    /** The slide, or nothing when Settings › Animations is Off. */
+    val slide: NavOptions? get() = if (Motion.off) null else SLIDE
 
     private fun Fragment.go(id: Int, args: android.os.Bundle? = null, animate: Boolean = true) {
         val nav = findNavController()
@@ -35,6 +41,24 @@ object Routes {
     fun balanceSchedule(from: Fragment) = from.go(R.id.nav_balance_schedule)
     fun insights(from: Fragment, month: YearMonth? = null) = from.go(R.id.nav_insights, bundleOf("month" to month?.toString()))
     fun cards(from: Fragment, accountId: Long = -1L) = from.go(R.id.nav_cards, bundleOf("accountId" to accountId))
+
+    /**
+     * Cards opened from a card on Home: the card has already landed exactly where Cards shows it, so the
+     * whole page appears at once (no slide, no fade) the moment it is drawn. Back fades it away quickly.
+     */
+    private val cardFade: NavOptions = NavOptions.Builder()
+        .setPopExitAnim(R.anim.card_close_exit)
+        .build()
+
+    fun cardsFromCard(from: Fragment, accountId: Long) {
+        val nav = from.findNavController()
+        if (nav.currentDestination?.parent?.id == R.id.nav_cards) return
+        nav.navigate(
+            R.id.nav_cards,
+            bundleOf("accountId" to accountId, com.umar.tailly.ui.cards.CardsFragment.ARG_FROM_HOME_CARD to true),
+            if (Motion.off) null else if (Motion.extras) cardFade else slide,
+        )
+    }
     fun addAccount(from: Fragment) = from.go(R.id.nav_add_account, animate = false)
     fun entryDetail(from: Fragment, entryId: Long) = from.go(R.id.nav_entry_detail, bundleOf("entryId" to entryId))
 

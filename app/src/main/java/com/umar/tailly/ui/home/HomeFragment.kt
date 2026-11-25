@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
+import androidx.core.view.doOnPreDraw
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -23,6 +24,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.google.android.material.snackbar.Snackbar
 import com.umar.tailly.R
+import com.umar.tailly.ui.common.staggerIn
 import com.umar.tailly.app
 import com.umar.tailly.data.local.Account
 import com.umar.tailly.data.local.CategoryKind
@@ -34,6 +36,10 @@ import com.umar.tailly.databinding.ItemEntryRowBinding
 import com.umar.tailly.databinding.ItemTaskRowBinding
 import com.umar.tailly.databinding.ViewCategoryTileBinding
 import com.umar.tailly.ui.common.AccountCards
+import com.umar.tailly.ui.common.pop
+import com.umar.tailly.ui.common.fanIn
+import com.umar.tailly.ui.common.growIn
+import com.umar.tailly.ui.common.setTextFaded
 import com.umar.tailly.ui.common.EntryNames
 import com.umar.tailly.ui.common.EntryRows
 import com.umar.tailly.ui.common.TaskRows
@@ -50,6 +56,7 @@ import com.umar.tailly.ui.common.dp
 import com.umar.tailly.ui.tasks.TaskFormat
 import com.umar.tailly.ui.common.moneyWithCurrency
 import com.umar.tailly.ui.common.trimToLineHeight
+import com.umar.tailly.ui.common.fitOneLine
 import com.umar.tailly.ui.common.driveStatusScrim
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -69,12 +76,28 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         viewModelFactory { initializer { HomeViewModel(requireContext().app) } }
     }
 
+    /** The sections already rose in (only the first time this screen opens). */
+    private var entered = false
+    /** This view's first data has been drawn (the page animation was released). */
+    private var firstDrawn = false
+    /** The card shuffled to the front of the stack (kept while the app is open). */
+    private var frontAccountId: Long? = null
+
     private var _binding: FragmentHomeBinding? = null
     private val binding get() = _binding!!
+
+    /** What the views show now (reset with the view), so unchanged parts are not rebuilt. */
+    private var shownStack: Any? = null
+    private var shownHidden: Boolean? = null
+
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = FragmentHomeBinding.bind(view)
+        // The page animation (fade in, or the return) waits until this screen has its data drawn, so no
+        // building happens while it plays; 250ms at most, so it can never hang
+        postponeEnterTransition(250, java.util.concurrent.TimeUnit.MILLISECONDS)
+        firstDrawn = false
 
         applyInsets()
         binding.scroll.driveStatusScrim()
@@ -82,6 +105,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         // Link style: underlined "See all"
         binding.recentSeeAll.paintFlags = binding.recentSeeAll.paintFlags or android.graphics.Paint.UNDERLINE_TEXT_FLAG
         // display/balance has line height 1.0: trim Anton's extra ascent like Figma does
+
         binding.totalBalance.trimToLineHeight(binding.totalBalance.textSize.toInt())
 
         binding.hideAmounts.setOnClickListener { viewModel.toggleAmounts() }
@@ -91,10 +115,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             Snackbar.make(binding.root, R.string.home_check_moved, Snackbar.LENGTH_LONG)
                 .setAction(R.string.undo) { viewModel.unsnoozeBalanceCheck() }
                 .setActionTextColor(requireContext().getColor(R.color.action_primary))
-                .setAnchorView(requireActivity().findViewById<View>(R.id.smartAdd))
+                .setAnchorView(requireActivity().findViewById<View>(R.id.navRow))
                 .show()
         }
         binding.todayAdd.setOnClickListener { Routes.quickAddTask(this, due = java.time.LocalDate.now()) }
+        // The heading and "See all tasks" open the Tasks tab: every task, ever
+        val openTasks = View.OnClickListener { requireActivity().findViewById<View>(R.id.tabTasks)?.performClick() }
+        binding.todayTitle.setOnClickListener(openTasks)
+        binding.todayFooter.setOnClickListener(openTasks)
         binding.spendingAdd.setOnClickListener { Routes.addEntry(this) }
         binding.balanceCheckStart.setOnClickListener { Routes.balanceCheck(this) }
         binding.avatar.setOnClickListener { Routes.drawer(this) }
@@ -115,6 +143,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             }
         }
         binding.cardStack.setOnClickListener { Routes.cards(this) }
+
         binding.cards.setOnClickListener { Routes.cards(this) }
         binding.recentSeeAll.setOnClickListener { openTab(R.id.tabMoney) }
         binding.todayFooter.setOnClickListener { openTab(R.id.tabTasks) }
@@ -132,6 +161,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+        shownStack = null
+        shownHidden = null
     }
 
     /** Top: below the status bar. Bottom: room for SmartAddBox + nav + the gesture bar. */
@@ -171,11 +202,14 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         fun amount(paisa: Long) = if (hidden) MoneyFormat.HIDDEN else MoneyFormat.amount(paisa)
 
         // ── Header ──
-        binding.greeting.text = getString(greetingFor(LocalTime.now()), ui.name)
+        binding.greeting.text = getString(greetingFor(LocalTime.now()), com.umar.tailly.ui.common.Names.firstWord(ui.name)) // "Ayesha", not "Ayesha Khan"
         binding.date.text = ui.today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH))
-        binding.totalBalance.text = requireContext().moneyWithCurrency(
+        // Cross-fades when the eye is tapped (or the total changes) instead of snapping
+        binding.totalBalance.setTextFaded(requireContext().moneyWithCurrency(
             amount(s.totalBalancePaisa), 32, R.color.text_secondary, R.font.anton_regular,
-        )
+        ))
+        // Long totals (paisa, crores) shrink to fit beside the card stack instead of being cut off
+        binding.totalBalance.fitOneLine()
         val across = resources.getQuantityString(R.plurals.home_across_accounts, s.accounts.size, s.accounts.size)
         binding.accountsLine.text = if (s.oldestCheck != null) {
             across + getString(R.string.dot_separator) +
@@ -183,36 +217,46 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         } else across
         binding.hideAmounts.setImageResource(if (hidden) R.drawable.ic_eye_slash else R.drawable.ic_eye)
         binding.hideAmounts.contentDescription = getString(if (hidden) R.string.home_show_amounts else R.string.home_hide_amounts)
+        // A small pop on the eye when it is tapped (not on the first draw)
+        if (shownHidden != null && shownHidden != hidden) binding.hideAmounts.pop()
+        shownHidden = hidden
 
-        AccountCards.fillStack(binding.cardStack, s.accounts, ui.today, hidden)
+        // The stack is rebuilt only when the accounts (or the day) change, not on every refresh of Home
+        val stackKey = s.accounts to ui.today
+        if (stackKey != shownStack) {
+            val first = shownStack == null
+            shownStack = stackKey
+            // Tap a card or swipe the stack: the card slides out and Cards fades in as it lands (no pause)
+            AccountCards.fillStack(binding.cardStack, s.accounts, ui.today, frontAccountId) { balance, card ->
+                frontAccountId = balance.account.id
+                AccountCards.bringOut(binding.cardStack, card) { Routes.cardsFromCard(this, balance.account.id) }
+            }
+            // First time Home opens: the cards are dealt in from the right edge
+            if (first && !entered) binding.cardStack.fanIn()
+        }
 
         // ── Today ──
-        val todayTotal = s.overdue.size + s.dueToday.size
-        binding.todayCount.text = todayTotal.toString()
+        // The 5 newest open tasks, whatever their date and wherever they were added (Home, Tasks, voice).
+        // Late ones show in red. Everything else is one tap away: the heading or "See all tasks" opens Tasks.
+        binding.todayCount.text = s.openTotal.toString()
         val rows = binding.todayRows
         rows.removeAllViews()
         val accounts = s.accounts.associate { it.account.id to it.account }
-        if (s.overdue.isNotEmpty()) {
-            rows.addView(groupLabel(getString(R.string.home_overdue_group, s.overdue.size), R.color.status_error_text))
-            s.overdue.forEach { rows.addView(taskRow(it, ui, accounts, overdue = true)) }
+        s.latest.forEach { task ->
+            val late = task.dueDate != null && task.dueDate < ui.today
+            rows.addView(taskRow(task, ui, accounts, overdue = late))
         }
-        if (s.dueToday.isNotEmpty()) {
-            if (s.overdue.isNotEmpty()) rows.addView(gap(12))
-            rows.addView(groupLabel(getString(R.string.home_due_today_group, s.dueToday.size), R.color.text_secondary))
-            s.dueToday.forEach { rows.addView(taskRow(it, ui, accounts, overdue = false)) }
-        }
-        binding.todayTomorrow.text = if (s.tomorrowCount > 0) {
-            resources.getQuantityString(R.plurals.home_tomorrow_tasks, s.tomorrowCount, s.tomorrowCount)
-        } else getString(R.string.home_nothing_tomorrow)
+        binding.todayTomorrow.text = resources.getQuantityString(R.plurals.home_open_count, s.openTotal, s.openTotal)
 
         // ── Balance check ──
         binding.balanceCheckCard.isVisible = s.showBalanceCheck
-        val n = s.accounts.size
+        // Only the accounts still to check today (one matched already: "2 accounts")
+        val n = s.accounts.count { it.account.lastCheckedOn != ui.today }.coerceAtLeast(1)
         binding.balanceCheckMeta.text = resources.getQuantityString(R.plurals.home_balance_check_meta, n, n, (n + 1) / 2)
 
         // ── Day one (nothing logged yet): empty Today card and "Your first entry starts the month" ──
         val dayOne = s.isDayOne
-        val nothingToday = s.overdue.isEmpty() && s.dueToday.isEmpty()
+        val nothingToday = s.openTotal == 0
         // Nothing due today: the Today card is hidden, except on day one where it explains itself
         binding.todayCard.isVisible = !nothingToday || dayOne
         binding.todayCount.isVisible = !nothingToday
@@ -287,6 +331,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         s.recent.forEach {
             binding.recentRows.addView(EntryRows.create(layoutInflater, binding.recentRows, it, names, hidden, onLongClick = { e, v -> EntryActions.showLongPress(this, e, v) }) { e -> Routes.entryDetail(this, e.id) })
         }
+        // First data on this screen: its sections rise in one after another (once)
+        if (!entered) { entered = true; binding.cards.staggerIn() }
+        if (!firstDrawn) { firstDrawn = true; binding.root.doOnPreDraw { startPostponedEnterTransition() } }
     }
 
     // ───────────── Rows ─────────────
@@ -298,6 +345,10 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
                 val late = ChronoUnit.DAYS.between(task.dueDate, ui.today).toInt()
                 if (late == 1) getString(R.string.one_day_late) else getString(R.string.days_late, late)
             }
+            // Any date but today: its day ("Tomorrow", "Fri 13 Nov") and time if it has one
+            task.dueDate != null && task.dueDate != ui.today -> listOfNotNull(
+                DateText.dayLabel(requireContext(), task.dueDate, ui.today), task.dueTimeMinutes?.let { DateText.time(it) },
+            ).joinToString(", ")
             task.dueTimeMinutes != null -> DateText.time(task.dueTimeMinutes)
             task.repeat != null -> getString(TaskFormat.repeatLabel(task.repeat))
             else -> null
@@ -335,6 +386,11 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             val bar = View(requireContext())
             bar.background = rounded(if (value == null) R.color.bg_on_brand_track else R.color.text_on_brand, 2)
             container.addView(bar, LinearLayout.LayoutParams(0, height, 1f).apply { if (index > 0) marginStart = dp(4) })
+            // First time on screen: the days grow up from the baseline, left to right
+            if (!entered && com.umar.tailly.ui.common.Motion.extras) {
+                bar.pivotY = height.toFloat(); bar.scaleY = 0f
+                bar.animate().scaleY(1f).setStartDelay(150L + 18L * index).setDuration(380).setInterpolator(com.umar.tailly.ui.common.Motion.move).start()
+            }
         }
     }
 
@@ -348,6 +404,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             container.addView(seg, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f).apply {
                 if (i > 0) marginStart = dp(4)
             })
+            if (!entered) seg.growIn(delay = 150L + 50L * i) // first time: segments fill in left to right
         }
     }
 
@@ -403,3 +460,5 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun color(@ColorRes id: Int) = ContextCompat.getColor(requireContext(), id)
 }
+
+/** Home lists at most this many undated tasks (the rest are in Tasks; the count shows them all). */

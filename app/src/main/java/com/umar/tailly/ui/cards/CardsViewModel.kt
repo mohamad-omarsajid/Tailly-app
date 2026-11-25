@@ -33,6 +33,15 @@ class CardsViewModel(private val app: TaillyApp) : ViewModel() {
     /** Recent list expanded with "See all". */
     var showAll: Boolean = false
 
+    /** The card this screen opened on: first in the carousel, like the front of Home's stack. */
+    var frontId: Long = -1L
+
+    /**
+     * Cards whose details were revealed with their eye. In memory only (never saved, not even across
+     * process death), so reopening the app or this screen shows every card masked again.
+     */
+    val revealed = mutableSetOf<Long>()
+
     private val names = combine(
         app.database.accountDao().observeAll(),
         app.moneyRepository.allCategories,
@@ -47,8 +56,8 @@ class CardsViewModel(private val app: TaillyApp) : ViewModel() {
         names,
         app.profileStore.amountsHidden,
     ) { balances, entries, n, hidden ->
-        // Same order as the card stack on Home: biggest balance in front
-        CardsUi(LocalDate.now(), balances.sortedByDescending { it.balancePaisa }, entries, n, hidden)
+        // Same order as Home's card stack, front card first (AccountCards.order)
+        CardsUi(LocalDate.now(), com.umar.tailly.ui.common.AccountCards.order(balances, frontId), entries, n, hidden)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Undo for "Account updated.": put the old values back. */
@@ -56,7 +65,12 @@ class CardsViewModel(private val app: TaillyApp) : ViewModel() {
         viewModelScope.launch {
             val dao = app.database.accountDao()
             val now = dao.get(before.id) ?: return@launch
-            dao.update(now.copy(name = before.name, icon = before.icon, colour = before.colour, usedFor = before.usedFor, type = before.type))
+            dao.update(
+                now.copy(
+                    name = before.name, icon = before.icon, colour = before.colour, usedFor = before.usedFor, type = before.type,
+                    mobileNumber = before.mobileNumber, accountNumber = before.accountNumber, iban = before.iban,
+                ),
+            )
         }
     }
 }

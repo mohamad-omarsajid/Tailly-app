@@ -13,6 +13,12 @@
         android:id="@+id/amount"
         layout="@layout/view_amount_display" />
 
+    <!-- Optional details: Mobile number (wallet) or Account number / IBAN (bank). Hidden for cash and others. -->
+    <TextView
+        android:id="@+id/details"
+        style="@style/Tailly.DetailsButton"
+        android:visibility="gone" />
+
     <include
         android:id="@+id/keypad"
         layout="@layout/view_amount_keypad"

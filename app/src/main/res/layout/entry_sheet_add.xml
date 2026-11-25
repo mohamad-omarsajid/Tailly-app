@@ -75,7 +75,7 @@
             android:textColor="@color/text_tertiary"
             app:lineHeight="17sp" />
 
-        <!-- Category chips (Expense, Income) -->
+        <!-- Account chips (Expense, Income): the card or bank the money comes from / goes into -->
         <HorizontalScrollView
             android:id="@+id/categoryScroll"
             android:layout_width="match_parent"

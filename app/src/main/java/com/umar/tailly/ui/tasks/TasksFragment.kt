@@ -16,6 +16,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.umar.tailly.R
+import com.umar.tailly.ui.common.staggerIn
 import com.umar.tailly.app
 import com.umar.tailly.data.local.Task
 import com.umar.tailly.data.local.TaskList
@@ -46,6 +47,11 @@ class TasksFragment : Fragment(R.layout.fragment_tasks) {
         viewModelFactory { initializer { TasksViewModel(requireContext().app) } }
     }
 
+    /** The sections already rose in (only the first time this screen opens). */
+    private var entered = false
+    /** Completed was open last time it was drawn (null = not drawn yet). */
+    private var shownExpanded: Boolean? = null
+
     private var _binding: FragmentTasksBinding? = null
     private val binding get() = _binding!!
 
@@ -66,6 +72,8 @@ class TasksFragment : Fragment(R.layout.fragment_tasks) {
         }
         binding.scroll.driveStatusScrim()
         binding.topBar.topTitle.setText(R.string.tab_tasks)
+        // The app-wide eye, right here: no need to go back to Home to show or hide amounts
+        com.umar.tailly.ui.common.EyeButton.attach(this, binding.topBar.topEye)
         binding.topBar.topAction.setOnClickListener { addTask() }
         binding.completedHeader.setOnClickListener { viewModel.toggleCompleted() }
         binding.emptyPage.emptyListAdd.setOnClickListener { addTask() }
@@ -118,10 +126,20 @@ class TasksFragment : Fragment(R.layout.fragment_tasks) {
 
         binding.completed.isVisible = ui.completed.isNotEmpty()
         binding.completedTitle.text = getString(R.string.tasks_completed, ui.completed.size)
-        binding.completedCaret.setImageResource(if (ui.completedExpanded) R.drawable.ic_caret_up else R.drawable.ic_caret_down)
+        // The caret turns (180°) instead of swapping icons; the first draw just sets it
+        binding.completedCaret.setImageResource(R.drawable.ic_caret_down)
+        val caretTo = if (ui.completedExpanded) 180f else 0f
+        if (binding.completedCaret.isLaidOut) {
+            binding.completedCaret.animate().rotation(caretTo).setDuration(com.umar.tailly.ui.common.Motion.duration(binding.completedCaret, R.integer.motion_medium)).setInterpolator(com.umar.tailly.ui.common.Motion.move).start()
+        } else binding.completedCaret.rotation = caretTo
         binding.completedRows.isVisible = ui.completedExpanded
         binding.completedRows.removeAllViews()
         if (ui.completedExpanded) ui.completed.forEach { binding.completedRows.addView(row(it, ui)) }
+        // Opening Completed: its rows rise in
+        if (ui.completedExpanded && shownExpanded == false) binding.completedRows.staggerIn(max = 8)
+        shownExpanded = ui.completedExpanded
+        // First data on this screen: its sections rise in one after another (once)
+        if (!entered) { entered = true; binding.content.staggerIn() }
     }
 
     private fun row(task: Task, ui: TasksUi): View {

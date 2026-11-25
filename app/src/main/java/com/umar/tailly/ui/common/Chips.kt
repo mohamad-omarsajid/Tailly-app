@@ -21,6 +21,7 @@ object Chips {
         label: CharSequence,
         @DrawableRes icon: Int? = null,
         selected: Boolean = false,
+        iconDrawable: android.graphics.drawable.Drawable? = null,
         onClick: () -> Unit,
     ): LinearLayout {
         val ink = ContextCompat.getColor(ctx, if (selected) R.color.text_inverse else R.color.text_primary)
@@ -32,8 +33,9 @@ object Chips {
             setBackgroundResource(if (selected) R.drawable.bg_pill_white else R.drawable.bg_chip)
             isSelected = selected
             setOnClickListener { onClick() }
-            if (icon != null) addView(ImageView(ctx).apply {
-                setImageResource(icon)
+            pressFeedback()
+            if (icon != null || iconDrawable != null) addView(ImageView(ctx).apply {
+                if (iconDrawable != null) setImageDrawable(iconDrawable) else setImageResource(icon!!)
                 imageTintList = ColorStateList.valueOf(ink)
             }, LinearLayout.LayoutParams(ctx.dp(20), ctx.dp(20)).apply { marginEnd = ctx.dp(12) })
             addView(TextView(ctx).apply {

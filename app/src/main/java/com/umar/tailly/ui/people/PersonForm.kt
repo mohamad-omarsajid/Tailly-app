@@ -69,7 +69,10 @@ class PersonForm(private val b: PeopleFormBinding, private val editing: Boolean)
         // Edge to edge: status bar above the top bar; nav bar or keyboard under Save
         ViewCompat.setOnApplyWindowInsetsListener(b.formRoot) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
-            b.formContent.updatePadding(top = bars.top + ctx.dp(20))
+            // The scrolling part starts under the status bar (the form's own canvas fills that strip), so
+            // scrolled fields never show behind the clock
+            b.formRoot.updatePadding(top = bars.top)
+            b.formContent.updatePadding(top = ctx.dp(20))
             b.formBottom.updatePadding(bottom = bars.bottom + ctx.dp(12))
             insets
         }

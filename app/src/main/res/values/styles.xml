@@ -49,28 +49,29 @@
 
     <!-- IconButton 36, outline (the + on Today) -->
     <style name="Tailly.IconButton.Outline" parent="">
+        <item name="android:stateListAnimator">@animator/press_scale</item>
         <item name="android:layout_width">36dp</item>
         <item name="android:layout_height">36dp</item>
         <item name="android:background">@drawable/bg_circle_outline</item>
         <item name="android:padding">10dp</item>
         <item name="android:scaleType">fitCenter</item>
         <item name="tint">@color/text_primary</item>
-        <item name="android:foreground">?attr/selectableItemBackgroundBorderless</item>
     </style>
 
     <!-- IconButton 38, secondary (eye on Home, + in page headers uses 44) -->
     <style name="Tailly.IconButton.Secondary" parent="">
+        <item name="android:stateListAnimator">@animator/press_scale</item>
         <item name="android:layout_width">38dp</item>
         <item name="android:layout_height">38dp</item>
         <item name="android:background">@drawable/bg_circle_secondary</item>
         <item name="android:padding">11dp</item>
         <item name="android:scaleType">fitCenter</item>
         <item name="tint">@color/text_primary</item>
-        <item name="android:foreground">?attr/selectableItemBackgroundBorderless</item>
     </style>
 
     <!-- Button md: 36 tall pill, 16 side padding, button/md text -->
     <style name="Tailly.Button" parent="">
+        <item name="android:stateListAnimator">@animator/press_scale</item>
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">36dp</item>
         <item name="android:gravity">center</item>
@@ -88,6 +89,37 @@
         <item name="android:background">@drawable/bg_pill_secondary</item>
         <item name="android:textColor">@color/text_primary</item>
     </style>
+    <!-- Optional account detail field: TextInput look (surface, border, radius 16, 54 tall, body/lg) -->
+    <style name="Tailly.DetailsInput" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">54dp</item>
+        <item name="android:background">@drawable/cards_field</item>
+        <item name="android:imeOptions">actionNext</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodyLg</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_tertiary</item>
+    </style>
+    <!-- The "Add mobile number · Optional" row on the Add account sheets: 44 tall chip, full width -->
+    <style name="Tailly.DetailsButton" parent="">
+        <item name="android:stateListAnimator">@animator/press_scale</item>
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:background">@drawable/bg_chip</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodySm.Medium</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
     <style name="Tailly.Button.Ghost">
         <item name="android:background">@null</item>
         <item name="android:textColor">@color/text_link</item>
@@ -98,14 +130,17 @@
     <!-- "PKR" next to an amount, and the amount itself (MoneyBlock stats) -->
 
     <!-- _TaillyNav/Tab: 56 tall, icon 22, label 12, 2 between, 8 top/bottom padding -->
+    <!--
+        Nav tab: icon + label centred in 56dp. No fixed top/bottom padding: with large system text the
+        label needs that room (a fixed 8dp each side cut the label off at 130% text size).
+    -->
     <style name="Tailly.NavTab" parent="">
+        <item name="android:stateListAnimator">@animator/press_scale</item>
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">56dp</item>
         <item name="android:layout_weight">1</item>
         <item name="android:orientation">vertical</item>
         <item name="android:gravity">center</item>
-        <item name="android:paddingTop">8dp</item>
-        <item name="android:paddingBottom">8dp</item>
         <item name="android:clickable">true</item>
         <item name="android:focusable">true</item>
     </style>
@@ -130,23 +165,24 @@
         <item name="android:layout_height">match_parent</item>
         <item name="android:layout_weight">1</item>
         <item name="android:gravity">center</item>
-        <item name="android:paddingStart">16dp</item>
-        <item name="android:paddingEnd">16dp</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="android:textAppearance">@style/TextAppearance.Tailly.BodyMd</item>
         <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:foreground">@drawable/ripple_segment</item>
     </style>
 
     <!-- IconButton 36, ghost (month arrows) -->
     <style name="Tailly.IconButton.Plain" parent="">
+        <item name="android:stateListAnimator">@animator/press_scale</item>
         <item name="android:layout_width">36dp</item>
         <item name="android:layout_height">36dp</item>
         <item name="android:padding">10dp</item>
         <item name="android:scaleType">fitCenter</item>
         <item name="tint">@color/text_primary</item>
-        <item name="android:background">?attr/selectableItemBackgroundBorderless</item>
+        <item name="android:background">@null</item>
     </style>
 
     <style name="Tailly.Shape.Circle" parent="">
@@ -181,6 +217,7 @@
         <item name="android:orientation">horizontal</item>
     </style>
     <style name="Tailly.KeyDigit" parent="">
+        <item name="android:stateListAnimator">@animator/press_scale</item>
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">56dp</item>
         <item name="android:layout_weight">1</item>
@@ -192,6 +229,7 @@
         <item name="android:includeFontPadding">false</item>
     </style>
     <style name="Tailly.KeyOperator" parent="">
+        <item name="android:stateListAnimator">@animator/press_scale</item>
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">40dp</item>
         <item name="android:layout_weight">1</item>

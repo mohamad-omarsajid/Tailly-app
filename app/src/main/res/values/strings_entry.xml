@@ -21,6 +21,9 @@
     <!-- Details block -->
     <string name="entry_category">Category</string>
     <string name="entry_source">Source</string>
+    <!-- Chips above the keypad: which card or bank the money comes from / goes into -->
+    <string name="entry_from_account">Paid from</string>
+    <string name="entry_into_account">Received into</string>
     <string name="entry_more">More</string>
     <string name="entry_transfer_label">Transfer</string>
     <string name="entry_transfer_note">Moves money between your own accounts. It doesn\'t count as money in or out.</string>
@@ -34,6 +37,7 @@
 
     <!-- Field keys -->
     <string name="entry_field_account">Account</string>
+    <string name="entry_field_category">Category</string>
     <string name="entry_field_from">From</string>
     <string name="entry_field_to">To</string>
     <string name="entry_field_date">Date</string>
@@ -71,6 +75,8 @@
     <string name="entry_helper_editing">Editing %1$s &#183; from %2$s</string>
     <string name="entry_helper_installments_monthly">%1$d monthly installments of %2$s &#183; first on %3$s</string>
     <string name="entry_helper_installments_weekly">%1$d weekly installments of %2$s &#183; first on %3$s</string>
+    <!-- Added when the last installment takes the rest ("· last PKR 168") -->
+    <string name="entry_helper_installments_last">" &#183; last %1$s"</string>
     <string name="entry_helper_from">From %1$s</string>
     <string name="entry_helper_into">Into %1$s</string>
     <string name="entry_helper_will_owe_you">%1$s will owe you %2$s</string>
@@ -143,4 +149,8 @@
     <string name="picker_done">Done</string>
     <string name="picker_applies_to">Applies to</string>
     <string name="picker_debt_option">%1$s left &#183; from %2$s</string>
+
+    <!-- Transfer: the picked account was already on the other side, so that side switched. %1$s = account -->
+    <string name="entry_from_changed">From is now %1$s</string>
+    <string name="entry_to_changed">To is now %1$s</string>
 </resources>

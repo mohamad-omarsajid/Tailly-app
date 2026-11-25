@@ -120,7 +120,7 @@ class QuickAddTaskSheet : TaillySheet() {
         row.removeAllViews()
         val ctx = requireContext()
         fun add(label: String, icon: Int, set: Boolean, onClick: () -> Unit) {
-            row.addView(Chips.make(ctx, label, icon, set, onClick),
+            row.addView(Chips.make(ctx, label, icon, set, onClick = onClick),
                 android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                     .apply { if (row.childCount > 0) marginStart = dp(8) })
         }
@@ -191,6 +191,7 @@ class QuickAddTaskSheet : TaillySheet() {
             val task = Task(
                 listId = listId,
                 title = text,
+                notes = b.qaNotes.text.toString().trim(),
                 dueDate = due,
                 reminder = reminder,
                 isStarred = starred,

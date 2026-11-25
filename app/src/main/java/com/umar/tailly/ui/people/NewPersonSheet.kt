@@ -11,7 +11,9 @@ import android.view.WindowManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.os.bundleOf
 import androidx.core.view.WindowCompat
+import androidx.activity.addCallback
 import androidx.fragment.app.DialogFragment
+import com.umar.tailly.ui.common.Discard
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.FloatingWindow
 import androidx.navigation.NavOptions
@@ -62,7 +64,14 @@ class NewPersonSheet : DialogFragment() {
         super.onViewCreated(view, savedInstanceState)
         form = PersonForm(binding, editing = false)
         form.restoreState(savedInstanceState)
-        binding.topBar.topBack.setOnClickListener { findNavController().navigateUp() }
+        // Back (arrow or system) asks before throwing away a typed name or phone
+        val leave = {
+            val typed = binding.save.isEnabled &&
+                (binding.nameField.text.isNotBlank() || binding.phoneField.text.isNotBlank())
+            if (typed) Discard.ask(requireContext()) { findNavController().navigateUp() } else findNavController().navigateUp()
+        }
+        binding.topBar.topBack.setOnClickListener { leave() }
+        (dialog as? androidx.activity.ComponentDialog)?.onBackPressedDispatcher?.addCallback(viewLifecycleOwner) { leave() }
         binding.pickContact.setOnClickListener {
             try {
                 pickContact.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))

@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<set xmlns:android="http://schemas.android.com/apk/res/android" android:duration="250" android:interpolator="@android:interpolator/fast_out_slow_in">
-    <translate android:fromXDelta="30%" android:toXDelta="0" />
-    <alpha android:fromAlpha="0" android:toAlpha="1" />
+<!-- Push, new screen: glides in from 12% to the right and fades up (shared axis X). -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shareInterpolator="false">
+    <translate
+        android:duration="@integer/motion_medium"
+        android:fromXDelta="12%"
+        android:interpolator="@android:interpolator/fast_out_slow_in"
+        android:toXDelta="0" />
+    <alpha
+        android:duration="@integer/motion_fade_in"
+        android:fromAlpha="0"
+        android:interpolator="@android:interpolator/linear_out_slow_in"
+        android:startOffset="@integer/motion_fade_out"
+        android:toAlpha="1" />
 </set>

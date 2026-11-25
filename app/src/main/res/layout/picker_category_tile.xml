@@ -19,11 +19,15 @@
 
     <TextView
         android:id="@+id/tileLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="match_parent"
+        android:gravity="center"
+        android:layout_height="17dp"
         android:layout_marginTop="6dp"
         android:maxLines="1"
+        app:autoSizeTextType="uniform"
+        app:autoSizeMinTextSize="9sp"
+        app:autoSizeMaxTextSize="12sp"
+        app:autoSizeStepGranularity="0.5sp"
         android:textAppearance="@style/TextAppearance.Tailly.BodySm.Medium"
-        android:textColor="@color/text_primary"
-        app:lineHeight="17sp" />
+        android:textColor="@color/text_primary" />
 </LinearLayout>

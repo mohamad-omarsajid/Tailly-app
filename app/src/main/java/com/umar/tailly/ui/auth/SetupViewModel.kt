@@ -25,8 +25,12 @@ data class AccountDraft(
     val openingPaisa: Long,
     val usedFor: String = "",
     val note: String = "",
-    /** Which suggestion chip made it (so the chip hides), null = Bank / Other (can repeat). */
+    /** Which chip made it (so the chip hides): a suggestion or a provider name. null = Other bank / Other (can repeat). */
     val suggestion: String? = null,
+    /** Optional details (wallet: mobile number; bank: account number, IBAN). */
+    val mobileNumber: String = "",
+    val accountNumber: String = "",
+    val iban: String = "",
 )
 
 /** Icons the Add account sheet's Icon key cycles through (ic_<name>). */
@@ -42,14 +46,13 @@ enum class AccountIcon(val key: String, @DrawableRes val drawable: Int, @StringR
     }
 }
 
-/** "Add another" chips (Figma 194:6252). Cash and the wallets hide once added; Bank and Other can repeat. */
+/**
+ * "Add another" chips (Figma 194:6252) besides the wallets and banks (ProviderChips): Cash hides once added,
+ * Other can repeat. BANK is the "Other bank" chip at the end of the Banks group.
+ */
 enum class AccountSuggestion(@StringRes val label: Int, val icon: AccountIcon, val type: AccountType, val repeats: Boolean = false) {
     CASH(R.string.auth_suggestion_cash, AccountIcon.MONEY, AccountType.CASH),
-    JAZZCASH(R.string.auth_suggestion_jazzcash, AccountIcon.PHONE, AccountType.BANK),
-    EASYPAISA(R.string.auth_suggestion_easypaisa, AccountIcon.PHONE, AccountType.BANK),
-    NAYAPAY(R.string.auth_suggestion_nayapay, AccountIcon.PHONE, AccountType.BANK),
-    SADAPAY(R.string.auth_suggestion_sadapay, AccountIcon.PHONE, AccountType.BANK),
-    BANK(R.string.auth_suggestion_bank, AccountIcon.BANK, AccountType.BANK, repeats = true),
+    BANK(R.string.cards_other_bank, AccountIcon.BANK, AccountType.BANK, repeats = true),
     OTHER(R.string.auth_suggestion_other, AccountIcon.WALLET, AccountType.BANK, repeats = true),
 }
 
@@ -70,15 +73,6 @@ class SetupViewModel : ViewModel() {
     /** Index of the draft open in the Add account sheet, -1 = a new one from [pending]. */
     var editingIndex = -1
     var pending: AccountDraft? = null
-
-    private var seeded = false
-
-    /** Cash is there from the start (the database already has a Cash account), like the Figma frame. */
-    fun seed(cashName: String) {
-        if (seeded) return
-        seeded = true
-        _drafts.value = listOf(AccountDraft(cashName, AccountIcon.MONEY.key, AccountType.CASH, 0, suggestion = AccountSuggestion.CASH.name))
-    }
 
     fun draftBeingEdited(): AccountDraft? = if (editingIndex >= 0) _drafts.value.getOrNull(editingIndex) else pending
 
@@ -131,6 +125,7 @@ class SetupViewModel : ViewModel() {
                     a.copy(
                         name = draft.name, type = draft.type, openingBalancePaisa = draft.openingPaisa, icon = draft.icon,
                         usedFor = draft.usedFor, note = draft.note, colour = colour,
+                        mobileNumber = draft.mobileNumber, accountNumber = draft.accountNumber, iban = draft.iban,
                     )
                 }
                 val already = savedIds[index]?.let { dao.get(it) }
@@ -142,10 +137,11 @@ class SetupViewModel : ViewModel() {
                     savedIds[index] = dao.insert(fields(Account(name = draft.name, type = draft.type)))
                 }
             }
-            // The starting rows the user didn't use go away (money tasks can't point at them yet, but unlink anyway)
-            if (_drafts.value.isNotEmpty()) {
-                starters.forEach { db.taskDao().clearAccount(it.id); dao.delete(it) }
-            }
+            // The starting rows the user didn't use go away (money tasks can't point at them yet, but unlink anyway).
+            // Only the accounts the user added are left. With none added, one Cash account stays, since every
+            // entry needs an account to come from.
+            val unused = if (_drafts.value.isNotEmpty()) starters else starters.filter { it.type != AccountType.CASH }
+            unused.forEach { db.taskDao().clearAccount(it.id); dao.delete(it) }
         }
     }
 

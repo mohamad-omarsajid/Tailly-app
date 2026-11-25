@@ -7,7 +7,7 @@
 <resources>
 
     <!-- Space under the last Home card: SmartAddBox 56 + 10 + nav 68 + 16 breathing room -->
-    <dimen name="home_bottom_space">150dp</dimen>
+    <dimen name="home_bottom_space">84dp</dimen>
     <!-- Space under the last card on Money and Tasks: nav 68 + 16 -->
     <dimen name="tab_bottom_space">84dp</dimen>
 

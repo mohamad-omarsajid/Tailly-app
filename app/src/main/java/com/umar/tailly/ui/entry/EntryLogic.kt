@@ -10,7 +10,7 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 /** The four side keys of the AmountKeypad change per entry type (Figma "7 · Add entry"). */
-enum class FieldKey { ACCOUNT, FROM, TO, DATE, PERSON, PAYER, NOTE, DUE, FIRST_DUE, PLAN, APPLIES_TO }
+enum class FieldKey { ACCOUNT, CATEGORY, FROM, TO, DATE, PERSON, PAYER, NOTE, DUE, FIRST_DUE, PLAN, APPLIES_TO }
 
 /** "3 × monthly" in Figma's Plan key. */
 data class PlanSpec(val count: Int, val frequency: Frequency)
@@ -32,7 +32,7 @@ sealed class Helper {
     /** "JazzCash has PKR 12,250". */
     data class TransferHas(val account: String, val balance: Long) : Helper()
     /** "3 monthly installments of PKR 1,000 · first on 15 Dec". */
-    data class Installments(val count: Int, val frequency: Frequency, val eachPaisa: Long, val firstDue: LocalDate) : Helper()
+    data class Installments(val count: Int, val frequency: Frequency, val eachPaisa: Long, val firstDue: LocalDate, val lastPaisa: Long = eachPaisa) : Helper()
     /**
      * People types: "From Cash · Ali will owe you PKR 6,500", "Into JazzCash · you'll owe Sara PKR 5,000",
      * "From JazzCash · clears what you owe Sara". [netAfter] > 0 = they owe me.
@@ -54,8 +54,8 @@ object EntryLogic {
     fun isPeople(type: EntryType) = type in PEOPLE_TYPES
 
     fun fields(type: EntryType, installments: Boolean): List<FieldKey> = when (type) {
-        EntryType.EXPENSE -> listOf(FieldKey.ACCOUNT, FieldKey.DATE, FieldKey.PERSON, FieldKey.NOTE)
-        EntryType.INCOME -> listOf(FieldKey.ACCOUNT, FieldKey.DATE, FieldKey.PAYER, FieldKey.NOTE)
+        EntryType.EXPENSE -> listOf(FieldKey.CATEGORY, FieldKey.DATE, FieldKey.PERSON, FieldKey.NOTE)
+        EntryType.INCOME -> listOf(FieldKey.CATEGORY, FieldKey.DATE, FieldKey.PAYER, FieldKey.NOTE)
         EntryType.TRANSFER -> listOf(FieldKey.FROM, FieldKey.TO, FieldKey.DATE, FieldKey.NOTE)
         EntryType.LENT, EntryType.BORROWED ->
             if (installments) listOf(FieldKey.ACCOUNT, FieldKey.DATE, FieldKey.FIRST_DUE, FieldKey.PLAN)

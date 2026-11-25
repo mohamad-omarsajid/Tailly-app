@@ -18,6 +18,7 @@ import com.umar.tailly.data.local.Account
 import com.umar.tailly.data.local.AccountColour
 import com.umar.tailly.data.local.AccountType
 import com.umar.tailly.databinding.CardsEditFragmentBinding
+import com.umar.tailly.ui.common.Providers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -36,6 +37,8 @@ class EditAccountFragment : Fragment(R.layout.cards_edit_fragment) {
     private var colour: AccountColour = AccountColour.ORANGE
     private var hasEntries = true
     private var busy = false
+    /** Optional details being edited (saved with Save changes). */
+    private var details = AccountDetailsSheet.Values()
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -58,9 +61,11 @@ class EditAccountFragment : Fragment(R.layout.cards_edit_fragment) {
         if (savedInstanceState != null) {
             icon = savedInstanceState.getString(STATE_ICON, icon)
             colour = AccountColour.valueOf(savedInstanceState.getString(STATE_COLOUR, colour.name))
+            details = AccountDetailsSheet.Values.from(savedInstanceState)
         }
+        AccountDetailsSheet.listen(this) { details = it; drawDetails() }
 
-        binding.nameInput.doAfterTextChanged { refreshSave() }
+        binding.nameInput.doAfterTextChanged { refreshSave(); drawDetails() }
         binding.save.setOnClickListener { save() }
         binding.archive.setOnClickListener { archive() }
 
@@ -80,6 +85,7 @@ class EditAccountFragment : Fragment(R.layout.cards_edit_fragment) {
                 colour = loaded.colour
                 binding.nameInput.setText(loaded.name)
                 binding.usedForInput.setText(loaded.usedFor)
+                details = AccountDetailsSheet.Values(loaded.mobileNumber, loaded.accountNumber, loaded.iban)
             }
             binding.archive.setText(if (hasEntries) R.string.cards_archive_account else R.string.cards_delete_account)
             binding.archiveNote.setText(if (hasEntries) R.string.cards_archive_note else R.string.cards_delete_note)
@@ -92,6 +98,7 @@ class EditAccountFragment : Fragment(R.layout.cards_edit_fragment) {
         super.onSaveInstanceState(outState)
         outState.putString(STATE_ICON, icon)
         outState.putString(STATE_COLOUR, colour.name)
+        details.save(outState)
     }
 
     override fun onDestroyView() {
@@ -102,6 +109,18 @@ class EditAccountFragment : Fragment(R.layout.cards_edit_fragment) {
     private fun drawChoices() {
         AccountChoices.icons(binding.icons, icon) { icon = it; drawChoices() }
         AccountChoices.colours(binding.colours, colour) { colour = it; drawChoices() }
+        drawDetails()
+    }
+
+    /** Wallet: Mobile number; bank: Account number / IBAN (by its name or icon); others: no details row. */
+    private fun drawDetails() {
+        if (_binding == null) return
+        val kind = Providers.kindFor(binding.nameInput.text.toString(), icon)
+        binding.details.isVisible = kind != null
+        if (kind != null) {
+            binding.details.text = details.keepOnly(kind).buttonText(requireContext(), kind)
+            binding.details.setOnClickListener { AccountDetailsSheet.show(this, kind, details.keepOnly(kind)) }
+        }
     }
 
     private fun refreshSave() {
@@ -115,13 +134,18 @@ class EditAccountFragment : Fragment(R.layout.cards_edit_fragment) {
         val name = binding.nameInput.text.toString().trim()
         if (name.isEmpty() || busy) return
         val usedFor = binding.usedForInput.text.toString().trim()
-        val changed = name != before.name || icon != CardsText.iconName(before) || colour != before.colour || usedFor != before.usedFor
+        val kept = details.keepOnly(Providers.kindFor(name, icon))
+        val changed = name != before.name || icon != CardsText.iconName(before) || colour != before.colour || usedFor != before.usedFor ||
+            kept.mobile != before.mobileNumber || kept.account != before.accountNumber || kept.iban != before.iban
         if (!changed) {
             findNavController().navigateUp()
             return
         }
         busy = true
-        val after = before.copy(name = name, icon = icon, colour = colour, usedFor = usedFor)
+        val after = before.copy(
+            name = name, icon = icon, colour = colour, usedFor = usedFor,
+            mobileNumber = kept.mobile, accountNumber = kept.account, iban = kept.iban,
+        )
         val app = requireContext().app
         lifecycleScope.launch {
             app.database.accountDao().update(after)
@@ -172,6 +196,7 @@ class EditAccountFragment : Fragment(R.layout.cards_edit_fragment) {
     private fun resultOf(a: Account) = bundleOf(
         KEY_ID to a.id, KEY_NAME to a.name, KEY_ICON to a.icon, KEY_COLOUR to a.colour.name,
         KEY_USED_FOR to a.usedFor, KEY_TYPE to a.type.name,
+        KEY_MOBILE to a.mobileNumber, KEY_ACCOUNT_NUMBER to a.accountNumber, KEY_IBAN to a.iban,
     )
 
     companion object {
@@ -187,6 +212,9 @@ class EditAccountFragment : Fragment(R.layout.cards_edit_fragment) {
         private const val KEY_COLOUR = "colour"
         private const val KEY_USED_FOR = "usedFor"
         private const val KEY_TYPE = "type"
+        private const val KEY_MOBILE = "mobile"
+        private const val KEY_ACCOUNT_NUMBER = "accountNumber"
+        private const val KEY_IBAN = "iban"
 
         /** The values before the edit (only the fields Edit account changes are filled in). */
         fun accountFrom(b: Bundle): Account? {
@@ -198,6 +226,9 @@ class EditAccountFragment : Fragment(R.layout.cards_edit_fragment) {
                 icon = b.getString(KEY_ICON),
                 colour = AccountColour.valueOf(b.getString(KEY_COLOUR, AccountColour.ORANGE.name)),
                 usedFor = b.getString(KEY_USED_FOR).orEmpty(),
+                mobileNumber = b.getString(KEY_MOBILE).orEmpty(),
+                accountNumber = b.getString(KEY_ACCOUNT_NUMBER).orEmpty(),
+                iban = b.getString(KEY_IBAN).orEmpty(),
             )
         }
     }

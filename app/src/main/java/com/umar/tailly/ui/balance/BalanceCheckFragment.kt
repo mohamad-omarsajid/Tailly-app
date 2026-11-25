@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.balance
 
+import androidx.activity.addCallback
 import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
@@ -17,6 +18,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
 import com.umar.tailly.R
+import com.umar.tailly.ui.common.staggerIn
 import com.umar.tailly.app
 import com.umar.tailly.data.local.Account
 import com.umar.tailly.data.local.AccountType
@@ -43,6 +45,9 @@ class BalanceCheckFragment : Fragment(R.layout.balance_check) {
         viewModelFactory { initializer { BalanceCheckViewModel(requireContext().app, arguments?.getLong("accountId", -1L) ?: -1L) } }
     }
 
+    /** The step on screen (index, phase): a change animates. */
+    private var shownStep: Pair<Int, CheckPhase>? = null
+
     private var _binding: BalanceCheckBinding? = null
     private val binding get() = _binding!!
 
@@ -64,7 +69,11 @@ class BalanceCheckFragment : Fragment(R.layout.balance_check) {
 
         binding.topBar.topTitle.setText(R.string.balance_title)
         binding.topBar.topAction.isVisible = false
-        binding.topBar.topBack.setOnClickListener { findNavController().navigateUp() }
+        // Back steps back inside the check ("It's different" → ask again); only then leaves.
+        // Accounts already confirmed stay checked either way.
+        val back = { if (!viewModel.back()) findNavController().navigateUp() }
+        binding.topBar.topBack.setOnClickListener { back() }
+        requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) { back() }
         binding.optionEntry.setOnClickListener { viewModel.selectFix(CheckFix.ENTRY) }
         binding.optionAdjust.setOnClickListener { viewModel.selectFix(CheckFix.ADJUST) }
 
@@ -78,6 +87,7 @@ class BalanceCheckFragment : Fragment(R.layout.balance_check) {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
+        shownStep = null
         cardKey = null
     }
 
@@ -85,6 +95,11 @@ class BalanceCheckFragment : Fragment(R.layout.balance_check) {
         val done = ui.phase == CheckPhase.DONE
         val asking = ui.phase == CheckPhase.ASK
         val different = ui.phase == CheckPhase.DIFFERENT
+
+        // A new step (next account, "It's different", All checked) rises in instead of snapping
+        val step = ui.index to ui.phase
+        if (shownStep != null && shownStep != step) binding.content.staggerIn(max = 4)
+        shownStep = step
 
         binding.topBar.topBack.isVisible = !done
         val current = ui.current
@@ -136,7 +151,7 @@ class BalanceCheckFragment : Fragment(R.layout.balance_check) {
         if (key != cardKey) {
             cardKey = key
             binding.cardHost.removeAllViews()
-            binding.cardHost.addView(AccountCards.bind(layoutInflater, binding.cardHost, current, ui.today, hidden = false))
+            binding.cardHost.addView(AccountCards.bind(layoutInflater, binding.cardHost, current, ui.today, revealed = true)) // the balance is what is being checked
         }
 
         binding.primaryButton.setText(R.string.balance_it_matches)
@@ -225,7 +240,7 @@ class BalanceCheckFragment : Fragment(R.layout.balance_check) {
         ui.results.forEach { (balance, outcome) ->
             val row = ItemEntryRowBinding.inflate(layoutInflater, binding.resultRows, false)
             row.root.background = null
-            row.entryIcon.setImageResource(iconFor(balance.account))
+            row.entryIcon.setImageDrawable(com.umar.tailly.ui.cards.CardsText.iconDrawable(requireContext(), balance.account))
             row.entryTitle.text = balance.account.name
             row.entryMeta.text = when (outcome) {
                 CheckOutcome.Matched -> getString(R.string.balance_result_matched)
@@ -262,10 +277,4 @@ class BalanceCheckFragment : Fragment(R.layout.balance_check) {
         }
     }
 
-    /** The account's own icon (ic_<name>), else bank / money by type. */
-    private fun iconFor(account: Account): Int {
-        val named = account.icon?.let { resources.getIdentifier("ic_$it", "drawable", requireContext().packageName) } ?: 0
-        if (named != 0) return named
-        return if (account.type == AccountType.CASH) R.drawable.ic_money else R.drawable.ic_bank
-    }
 }

@@ -53,6 +53,7 @@ class DrawerFragment : DialogFragment() {
     private lateinit var balanceRow: SettingsRowBinding
     private lateinit var lockRow: SettingsRowBinding
     private lateinit var hideRow: SettingsRowBinding
+    private lateinit var motionRow: SettingsRowBinding
     private lateinit var archivedRow: SettingsRowBinding
 
     private var closing = false
@@ -92,7 +93,11 @@ class DrawerFragment : DialogFragment() {
 
         ViewCompat.setOnApplyWindowInsetsListener(binding.drawerScroll) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            binding.drawerContent.updatePadding(top = bars.top + dp(24), bottom = bars.bottom + dp(24))
+            // The list scrolls only between the status bar and the phone's buttons: rows never pass behind the
+            // clock or the 3-button bar (the drawer's own background fills both strips)
+            binding.drawerScroll.clipToPadding = true
+            binding.drawerScroll.updatePadding(top = bars.top, bottom = bars.bottom)
+            binding.drawerContent.updatePadding(top = dp(24), bottom = dp(24))
             insets
         }
 
@@ -139,6 +144,7 @@ class DrawerFragment : DialogFragment() {
         // Privacy and data
         lockRow = inflater.settingsRow(b.groupPrivacy, R.drawable.ic_lock, getString(R.string.settings_app_lock)) { onAppLock() }
         hideRow = inflater.settingsRow(b.groupPrivacy, R.drawable.ic_eye_slash, getString(R.string.settings_hide_amounts)) { toggleHidden() }
+        motionRow = inflater.settingsRow(b.groupPrivacy, R.drawable.ic_film_slate, getString(R.string.settings_animations), motionValue()) { pickMotion() }
         inflater.settingsRow(b.groupPrivacy, R.drawable.ic_cloud_arrow_up, getString(R.string.settings_backup_and_restore)) { open(R.id.settingsBackupFragment) }
         inflater.settingsRow(b.groupPrivacy, R.drawable.ic_file_csv, getString(R.string.settings_export_csv)) { exportCsv.launch(Backup.suggestedCsvName()) }
         archivedRow = inflater.settingsRow(b.groupPrivacy, R.drawable.ic_clock_counter_clockwise, getString(R.string.settings_archived)) { open(R.id.settingsArchivedFragment) }
@@ -222,6 +228,33 @@ class DrawerFragment : DialogFragment() {
         viewLifecycleOwner.lifecycleScope.launch { store.setAmountsHidden(!store.amountsHidden.first()) }
     }
 
+    /** The Animations row's value: the mode, and for Auto what it chose on this phone. */
+    private fun motionValue(): String {
+        val m = com.umar.tailly.ui.common.Motion
+        return if (m.mode == com.umar.tailly.ui.common.Motion.Mode.AUTO) {
+            getString(R.string.settings_animations_auto_is, getString(if (m.lowEnd) R.string.settings_animations_light else R.string.settings_animations_full))
+        } else motionLabel(m.mode)
+    }
+
+    private fun pickMotion() {
+        val m = com.umar.tailly.ui.common.Motion
+        val modes = com.umar.tailly.ui.common.Motion.Mode.values().toList()
+        com.umar.tailly.ui.entry.RadioPickerSheet().apply {
+            sheetTitle = this@DrawerFragment.getString(R.string.settings_animations)
+            labels = listOf(
+                this@DrawerFragment.getString(R.string.settings_animations_auto_option),
+                this@DrawerFragment.getString(R.string.settings_animations_full_option),
+                this@DrawerFragment.getString(R.string.settings_animations_light_option),
+                this@DrawerFragment.getString(R.string.settings_animations_off_option),
+            )
+            selected = modes.indexOf(m.mode)
+            onPick = { i ->
+                m.setMode(this@DrawerFragment.requireContext(), modes[i])
+                if (_binding != null) motionRow.setValue(motionValue())
+            }
+        }.showOn(this, "pickMotion")
+    }
+
     private fun export(uri: Uri) {
         val ctx = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
@@ -262,3 +295,13 @@ class DrawerFragment : DialogFragment() {
         return "$day$suffix"
     }
 }
+
+/** "Auto · Full", "Auto · Light" (low-end phone found), "Full", "Light", "Off". */
+private fun DrawerFragment.motionLabel(mode: com.umar.tailly.ui.common.Motion.Mode): String = getString(
+    when (mode) {
+        com.umar.tailly.ui.common.Motion.Mode.AUTO -> R.string.settings_animations_auto
+        com.umar.tailly.ui.common.Motion.Mode.FULL -> R.string.settings_animations_full
+        com.umar.tailly.ui.common.Motion.Mode.LIGHT -> R.string.settings_animations_light
+        com.umar.tailly.ui.common.Motion.Mode.OFF -> R.string.settings_animations_off
+    },
+)

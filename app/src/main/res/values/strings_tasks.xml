@@ -5,6 +5,8 @@
     <string name="tasks_qa_title">New task</string>
     <string name="tasks_qa_in_list">In %1$s</string>
     <string name="tasks_qa_field_title">Title</string>
+    <string name="tasks_qa_field_description">Description</string>
+    <string name="tasks_qa_description_hint">Optional: details, address, what to bring…</string>
     <string name="tasks_qa_due">Due date</string>
     <string name="tasks_qa_repeat">Repeat</string>
     <string name="tasks_qa_amount">Amount</string>
@@ -90,7 +92,7 @@
     <string name="tasks_delete_list_empty_message">The list is empty. This can’t be undone.</string>
     <string name="tasks_cancel">Cancel</string>
     <string name="tasks_empty_list_title">Nothing in %1$s yet</string>
-    <string name="tasks_empty_list_message">Add a task with +, or type it in the box on Home. Tasks with an amount become money tasks.</string>
+    <string name="tasks_empty_list_message">Add a task with +, or tap the mic and say it. Tasks with an amount become money tasks.</string>
     <string name="tasks_add_a_task">Add a task</string>
     <string name="tasks_subtitle_nothing_open">%1$s · nothing open</string>
 

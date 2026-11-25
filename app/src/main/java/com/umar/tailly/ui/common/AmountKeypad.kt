@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.common
 
+import com.umar.tailly.R
 import android.view.HapticFeedbackConstants
 import android.view.View
 import androidx.core.view.isVisible
@@ -90,7 +91,19 @@ class AmountKeypad(
             expression.isSum -> expression.resultPaisa()?.let { MoneyFormat.amount(it) } ?: "0"
             else -> expression.text.let { t -> formatTyped(t) }
         }
-        display.amountValue.text = if (negative) "−$shown" else shown
+        val newText = if (negative) "−$shown" else shown
+        val changed = display.amountValue.text.toString() != newText
+        display.amountValue.text = newText
+        // Each key press: the number gives a tiny pulse (3%), so typing feels answered
+        if (changed && display.amountValue.isLaidOut) {
+            val v = display.amountValue
+            v.animate().cancel()
+            v.pivotX = v.width / 2f
+            v.pivotY = v.height.toFloat()
+            v.scaleX = 1.03f
+            v.scaleY = 1.03f
+            v.animate().scaleX(1f).scaleY(1f).setDuration(Motion.duration(v, R.integer.motion_short)).setInterpolator(Motion.enter).start()
+        }
         keypad.save.isEnabled = result != null
         onChange(result)
     }

@@ -43,8 +43,8 @@ class EntryLogicTest {
 
     @Test
     fun fieldKeysFollowTheFigmaVariants() {
-        assertEquals(listOf(FieldKey.ACCOUNT, FieldKey.DATE, FieldKey.PERSON, FieldKey.NOTE), EntryLogic.fields(EntryType.EXPENSE, false))
-        assertEquals(listOf(FieldKey.ACCOUNT, FieldKey.DATE, FieldKey.PAYER, FieldKey.NOTE), EntryLogic.fields(EntryType.INCOME, false))
+        assertEquals(listOf(FieldKey.CATEGORY, FieldKey.DATE, FieldKey.PERSON, FieldKey.NOTE), EntryLogic.fields(EntryType.EXPENSE, false))
+        assertEquals(listOf(FieldKey.CATEGORY, FieldKey.DATE, FieldKey.PAYER, FieldKey.NOTE), EntryLogic.fields(EntryType.INCOME, false))
         assertEquals(listOf(FieldKey.FROM, FieldKey.TO, FieldKey.DATE, FieldKey.NOTE), EntryLogic.fields(EntryType.TRANSFER, false))
         assertEquals(listOf(FieldKey.ACCOUNT, FieldKey.DATE, FieldKey.DUE, FieldKey.NOTE), EntryLogic.fields(EntryType.LENT, false))
         // Installments: Plan replaces Note

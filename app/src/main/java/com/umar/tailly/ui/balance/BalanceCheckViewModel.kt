@@ -81,9 +81,13 @@ class BalanceCheckViewModel(private val app: TaillyApp, private val startAccount
         viewModelScope.launch {
             // The order is fixed once, so a check that changes balances never reshuffles the steps
             // Biggest balance first (Figma: Meezan Bank is 1 of 4, JazzCash 2 of 4)
-            val sorted = app.moneyRepository.balances.first().sortedByDescending { it.balancePaisa }.map { it.account.id }
+            val balances = app.moneyRepository.balances.first().sortedByDescending { it.balancePaisa }
+            val sorted = balances.map { it.account.id }
+            // A check restarted the same day skips the accounts already checked today (none left: check them all)
+            val today = LocalDate.now()
+            val unchecked = balances.filter { it.account.lastCheckedOn != today }.map { it.account.id }.ifEmpty { sorted }
             // Opened from one card ("Check now"): that account comes first, then the rest
-            val ids = if (startAccountId in sorted) listOf(startAccountId) + (sorted - startAccountId) else sorted
+            val ids = if (startAccountId in sorted) listOf(startAccountId) + (unchecked - startAccountId) else unchecked
             state.update { it.copy(order = ids, phase = if (ids.isEmpty()) CheckPhase.DONE else CheckPhase.ASK) }
         }
         // Back from Add entry: once the missing entry makes Tailly agree with the bank, move on
@@ -138,6 +142,17 @@ class BalanceCheckViewModel(private val app: TaillyApp, private val startAccount
     }
 
     fun selectFix(fix: CheckFix) = state.update { it.copy(fix = fix) }
+
+    /**
+     * Back: from "It's different" go back to asking about the same account (to type the amount again).
+     * Returns false when there is nothing to go back to, and the screen should close.
+     */
+    fun back(): Boolean {
+        val s = state.value
+        if (s.phase != CheckPhase.DIFFERENT) return false
+        state.update { it.copy(phase = CheckPhase.ASK, typedPaisa = null, fix = CheckFix.ENTRY, awaitingEntry = false) }
+        return true
+    }
 
     /** "Adding the missing entry": the screen opens Add entry; we wait for the balances to agree. */
     fun startEntryFix() = state.update { it.copy(awaitingEntry = true) }

@@ -17,8 +17,9 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/bg_canvas">
+    android:layout_height="match_parent">
+    <!-- No background here: every screen paints its own (a second full-screen fill under it cost GPU time on
+         every frame). The window background is dropped in MainActivity for the same reason. -->
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/navHost"
@@ -57,10 +58,42 @@
             android:layout_height="56dp"
             android:layout_marginBottom="10dp" />
 
-        <include
-            android:id="@+id/nav"
-            layout="@layout/view_tailly_nav"
+        <!-- Tabs pill, and the mic in its own round button beside it (iOS-style: tab bar + search circle) -->
+        <LinearLayout
+            android:id="@+id/navRow"
             android:layout_width="match_parent"
-            android:layout_height="68dp" />
+            android:layout_height="68dp"
+            android:clipChildren="false"
+            android:orientation="horizontal">
+
+            <include
+                android:id="@+id/nav"
+                layout="@layout/view_tailly_nav"
+                android:layout_width="0dp"
+                android:layout_height="68dp"
+                android:layout_weight="1" />
+
+            <FrameLayout
+                android:id="@+id/navMic"
+                android:layout_width="68dp"
+                android:layout_height="68dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_smart_add"
+                android:contentDescription="@string/smart_add_mic"
+                android:focusable="true"
+                android:clickable="true">
+
+                <ImageView
+                    android:id="@+id/navMicIcon"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_circle_brand"
+                    android:importantForAccessibility="no"
+                    android:padding="16dp"
+                    android:src="@drawable/ic_microphone"
+                    app:tint="@color/text_on_brand" />
+            </FrameLayout>
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>

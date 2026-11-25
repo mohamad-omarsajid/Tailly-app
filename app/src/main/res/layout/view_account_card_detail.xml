@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    One saved detail on an AccountCard: "IBAN •••• 0123" and its copy button (36 touch target, 14 icon).
+    The text takes the width left of the name strip and shrinks (14sp down to 10sp) so a full IBAN fits on one line.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="34dp"
+    android:gravity="center_vertical|end"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/detailText"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:gravity="center_vertical|end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Tailly.BodyMd.Medium"
+        app:autoSizeMaxTextSize="14sp"
+        app:autoSizeMinTextSize="10sp"
+        app:autoSizeStepGranularity="1sp"
+        app:autoSizeTextType="uniform"
+        tools:text="IBAN •••• 0123" />
+
+    <ImageView
+        android:id="@+id/detailCopy"
+        android:stateListAnimator="@animator/press_scale"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginEnd="-11dp"
+        android:background="@null"
+        android:padding="11dp"
+        android:src="@drawable/ic_copy" />
+</LinearLayout>

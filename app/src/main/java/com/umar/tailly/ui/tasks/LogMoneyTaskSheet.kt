@@ -170,7 +170,16 @@ class LogMoneyTaskSheet : TaillySheet() {
         lifecycleScope.launch {
             // The expense and moving the bill on are one step: both happen, or (if anything fails) neither
             val (id, before) = try {
-                app.database.withTransaction { app.moneyRepository.addEntry(entry) to app.taskRepository.tick(t) }
+                app.database.withTransaction {
+                    val added = app.moneyRepository.addEntry(entry)
+                    val before = app.taskRepository.tick(t)
+                    // Next time, suggest the account and category it was really paid with (Undo restores both)
+                    val dao = app.database.taskDao()
+                    dao.get(t.id)?.let { now ->
+                        if (now.accountId != account || now.categoryId != category) dao.update(now.copy(accountId = account, categoryId = category))
+                    }
+                    added to before
+                }
             } catch (e: Exception) {
                 busy = false
                 TaskSnack.show(activity, failed)

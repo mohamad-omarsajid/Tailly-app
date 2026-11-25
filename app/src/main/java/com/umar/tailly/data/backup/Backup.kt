@@ -186,7 +186,7 @@ object Backup {
         return BackupJson.toJson(data, dbVersion = DB_VERSION, createdAt = System.currentTimeMillis())
     }
 
-    private const val DB_VERSION = 5
+    private const val DB_VERSION = 6
 
     private suspend fun replaceAll(db: AppDatabase, data: BackupData) {
         val sql = db.openHelper.writableDatabase
@@ -394,6 +394,7 @@ object BackupJson {
         put("colour", a.colour.name); put("numberLabel", a.numberLabel)
         put("lastCheckedOn", a.lastCheckedOn?.toEpochDay().orNull()); put("icon", a.icon.orNull())
         put("usedFor", a.usedFor); put("note", a.note)
+        put("mobileNumber", a.mobileNumber); put("accountNumber", a.accountNumber); put("iban", a.iban)
     }
 
     private fun readAccount(o: JSONObject) = Account(
@@ -408,6 +409,9 @@ object BackupJson {
         icon = o.stringOrNull("icon"),
         usedFor = o.str("usedFor"),
         note = o.str("note"),
+        mobileNumber = o.str("mobileNumber"),
+        accountNumber = o.str("accountNumber"),
+        iban = o.str("iban"),
     )
 
     private fun categoryJson(c: Category) = JSONObject().apply {

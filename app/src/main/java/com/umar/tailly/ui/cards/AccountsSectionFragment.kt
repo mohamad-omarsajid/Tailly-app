@@ -61,7 +61,7 @@ class AccountsSectionFragment : Fragment(R.layout.cards_accounts_section) {
         ui.balances.forEach { balance ->
             val account = balance.account
             val row = CardsAccountRowBinding.inflate(layoutInflater, binding.rows, false)
-            row.rowIcon.setImageResource(CardsText.iconRes(ctx, account))
+            row.rowIcon.setImageDrawable(CardsText.iconDrawable(ctx, account))
             row.rowName.text = account.name
             row.rowMeta.text = CardsText.rowMeta(ctx, account, balance.balancePaisa, ui.today)
             row.rowBalance.text = CardsText.balance(ctx, balance.balancePaisa, ui.hidden)

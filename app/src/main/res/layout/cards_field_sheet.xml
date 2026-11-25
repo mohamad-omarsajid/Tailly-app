@@ -11,6 +11,15 @@
     android:paddingEnd="24dp"
     android:paddingBottom="24dp">
 
+    <!-- Name only: "Digital wallets" and "Banks" chips of the user's currency; a tap fills the name -->
+    <LinearLayout
+        android:id="@+id/providers"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
+        android:orientation="vertical"
+        android:visibility="gone" />
+
     <EditText
         android:id="@+id/input"
         android:layout_width="match_parent"

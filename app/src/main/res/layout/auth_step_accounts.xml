@@ -63,13 +63,22 @@
                 android:textColor="@color/text_tertiary"
                 app:lineHeight="17sp" />
 
+            <!-- Cash and Other, then "Digital wallets" and "Banks" for the chosen currency (filled in code) -->
             <com.google.android.material.chip.ChipGroup
                 android:id="@+id/suggestions"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="12dp"
                 app:chipSpacingHorizontal="8dp"
                 app:chipSpacingVertical="8dp" />
+
+            <LinearLayout
+                android:id="@+id/providerGroups"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:orientation="vertical" />
+
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

@@ -36,19 +36,8 @@
         <FrameLayout
             android:id="@+id/content"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <!-- CardStack: 350 wide, only the 72dp name strips show at the right edge (top 92) -->
-            <FrameLayout
-                android:id="@+id/cardStack"
-                android:layout_width="350dp"
-                android:layout_height="229dp"
-                android:layout_gravity="end|top"
-                android:layout_marginTop="92dp"
-                android:layout_marginEnd="-278dp"
-                android:clipChildren="false"
-                android:contentDescription="@string/home_cards_open"
-                android:foreground="?attr/selectableItemBackground" />
+            android:layout_height="wrap_content"
+            android:clipChildren="false">
 
             <!-- HomeTopBar: 48 tall at top 20. Avatar box 64 (photo 48), eye button 38 -->
             <FrameLayout
@@ -78,11 +67,11 @@
             </FrameLayout>
 
             <!-- BalanceHeader: top 84, 300 wide, 4 between lines -->
-            <!-- Figma width is 300; we let it grow to the card stack so 8-digit balances still fit -->
+            <!-- Figma width is 300; it grows to 12dp short of the card stack, and a longer total shrinks to fit -->
             <LinearLayout
                 android:id="@+id/balanceHeader"
                 android:layout_width="match_parent"
-                android:layout_marginEnd="72dp"
+                android:layout_marginEnd="84dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="16dp"
                 android:layout_marginTop="84dp"
@@ -135,6 +124,21 @@
                     tools:text="Across 4 accounts · last checked 3 days ago" />
             </LinearLayout>
 
+            <!--
+                CardStack: 350 wide, only the 72dp name strips show at the right edge (top 92).
+                After the header so a card sliding out is drawn over the balance (no lift or extra shadow needed).
+            -->
+            <FrameLayout
+                android:id="@+id/cardStack"
+                android:layout_width="350dp"
+                android:layout_height="229dp"
+                android:layout_gravity="end|top"
+                android:layout_marginTop="92dp"
+                android:layout_marginEnd="-278dp"
+                android:clipChildren="false"
+                android:contentDescription="@string/home_cards_open"
+                android:foreground="?attr/selectableItemBackground" />
+
             <!-- Content: top 341, 16 each side, 12 between cards -->
             <LinearLayout
                 android:id="@+id/cards"
@@ -145,16 +149,59 @@
                 android:paddingStart="16dp"
                 android:paddingEnd="16dp">
 
-                <!-- ── Today (SectionCard) ── -->
+                <!-- ── Quick add ── -->
                 <LinearLayout
-                    android:id="@+id/todayCard"
                     style="@style/Tailly.SectionCard">
 
                     <LinearLayout style="@style/Tailly.SectionHeader">
 
                         <TextView
                             style="@style/Tailly.SectionTitle"
-                            android:text="@string/home_today" />
+                            android:text="@string/home_quick_add" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/quickTiles"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:baselineAligned="false"
+                        android:orientation="horizontal">
+
+                        <include
+                            android:id="@+id/tileFood"
+                            layout="@layout/view_category_tile" />
+
+                        <include
+                            android:id="@+id/tileTransport"
+                            layout="@layout/view_category_tile" />
+
+                        <include
+                            android:id="@+id/tileBills"
+                            layout="@layout/view_category_tile" />
+
+                        <include
+                            android:id="@+id/tileShopping"
+                            layout="@layout/view_category_tile" />
+
+                        <include
+                            android:id="@+id/tileMore"
+                            layout="@layout/view_category_tile" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- ── Today (SectionCard): below Quick add ── -->
+                <LinearLayout
+                    android:id="@+id/todayCard"
+                    style="@style/Tailly.SectionCard"
+                    android:layout_marginTop="12dp">
+
+                    <LinearLayout style="@style/Tailly.SectionHeader">
+
+                        <TextView
+                            android:id="@+id/todayTitle"
+                            style="@style/Tailly.SectionTitle"
+                            android:text="@string/home_tasks_title" />
 
                         <TextView
                             android:id="@+id/todayCount"
@@ -199,7 +246,8 @@
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:text="@string/home_open_tasks"
+                            android:id="@+id/todaySeeAll"
+                            android:text="@string/home_see_all_tasks"
                             android:textAppearance="@style/TextAppearance.Tailly.BodyMd.Medium" />
 
                         <TextView
@@ -268,48 +316,6 @@
                         style="@style/Tailly.Button.Primary"
                         android:layout_marginStart="8dp"
                         android:text="@string/home_start" />
-                </LinearLayout>
-
-                <!-- ── Quick add ── -->
-                <LinearLayout
-                    style="@style/Tailly.SectionCard"
-                    android:layout_marginTop="12dp">
-
-                    <LinearLayout style="@style/Tailly.SectionHeader">
-
-                        <TextView
-                            style="@style/Tailly.SectionTitle"
-                            android:text="@string/home_quick_add" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/quickTiles"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:baselineAligned="false"
-                        android:orientation="horizontal">
-
-                        <include
-                            android:id="@+id/tileFood"
-                            layout="@layout/view_category_tile" />
-
-                        <include
-                            android:id="@+id/tileTransport"
-                            layout="@layout/view_category_tile" />
-
-                        <include
-                            android:id="@+id/tileBills"
-                            layout="@layout/view_category_tile" />
-
-                        <include
-                            android:id="@+id/tileShopping"
-                            layout="@layout/view_category_tile" />
-
-                        <include
-                            android:id="@+id/tileMore"
-                            layout="@layout/view_category_tile" />
-                    </LinearLayout>
                 </LinearLayout>
 
                 <!-- ── Spending room (MoneyBlock tone=brand) ── -->

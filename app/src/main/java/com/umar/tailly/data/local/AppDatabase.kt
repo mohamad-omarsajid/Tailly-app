@@ -21,7 +21,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         Person::class, Debt::class, Installment::class,
         TaskList::class, Task::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -39,7 +39,7 @@ abstract class AppDatabase : RoomDatabase() {
 
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, FILE_NAME)
-                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .addCallback(StarterData)
                 .build()
 
@@ -106,6 +106,18 @@ val MIGRATION_4_5 = object : Migration(4, 5) {
         db.execSQL("ALTER TABLE `tasks` ADD COLUMN `repeatDay` INTEGER")
         // dueDate is stored as days since 1970: strftime turns it back into a day of month
         db.execSQL("UPDATE `tasks` SET `repeatDay` = CAST(strftime('%d', `dueDate` * 86400, 'unixepoch') AS INTEGER) WHERE `repeat` = 'MONTHLY' AND `dueDate` IS NOT NULL")
+    }
+}
+
+/**
+ * Version 5 → 6: optional account details typed when adding an account: a wallet's mobile number,
+ * a bank's account number and IBAN. Only ADDS columns (empty = not given).
+ */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `accounts` ADD COLUMN `mobileNumber` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `accounts` ADD COLUMN `accountNumber` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `accounts` ADD COLUMN `iban` TEXT NOT NULL DEFAULT ''")
     }
 }
 

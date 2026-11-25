@@ -24,6 +24,31 @@ object CardsText {
         "house" to R.string.cards_icon_home,
     )
 
+    /** Every icon the "More icons" picker offers (ic_<name>), most useful for money first. */
+    val ALL_ICONS: List<String> = listOf(
+        "bank", "wallet", "device_mobile", "money", "credit_card", "coins", "briefcase", "house",
+        "hand_heart", "gift", "heart", "users", "users_three", "user_circle", "graduation_cap", "chalkboard_teacher",
+        "car", "bus", "shopping_bag", "fork_knife", "coffee", "lightbulb", "first_aid", "heartbeat",
+        "pill", "phone", "wifi_high", "book_open", "chart_pie_slice", "scales", "film_slate", "hard_drives",
+        "cloud_arrow_up", "lock", "star", "tag",
+    )
+
+    /** An icon made of typed letters is saved as "text:J" (up to 2 letters). */
+    const val TEXT_ICON = "text:"
+    fun isLetters(name: String) = name.startsWith(TEXT_ICON)
+    fun letters(name: String) = name.removePrefix(TEXT_ICON)
+
+    /** The picture for an icon name: its drawing, or the typed letters. */
+    fun iconDrawable(ctx: Context, name: String): android.graphics.drawable.Drawable =
+        if (isLetters(name)) LetterIconDrawable(ctx, letters(name))
+        else androidx.core.content.ContextCompat.getDrawable(ctx, iconRes(ctx, name))!!.mutate()
+
+    fun iconDrawable(ctx: Context, account: Account) = iconDrawable(ctx, iconName(account))
+
+    /** "credit_card" → "Credit card", "text:J" → "J" (for screen readers). */
+    fun iconDescription(name: String): String =
+        if (isLetters(name)) letters(name) else name.replace('_', ' ').replaceFirstChar { it.uppercase() }
+
     val COLOURS: List<Pair<AccountColour, Int>> = listOf(
         AccountColour.PURPLE to R.string.cards_colour_purple,
         AccountColour.RED to R.string.cards_colour_red,
@@ -46,6 +71,10 @@ object CardsText {
 
     @StringRes
     fun iconLabel(name: String): Int = ICONS.firstOrNull { it.first == name }?.second ?: R.string.cards_icon_bank
+
+    /** "Bank", "Credit card", "J": the short name of any icon, for the Icon key. */
+    fun iconText(ctx: Context, name: String): String =
+        ICONS.firstOrNull { it.first == name }?.second?.let { ctx.getString(it) } ?: iconDescription(name)
 
     /** Cash for the money icon; everything else is an account at a bank or wallet app. */
     fun typeFor(icon: String): AccountType = if (icon == "money") AccountType.CASH else AccountType.BANK

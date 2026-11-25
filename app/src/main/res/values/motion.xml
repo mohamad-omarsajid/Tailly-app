@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Motion timing, in milliseconds. One set for the whole app so every movement feels related.
+    Short = small things (press, toggles); medium = screens; fades are split so the old view leaves first.
+-->
+<resources>
+    <integer name="motion_press">90</integer>
+    <integer name="motion_short">180</integer>
+    <integer name="motion_medium">320</integer>
+    <integer name="motion_fade_out">90</integer>
+    <integer name="motion_fade_in">230</integer>
+</resources>

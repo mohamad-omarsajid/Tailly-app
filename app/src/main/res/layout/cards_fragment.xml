@@ -45,14 +45,23 @@
                 android:layout_marginStart="16dp"
                 android:layout_marginEnd="16dp" />
 
-            <!-- Carousel: 4 top padding (in each page), cards 350 x 181 -->
-            <androidx.viewpager2.widget.ViewPager2
-                android:id="@+id/pager"
+            <!--
+                Carousel: 4 top padding (in each page), cards 350 x 181, 8 below for the card shadow.
+                The host gives sideways swipes to the pager and up/down swipes to the page scroll.
+            -->
+            <com.umar.tailly.ui.common.NestedScrollableHost
+                android:id="@+id/cardsHost"
                 android:layout_width="match_parent"
-                android:layout_height="185dp"
-                android:layout_marginTop="16dp"
-                android:clipChildren="false"
-                android:clipToPadding="false" />
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp">
+
+                <androidx.viewpager2.widget.ViewPager2
+                    android:id="@+id/pager"
+                    android:layout_width="match_parent"
+                    android:layout_height="193dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false" />
+            </com.umar.tailly.ui.common.NestedScrollableHost>
 
             <!-- PageDots: 6 tall, 6 apart, active 18 wide -->
             <LinearLayout
@@ -60,7 +69,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="6dp"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="16dp"
+                android:layout_marginTop="8dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal" />
 
@@ -279,6 +288,7 @@
                             app:tint="@color/text_on_brand" />
 
                         <TextView
+                            android:id="@+id/addEntryLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
@@ -309,6 +319,7 @@
                             app:tint="@color/text_primary" />
 
                         <TextView
+                            android:id="@+id/transferLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"
@@ -339,6 +350,7 @@
                             app:tint="@color/text_primary" />
 
                         <TextView
+                            android:id="@+id/editLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginStart="8dp"

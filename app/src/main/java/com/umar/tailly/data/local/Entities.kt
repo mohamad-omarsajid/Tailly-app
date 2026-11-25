@@ -44,6 +44,13 @@ data class Account(
     val usedFor: String = "",
     @ColumnInfo(defaultValue = "")
     val note: String = "",
+    /** Optional details typed when adding it (v6), spaces removed. Empty = not given. */
+    @ColumnInfo(defaultValue = "")
+    val mobileNumber: String = "",
+    @ColumnInfo(defaultValue = "")
+    val accountNumber: String = "",
+    @ColumnInfo(defaultValue = "")
+    val iban: String = "",
 )
 
 /** Groups for income (Salary, Freelance...) and expenses (Food, Transport...). */

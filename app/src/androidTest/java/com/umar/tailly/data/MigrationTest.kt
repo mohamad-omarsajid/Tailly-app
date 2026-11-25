@@ -8,6 +8,7 @@ import com.umar.tailly.data.local.MIGRATION_1_2
 import com.umar.tailly.data.local.MIGRATION_2_3
 import com.umar.tailly.data.local.MIGRATION_3_4
 import com.umar.tailly.data.local.MIGRATION_4_5
+import com.umar.tailly.data.local.MIGRATION_5_6
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -39,7 +40,7 @@ class MigrationTest {
         }
 
         // validateDroppedTables = true: Room also checks nothing extra is left behind
-        val db = helper.runMigrationsAndValidate(dbName, 5, true, MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+        val db = helper.runMigrationsAndValidate(dbName, 6, true, MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
 
         db.query("SELECT name, openingBalancePaisa, colour, numberLabel, usedFor, note, icon FROM accounts").use { c ->
             assertTrue(c.moveToFirst())
@@ -74,7 +75,7 @@ class MigrationTest {
             execSQL("INSERT INTO accounts (id, name, type, openingBalancePaisa, isArchived, colour, numberLabel) VALUES (1, 'Meezan', 'BANK', 0, 0, 'TEAL', '•••• 5678')")
             close()
         }
-        val db = helper.runMigrationsAndValidate(dbName, 5, true, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+        val db = helper.runMigrationsAndValidate(dbName, 6, true, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
         db.query("SELECT colour, numberLabel FROM accounts").use { c ->
             assertTrue(c.moveToFirst())
             assertEquals("TEAL", c.getString(0))
@@ -90,7 +91,7 @@ class MigrationTest {
             execSQL("INSERT INTO tasks (id, listId, title, notes, reminder, isStarred, sortOrder, createdAt, amountPaisa, repeat, moneyIn) VALUES (1, 1, 'Internet bill', '', 'NONE', 0, 0, 0, 320000, 'MONTHLY', 0)")
             close()
         }
-        val db = helper.runMigrationsAndValidate(dbName, 5, true, MIGRATION_3_4, MIGRATION_4_5)
+        val db = helper.runMigrationsAndValidate(dbName, 6, true, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
         db.query("SELECT title, amountPaisa, lastDoneAt FROM tasks").use { c ->
             assertTrue(c.moveToFirst())
             assertEquals("Internet bill", c.getString(0))
@@ -109,10 +110,28 @@ class MigrationTest {
             execSQL("INSERT INTO tasks (id, listId, title, notes, dueDate, reminder, isStarred, sortOrder, createdAt, repeat, moneyIn) VALUES (2, 1, 'Gym', '', 20818, 'NONE', 0, 0, 0, 'WEEKLY', 0)")
             close()
         }
-        val db = helper.runMigrationsAndValidate(dbName, 5, true, MIGRATION_4_5)
+        val db = helper.runMigrationsAndValidate(dbName, 6, true, MIGRATION_4_5, MIGRATION_5_6)
         db.query("SELECT id, repeatDay FROM tasks ORDER BY id").use { c ->
             assertTrue(c.moveToNext()); assertEquals(java.time.LocalDate.ofEpochDay(20818).dayOfMonth, c.getInt(1))
             assertTrue(c.moveToNext()); assertTrue(c.isNull(1)) // weekly: no day of month
+        }
+        db.close()
+    }
+
+    @Test
+    fun version5UpgradeKeepsAccountsAndAddsEmptyDetails() {
+        helper.createDatabase(dbName, 5).apply {
+            execSQL("INSERT INTO accounts (id, name, type, openingBalancePaisa, isArchived, colour, numberLabel, usedFor, note) VALUES (1, 'JazzCash', 'BANK', 1225000, 0, 'RED', '', '', '')")
+            close()
+        }
+        val db = helper.runMigrationsAndValidate(dbName, 6, true, MIGRATION_5_6)
+        db.query("SELECT name, openingBalancePaisa, mobileNumber, accountNumber, iban FROM accounts").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("JazzCash", c.getString(0))
+            assertEquals(1225000L, c.getLong(1))
+            assertEquals("", c.getString(2))
+            assertEquals("", c.getString(3))
+            assertEquals("", c.getString(4))
         }
         db.close()
     }

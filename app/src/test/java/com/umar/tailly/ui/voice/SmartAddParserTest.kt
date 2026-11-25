@@ -21,6 +21,15 @@ class SmartAddParserTest {
 
     private fun money(text: String) = one(text) as SmartItem.Money
     private fun task(text: String) = one(text) as SmartItem.TaskItem
+    @Test
+    fun `spoken 4 for and patrol for petrol are cleaned up`() {
+        // What the phone's speech service wrote for "3,000 rupees for bike petrol"
+        val m = money("3,000 rupees 4 bike Patrol")
+        assertEquals(300000L, m.amountPaisa)
+        assertEquals("Bike Petrol", m.title)
+        assertEquals("Transport", m.categoryHint)
+    }
+
 
     @Test
     fun `rickshaw 300 is a transport expense`() {

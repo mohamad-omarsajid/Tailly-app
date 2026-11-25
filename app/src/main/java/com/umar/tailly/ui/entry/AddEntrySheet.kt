@@ -81,6 +81,8 @@ class AddEntrySheet : TaillySheet() {
     private var editing: Entry? = null
     /** Set on the first Save tap so a quick double tap can't save the entry twice. */
     private var saving = false
+    /** Segment the pill is on (render() runs on every key press; only a change moves it). */
+    private var shownSegment = -1
 
     // ── Args ──
     private val argType get() = arguments?.getString("type")?.let { runCatching { EntryType.valueOf(it) }.getOrNull() } ?: EntryType.EXPENSE
@@ -89,8 +91,49 @@ class AddEntrySheet : TaillySheet() {
     private val fromVoice get() = arguments?.getBoolean("fromVoice") == true
     private val fromBalanceCheck get() = arguments?.getBoolean("fromBalanceCheck") == true
 
-    override fun onCreateContent(inflater: LayoutInflater, container: ViewGroup): View =
-        EntrySheetAddBinding.inflate(inflater, container, false).also { _b = it }.root
+    override fun onCreateContent(inflater: LayoutInflater, container: ViewGroup): View {
+        // Views built ahead of time while the app was idle (EntrySheetPrewarm), or built now if none are ready
+        val ready = EntrySheetPrewarm.take(activity)
+        val v = (if (ready != null) EntrySheetAddBinding.bind(ready) else EntrySheetAddBinding.inflate(inflater, container, false)).also { _b = it }.root
+        // Shorter phones (e.g. 720×1600 at 360dp wide, with a 3-button bar): the keys and side keys are 48
+        // tall instead of 56, so the sheet fits and Save stays on screen
+        if (resources.configuration.screenHeightDp < COMPACT_HEIGHT_DP) compactKeys(v)
+        // ...and if it still doesn't fit (People with installments, large text), it scrolls instead of
+        // cutting off the keypad and Save
+        return androidx.core.widget.NestedScrollView(v.context).apply {
+            isFillViewport = true
+            overScrollMode = View.OVER_SCROLL_NEVER
+            isVerticalScrollBarEnabled = false
+            addView(v, ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT))
+        }
+    }
+
+    /** Every 56dp-tall key, key row, side key and the Save button becomes 48dp. */
+    private fun compactKeys(root: View) {
+        val tall = root.dp(56)
+        val short = root.dp(48)
+        fun walk(view: View) {
+            view.layoutParams?.let { if (it.height == tall) it.height = short }
+            if (view is ViewGroup) for (i in 0 until view.childCount) walk(view.getChildAt(i))
+        }
+        walk(b.keypad.root)
+        // Side keys: two lines (label, value) need the height, so less padding above and below (8 clipped the "y")
+        listOf(b.keypad.field1, b.keypad.field2, b.keypad.field3, b.keypad.field4).forEach { f ->
+            f.root.setPadding(f.root.paddingLeft, root.dp(3), f.root.paddingRight, root.dp(3))
+            f.fieldValue.maxLines = 1
+        }
+        // A little less space around the operators row and above the keys
+        b.keypad.operators.layoutParams.height = root.dp(32)
+        (b.keypad.root.layoutParams as? ViewGroup.MarginLayoutParams)?.topMargin = root.dp(8)
+    }
+
+    override fun onStart() {
+        super.onStart()
+        // Compact header too (24 → 14 above and below the title) so Save fits on short phones
+        if (resources.configuration.screenHeightDp < COMPACT_HEIGHT_DP) {
+            chrome.sheetHeader.setPadding(chrome.sheetHeader.paddingLeft, dp(14), chrome.sheetHeader.paddingRight, dp(14))
+        }
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -184,8 +227,13 @@ class AddEntrySheet : TaillySheet() {
                 ?: if (fromBalanceCheck) getString(R.string.entry_note_balance_check) else ""
         }
         if (accountId == null || balances.none { it.account.id == accountId }) accountId = balances.firstOrNull()?.account?.id
-        if (expenseCategoryId == null) expenseCategoryId = categories[CategoryKind.EXPENSE]?.firstOrNull()?.id
-        if (incomeCategoryId == null) incomeCategoryId = categories[CategoryKind.INCOME]?.firstOrNull()?.id
+        // No category chosen (opened from +, not from a Quick add tile): file it under "Other" ("Other income"),
+        // since the sheet no longer asks for a category; the Quick add tiles on Home are where you pick one
+        fun fallback(kind: CategoryKind) = categories[kind].orEmpty().let { all ->
+            all.firstOrNull { it.name.startsWith("Other", ignoreCase = true) } ?: all.lastOrNull()
+        }?.id
+        if (expenseCategoryId == null) expenseCategoryId = fallback(CategoryKind.EXPENSE)
+        if (incomeCategoryId == null) incomeCategoryId = fallback(CategoryKind.INCOME)
         ensureToAccount()
     }
 
@@ -217,12 +265,15 @@ class AddEntrySheet : TaillySheet() {
         val people = EntryLogic.isPeople(type)
 
         // Segments
-        listOf(
-            binding.segExpense to (type == EntryType.EXPENSE), binding.segIncome to (type == EntryType.INCOME),
-            binding.segTransfer to (type == EntryType.TRANSFER), binding.segPeople to people,
-        ).forEach { (seg, on) ->
-            seg.setBackgroundResource(if (on) R.drawable.bg_segment_selected else 0)
-            seg.setTextColor(ContextCompat.getColor(ctx, if (on) R.color.text_primary else R.color.text_secondary))
+        val segIndex = when {
+            people -> 3
+            type == EntryType.INCOME -> 1
+            type == EntryType.TRANSFER -> 2
+            else -> 0
+        }
+        if (segIndex != shownSegment) {
+            shownSegment = segIndex
+            com.umar.tailly.ui.common.Segments.select(listOf(binding.segExpense, binding.segIncome, binding.segTransfer, binding.segPeople), segIndex)
         }
 
         // I lent · I borrowed · I got back · I paid back
@@ -263,8 +314,9 @@ class AddEntrySheet : TaillySheet() {
 
         when (type) {
             EntryType.EXPENSE, EntryType.INCOME -> {
-                b.detailsLabel.setText(if (type == EntryType.INCOME) R.string.entry_source else R.string.entry_category)
-                drawCategoryChips()
+                // Which card or bank the money leaves (expense) or goes into (income)
+                b.detailsLabel.setText(if (type == EntryType.INCOME) R.string.entry_into_account else R.string.entry_from_account)
+                drawAccountChips()
             }
             EntryType.TRANSFER -> {
                 b.detailsLabel.setText(R.string.entry_transfer_label)
@@ -294,33 +346,26 @@ class AddEntrySheet : TaillySheet() {
 
     private fun people() = people
 
-    private fun drawCategoryChips() {
+    /**
+     * The cards and banks, as chips, in the same order as Home's card stack: tap the one the money comes
+     * out of (expense) or goes into (income). Replaces the category chips: categories are picked with the
+     * Quick add tiles on Home.
+     */
+    private fun drawAccountChips() {
         val ctx = requireContext()
-        val kind = if (type == EntryType.INCOME) CategoryKind.INCOME else CategoryKind.EXPENSE
-        val all = categories[kind].orEmpty()
-        val selectedId = if (kind == CategoryKind.INCOME) incomeCategoryId else expenseCategoryId
-        // Figma: four categories then More. A category picked from More takes the first spot.
-        var shown = all.take(4)
-        val selected = all.firstOrNull { it.id == selectedId }
-        if (selected != null && selected !in shown) shown = listOf(selected) + shown.take(3)
         b.categoryChips.removeAllViews()
-        shown.forEachIndexed { i, c ->
+        com.umar.tailly.ui.common.AccountCards.order(balances, null).forEachIndexed { i, ab ->
+            val a = ab.account
             b.categoryChips.addView(
-                Chips.make(ctx, c.name, EntryUi.categoryIcon(ctx, c), c.id == selectedId) { setCategory(kind, c.id) },
+                Chips.make(ctx, a.name, null, a.id == accountId, com.umar.tailly.ui.cards.CardsText.iconDrawable(ctx, a)) {
+                    if (accountId != a.id) { accountId = a.id; render() }
+                },
                 Chips.rowParams(ctx, i == 0),
             )
         }
-        b.categoryChips.addView(
-            Chips.make(ctx, getString(R.string.entry_more), R.drawable.ic_dots_three, false) {
-                MoneyPickers.category(this, kind, selectedId) { id -> setCategory(kind, id) }
-            },
-            Chips.rowParams(ctx, shown.isEmpty()),
-        )
-    }
-
-    private fun setCategory(kind: CategoryKind, id: Long) {
-        if (kind == CategoryKind.INCOME) incomeCategoryId = id else expenseCategoryId = id
-        render()
+        // Keep the chosen card in view (e.g. the 5th account, chosen from the Account key)
+        val chosen = (0 until b.categoryChips.childCount).map { b.categoryChips.getChildAt(it) }.firstOrNull { it.isSelected }
+        if (chosen != null) b.categoryScroll.post { b.categoryScroll.smoothScrollTo((chosen.left - ctx.dp(16)).coerceAtLeast(0), 0) }
     }
 
     private fun accountName(id: Long?) = balances.firstOrNull { it.account.id == id }?.account?.name
@@ -354,6 +399,8 @@ class AddEntrySheet : TaillySheet() {
         val none = getString(R.string.entry_value_none)
         return when (key) {
             FieldKey.ACCOUNT -> R.string.entry_field_account to (accountName(accountId) ?: getString(R.string.entry_value_choose))
+            // Expense and income pick the account with the chips above, so this key holds the category
+            FieldKey.CATEGORY -> R.string.entry_field_category to (categoryName() ?: getString(R.string.entry_value_choose))
             FieldKey.FROM -> R.string.entry_field_from to (accountName(accountId) ?: getString(R.string.entry_value_choose))
             FieldKey.TO -> R.string.entry_field_to to (accountName(toAccountId) ?: getString(R.string.entry_value_choose))
             FieldKey.DATE -> R.string.entry_field_date to DateText.dayLabel(requireContext(), date, today)
@@ -372,22 +419,41 @@ class AddEntrySheet : TaillySheet() {
         }
     }
 
+    /** A short note that the other side of a transfer was switched ("From is now JazzCash"). */
+    private fun swapped(message: Int, accountId: Long) {
+        val name = balances.firstOrNull { it.account.id == accountId }?.account?.name ?: return
+        android.widget.Toast.makeText(requireContext(), getString(message, name), android.widget.Toast.LENGTH_SHORT).show()
+    }
+
     private fun onField(key: FieldKey) {
         when (key) {
+            FieldKey.CATEGORY -> {
+                val income = type == EntryType.INCOME
+                MoneyPickers.category(this, if (income) CategoryKind.INCOME else CategoryKind.EXPENSE,
+                    if (income) incomeCategoryId else expenseCategoryId) { id ->
+                    if (income) incomeCategoryId = id else expenseCategoryId = id
+                    render()
+                }
+            }
             FieldKey.ACCOUNT, FieldKey.FROM -> MoneyPickers.account(this, accountId, getString(if (key == FieldKey.FROM) R.string.entry_field_from else R.string.picker_account)) { id ->
                 accountId = id
-                if (type == EntryType.TRANSFER && toAccountId == id) toAccountId = null
+                val clash = type == EntryType.TRANSFER && toAccountId == id
+                if (clash) toAccountId = null
                 ensureToAccount(); render()
+                // Money can't move to the account it leaves: say which one "To" became
+                if (clash) toAccountId?.let { swapped(R.string.entry_to_changed, it) }
             }
             FieldKey.TO -> MoneyPickers.account(this, toAccountId, getString(R.string.entry_field_to)) { id ->
-                if (id == accountId) { accountId = toAccountId }
+                val clash = id == accountId
+                if (clash) { accountId = toAccountId }
                 toAccountId = id; render()
+                if (clash) accountId?.let { swapped(R.string.entry_from_changed, it) }
             }
             FieldKey.DATE -> TaskPickers.date(this, date, allowNone = false, latest = today, title = getString(R.string.entry_field_date)) { d -> if (d != null) { date = d; render() } }
             FieldKey.PERSON, FieldKey.PAYER -> pickPerson(allowNone = true)
             FieldKey.NOTE -> TextPickerSheet().apply {
-                sheetTitle = getString(R.string.entry_field_note)
-                hint = getString(R.string.picker_note_hint)
+                sheetTitle = this@AddEntrySheet.getString(R.string.entry_field_note)
+                hint = this@AddEntrySheet.getString(R.string.picker_note_hint)
                 initial = noteText
                 onDone = { text -> noteText = text; render() }
             }.showOn(this, "note")
@@ -447,7 +513,7 @@ class AddEntrySheet : TaillySheet() {
                 val person = people.firstOrNull { it.id == personId }
                 when {
                     (type == EntryType.LENT || type == EntryType.BORROWED) && installments ->
-                        Helper.Installments(plan.count, plan.frequency, EntryLogic.eachInstallment(amount, plan.count), firstDue)
+                        EntryLogic.eachInstallment(amount, plan.count).let { each -> Helper.Installments(plan.count, plan.frequency, each, firstDue, amount - each * (plan.count - 1)) }
                     type.isRepayment && repayTarget() != null && amount > openTotal() ->
                         if (openTotal() == repayTarget()!!.outstandingPaisa) Helper.TooMuch(openTotal()) else Helper.TooMuchTotal(openTotal())
                     person == null -> null
@@ -475,7 +541,7 @@ class AddEntrySheet : TaillySheet() {
         is Helper.Installments -> getString(
             if (h.frequency == Frequency.WEEKLY) R.string.entry_helper_installments_weekly else R.string.entry_helper_installments_monthly,
             h.count, MoneyFormat.money(h.eachPaisa), DateText.short(h.firstDue),
-        ) to false
+        ).let { if (h.lastPaisa != h.eachPaisa) it + getString(R.string.entry_helper_installments_last, MoneyFormat.money(h.lastPaisa)) else it } to false
         is Helper.PersonNet -> {
             val where = getString(if (h.moneyIn) R.string.entry_helper_into else R.string.entry_helper_from, h.account)
             val owe = when {
@@ -520,6 +586,12 @@ class AddEntrySheet : TaillySheet() {
             }
             else -> true
         }
+    }
+
+    private fun categoryName(): String? = when (type) {
+        EntryType.EXPENSE -> categories[CategoryKind.EXPENSE]?.firstOrNull { it.id == expenseCategoryId }?.name
+        EntryType.INCOME -> categories[CategoryKind.INCOME]?.firstOrNull { it.id == incomeCategoryId }?.name
+        else -> null
     }
 
     private fun titleFallback(): String {
@@ -621,7 +693,7 @@ class AddEntrySheet : TaillySheet() {
                     }
                 }
             } catch (ex: Exception) {
-                EntryUi.snackbar(activity, activity.getString(R.string.entry_not_saved, ex.message ?: ""), null, null)
+                EntryUi.snackbar(activity, activity.getString(R.string.entry_not_saved, ex.message ?: ""), onUndo = null)
             }
         }
         dismissAllowingStateLoss()
@@ -678,13 +750,25 @@ class AddEntrySheet : TaillySheet() {
         initialized = true
     }
 
+    /** A typed amount, or an edit that changed it, would be lost by closing. */
+    override fun hasUnsavedInput(): Boolean {
+        if (saving) return false
+        val amount = pad?.paisa ?: 0L
+        val e = editing
+        return if (e == null) amount > 0L else amount != e.amountPaisa
+    }
+
     override fun onDestroyView() {
         super.onDestroyView()
+        // Get the next sheet ready while the app is idle again
+        activity?.let { EntrySheetPrewarm.schedule(it) }
         pad = null
         _b = null
     }
 
     private companion object {
+        /** Screens shorter than this (in dp, whole screen) get the 48dp keys. */
+        const val COMPACT_HEIGHT_DP = 820
         const val S_INIT = "init"; const val S_TYPE = "type"; const val S_AMOUNT = "amount"
         const val S_EXP_CAT = "expCat"; const val S_INC_CAT = "incCat"; const val S_ACCOUNT = "account"; const val S_TO = "to"
         const val S_PERSON = "person"; const val S_DATE = "date"; const val S_NOTE = "note"; const val S_INSTALLMENTS = "inst"

@@ -97,7 +97,8 @@ object SmartAdd {
 
     /** The tab bar hides and the box rides 12dp above the keyboard; ime = 0 puts everything back. */
     private fun liftAboveKeyboard(box: ViewSmartAddBoxBinding, ime: Int, bars: Int) {
-        val nav = (box.root.parent as? View)?.findViewById<View>(R.id.nav)
+        // The whole row: the tabs pill and the mic button beside it
+        val nav = (box.root.parent as? View)?.findViewById<View>(R.id.navRow)
         if (ime == 0) {
             nav?.isVisible = true
             (box.root.parent as? View ?: box.root).translationY = 0f
@@ -156,6 +157,7 @@ object SmartAdd {
         queue.clear()
         items.forEach { queue.addLast(Pending(it, fromVoice)) }
         leftHome = false
+        hostDestination = runCatching { NavHostFragment.findNavController(host).currentDestination?.id }.getOrNull() ?: R.id.homeFragment
         watchNav(host)
         openNext(host)
     }
@@ -163,13 +165,16 @@ object SmartAdd {
     /** True once a sheet opened from the queue is on screen; Home coming back then opens the next one. */
     private var leftHome = false
 
+    /** The screen voice was used from (Home, Money, Tasks...): its sheets open there, one after another. */
+    private var hostDestination = R.id.homeFragment
+
     private fun watchNav(host: Fragment) {
         val nav = runCatching { NavHostFragment.findNavController(host) }.getOrNull() ?: return
         if (listeningNav?.get() === nav) return
         listeningNav = WeakReference(nav)
         // Note: Android calls this at once with the current destination (Home) too; leftHome guards that.
         nav.addOnDestinationChangedListener { _, destination, _ ->
-            if (destination.id != R.id.homeFragment) { leftHome = true; return@addOnDestinationChangedListener }
+            if (destination.id != hostDestination) { leftHome = true; return@addOnDestinationChangedListener }
             if (queue.isEmpty() || !leftHome) return@addOnDestinationChangedListener
             leftHome = false
             val root = boxRef?.get()?.root ?: return@addOnDestinationChangedListener

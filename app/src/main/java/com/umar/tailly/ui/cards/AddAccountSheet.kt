@@ -10,7 +10,9 @@ import com.umar.tailly.app
 import com.umar.tailly.data.local.Account
 import com.umar.tailly.data.local.AccountColour
 import com.umar.tailly.databinding.CardsAddAccountSheetBinding
+import androidx.core.view.isVisible
 import com.umar.tailly.ui.common.AmountKeypad
+import com.umar.tailly.ui.common.Providers
 import com.umar.tailly.ui.common.TaillySheet
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
@@ -32,6 +34,7 @@ class AddAccountSheet : TaillySheet() {
     private var icon = "bank"
     private var usedFor = ""
     private var note = ""
+    private var details = AccountDetailsSheet.Values()
     private var saving = false
 
     override fun onCreateContent(inflater: LayoutInflater, container: ViewGroup): View =
@@ -44,6 +47,7 @@ class AddAccountSheet : TaillySheet() {
             icon = it.getString(STATE_ICON, "bank")
             usedFor = it.getString(STATE_USED_FOR, "")
             note = it.getString(STATE_NOTE, "")
+            details = AccountDetailsSheet.Values.from(it)
         }
         description = getString(R.string.cards_how_much_today)
 
@@ -55,13 +59,17 @@ class AddAccountSheet : TaillySheet() {
         childFragmentManager.setFragmentResultListener(AccountFieldSheet.RESULT, viewLifecycleOwner) { _, result ->
             val value = result.getString(AccountFieldSheet.ARG_VALUE).orEmpty()
             when (result.getString(AccountFieldSheet.ARG_FIELD)) {
-                AccountFieldSheet.FIELD_NAME -> name = value
+                AccountFieldSheet.FIELD_NAME -> {
+                    name = value
+                    result.getString(AccountFieldSheet.ARG_ICON)?.let { icon = it }
+                }
                 AccountFieldSheet.FIELD_ICON -> icon = value.ifEmpty { icon }
                 AccountFieldSheet.FIELD_USED_FOR -> usedFor = value
                 AccountFieldSheet.FIELD_NOTE -> note = value
             }
             refresh()
         }
+        AccountDetailsSheet.listen(this) { details = it; refresh() }
         refresh()
     }
 
@@ -71,7 +79,12 @@ class AddAccountSheet : TaillySheet() {
         outState.putString(STATE_ICON, icon)
         outState.putString(STATE_USED_FOR, usedFor)
         outState.putString(STATE_NOTE, note)
+        details.save(outState)
     }
+
+    /** A typed name or amount would be lost by closing. */
+    override fun hasUnsavedInput(): Boolean =
+        !saving && (name.isNotBlank() || (if (::pad.isInitialized) pad.paisa ?: 0L else 0L) > 0L)
 
     override fun onDestroyView() {
         super.onDestroyView()
@@ -83,9 +96,19 @@ class AddAccountSheet : TaillySheet() {
         title = if (name.isBlank()) getString(R.string.cards_add_account) else getString(R.string.cards_add_named, name)
         val add = getString(R.string.cards_field_add)
         pad.field(0, getString(R.string.cards_name), name.ifBlank { add }) { edit(AccountFieldSheet.FIELD_NAME, name) }
-        pad.field(1, getString(R.string.cards_icon), getString(CardsText.iconLabel(icon))) { edit(AccountFieldSheet.FIELD_ICON, icon) }
+        // Icon: the full picker (dozens of icons, or your own letters like "J")
+        pad.field(1, getString(R.string.cards_icon), CardsText.iconText(requireContext(), icon)) {
+            IconPickerSheet.show(this, icon) { picked -> icon = picked; refresh() }
+        }
         pad.field(2, getString(R.string.cards_used_for), usedFor.ifBlank { add }) { edit(AccountFieldSheet.FIELD_USED_FOR, usedFor) }
         pad.field(3, getString(R.string.cards_note), note.ifBlank { add }) { edit(AccountFieldSheet.FIELD_NOTE, note) }
+        // Optional details: wallet = Mobile number, bank = Account number / IBAN, cash and others = none
+        val kind = Providers.kindFor(name, icon)
+        b.details.isVisible = kind != null
+        if (kind != null) {
+            b.details.text = details.keepOnly(kind).buttonText(requireContext(), kind)
+            b.details.setOnClickListener { AccountDetailsSheet.show(this, kind, details.keepOnly(kind)) }
+        }
     }
 
     private fun edit(field: String, value: String) {
@@ -102,6 +125,7 @@ class AddAccountSheet : TaillySheet() {
         if (saving) return
         saving = true
         val app = requireContext().app
+        val kept = details.keepOnly(Providers.kindFor(name, icon))
         lifecycleScope.launch {
             withContext(NonCancellable) {
                 val dao = app.database.accountDao()
@@ -115,6 +139,9 @@ class AddAccountSheet : TaillySheet() {
                         icon = icon,
                         usedFor = usedFor.trim(),
                         note = note.trim(),
+                        mobileNumber = kept.mobile,
+                        accountNumber = kept.account,
+                        iban = kept.iban,
                     ),
                 )
             }

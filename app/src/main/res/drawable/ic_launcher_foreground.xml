@@ -1,20 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Icon mark: a "T" whose crossbar is a tally line. Canvas is 108dp; only the centre 66dp is always visible. -->
+<!--
+    App icon mark = the Figma logo (Brand/Logo, _brand/mark 37:27594): four ink tally days with a sand
+    stroke closing the five, on Tailly orange (the orange is the adaptive icon's background layer,
+    @color/icon_background). Same drawing as auth_brand_mark, so the icon outside the app matches the
+    logo inside it.
+
+    Canvas is 108dp; the phone shows roughly the middle 72dp and always the middle 66dp. The 56-unit
+    Figma tile is scaled to that 72dp (x1.2857, moved 18dp in), so the mark sits where it does on the
+    Figma tile and stays inside the safe circle on every icon shape.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- crossbar -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M36,38h36a4,4 0,0 1,4 4v0a4,4 0,0 1,-4 4h-36a4,4 0,0 1,-4 -4v0a4,4 0,0 1,4 -4z" />
-    <!-- stem -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M50,46h8v22a4,4 0,0 1,-4 4v0a4,4 0,0 1,-4 -4z" />
-    <!-- tally tick -->
-    <path
-        android:fillColor="#7FD6C8"
-        android:pathData="M62,56l10,-6l3,5l-10,6z" />
+    <group
+        android:scaleX="1.2857"
+        android:scaleY="1.2857"
+        android:translateX="18"
+        android:translateY="18">
+        <!-- four tally days -->
+        <path
+            android:pathData="M16.8,15.4V40.6M24.2666,15.4V40.6M31.7334,15.4V40.6M39.2,15.4V40.6"
+            android:strokeColor="#140A04"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="4.2" />
+        <!-- the closing stroke -->
+        <path
+            android:pathData="M11.2,35.7L44.8,20.3"
+            android:strokeColor="#EFE6D4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:strokeWidth="4.2" />
+    </group>
 </vector>

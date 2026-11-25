@@ -2,7 +2,10 @@
 <!--
     AccountCard (Figma 33:188): 350 x 181, radius 16, 1dp white border.
     Artwork (base + arc pattern + 65% colour) is the card_art_* drawable behind everything.
-    Name strip on the left reads bottom-to-top; balance, number and last check on the right.
+    Name strip on the left reads bottom-to-top; balance, account details and last check on the right.
+    Top right: the eye (40 touch target) on every card; it starts closed and hides the balance and details.
+    Each detail row (mobile number, account number, IBAN) has its own copy button (36 touch target);
+    a card with no saved details has one beside the balance instead.
 -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -29,13 +32,18 @@
         android:padding="10dp">
 
         <ImageView
-            android:id="@+id/cardCopy"
-            android:layout_width="14dp"
-            android:layout_height="14dp"
+            android:id="@+id/cardEye"
+            android:stateListAnimator="@animator/press_scale"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_gravity="top|end"
-            android:layout_marginEnd="1dp"
-            android:contentDescription="@string/card_copy_number"
-            android:src="@drawable/ic_copy" />
+            android:layout_marginTop="-8dp"
+            android:layout_marginEnd="-8dp"
+            android:background="@null"
+            android:contentDescription="@string/cards_show_details"
+            android:padding="11dp"
+            android:src="@drawable/ic_eye_slash"
+            android:visibility="gone" />
 
         <com.umar.tailly.ui.common.VerticalTextView
             android:id="@+id/cardName"
@@ -49,20 +57,49 @@
             tools:text="Meezan Bank" />
 
         <LinearLayout
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"
+            android:layout_marginStart="72dp"
             android:layout_marginEnd="1dp"
             android:gravity="end"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/cardBalance"
+            <!-- Balance (hidden while the eye is closed) and, on a card with no saved details, its copy button -->
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:textAppearance="@style/TextAppearance.Tailly.HeadingH3"
-                tools:text="PKR 100,084" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/cardBalance"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Tailly.HeadingH3"
+                    tools:text="PKR 100,084" />
+
+                <ImageView
+                    android:id="@+id/cardBalanceCopy"
+                    android:stateListAnimator="@animator/press_scale"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginEnd="-11dp"
+                    android:background="@null"
+                    android:padding="11dp"
+                    android:src="@drawable/ic_copy"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <!-- Saved details (rows added in code); without any, the plain number label shows instead -->
+            <LinearLayout
+                android:id="@+id/cardDetails"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:gravity="end"
+                android:orientation="vertical" />
 
             <TextView
                 android:id="@+id/cardNumber"
@@ -71,7 +108,7 @@
                 android:layout_marginTop="6dp"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Tailly.BodyLg.Medium"
-                tools:text="•••• 5678" />
+                tools:text="In wallet" />
 
             <TextView
                 android:id="@+id/cardChecked"

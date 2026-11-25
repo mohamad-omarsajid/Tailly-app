@@ -119,6 +119,8 @@ class PersonFragment : Fragment(R.layout.people_person) {
         binding.scroll.driveStatusScrim()
         binding.topBar.topBack.isVisible = true
         binding.topBar.topBack.setOnClickListener { findNavController().navigateUp() }
+        // The app-wide eye, right here: no need to go back to Home to show or hide amounts
+        com.umar.tailly.ui.common.EyeButton.attach(this, binding.topBar.topEye)
         binding.topBar.topAction.setImageResource(R.drawable.ic_pencil_simple)
         binding.topBar.topAction.contentDescription = getString(R.string.people_edit)
         binding.topBar.topAction.setOnClickListener {

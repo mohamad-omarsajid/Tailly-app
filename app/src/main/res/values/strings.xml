@@ -37,7 +37,11 @@
     <string name="home_add_task">Add a task</string>
     <string name="home_overdue_group">Overdue · %1$d</string>
     <string name="home_due_today_group">Due today · %1$d</string>
+    <string name="home_no_date_group">No date · %1$d</string>
     <string name="home_open_tasks">Open Tasks</string>
+    <string name="home_tasks_title">Tasks</string>
+    <string name="home_see_all_tasks">See all tasks</string>
+    <plurals name="home_open_count"><item quantity="one">%1$d open</item><item quantity="other">%1$d open</item></plurals>
     <plurals name="home_tomorrow_tasks">
         <item quantity="one">Tomorrow · %d task</item>
         <item quantity="other">Tomorrow · %d tasks</item>
@@ -73,10 +77,10 @@
     <string name="home_recent">Recent</string>
     <string name="home_this_month">This month</string>
     <string name="home_set_up_today">set up today</string>
-    <string name="home_nothing_due_title">Nothing due today</string>
-    <string name="home_nothing_due_message">Add a task, a bill or a reminder, and it shows here on its day.</string>
+    <string name="home_nothing_due_title">No tasks yet</string>
+    <string name="home_nothing_due_message">Add a task, a bill or a reminder. Your newest 5 show here.</string>
     <string name="home_first_entry_title">Your first entry starts the month</string>
-    <string name="home_first_entry_message">Tap a Quick add category, or type “Lunch 450” in the box below. Must-pays, People and Recent appear once there is something to show.</string>
+    <string name="home_first_entry_message">Tap a Quick add category, or the mic and say “Lunch 450”. Must-pays, People and Recent appear once there is something to show.</string>
     <string name="home_out">Out</string>
     <string name="home_in">In</string>
     <string name="home_set_a_limit">Set a limit to see what’s left</string>
@@ -112,7 +116,6 @@
 
     <!-- Rows -->
     <string name="task_mark_done">Mark as done</string>
-    <string name="card_copy_number">Copy number</string>
 
     <!-- Quick add tiles -->
     <string name="tile_food">Food</string>
@@ -173,4 +176,10 @@
     <!-- The first-launch and lock screens now use strings_auth.xml. These two are shared. -->
     <!-- PIN / amount keypad backspace (screen reader label) -->
     <string name="pin_delete">Delete last digit</string>
+
+    <!-- Closing a form that has input (Back, X, tap outside, swipe down) -->
+    <string name="discard_title">Discard what you typed?</string>
+    <string name="discard_message">It is not saved yet.</string>
+    <string name="discard_yes">Discard</string>
+    <string name="discard_keep">Keep editing</string>
 </resources>

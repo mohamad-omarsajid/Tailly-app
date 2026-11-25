@@ -2,4 +2,12 @@
 <resources>
     <!-- View tags (setTag with a key) -->
     <item name="tag_original_margins" type="id" />
+    <!-- Motion.showAnimated: the visibility a view is animating towards -->
+    <item name="motion_target" type="id" />
+    <!-- Segments: the track already follows its segments on layout changes -->
+    <item name="segments_watched" type="id" />
+    <!-- Motion.countUpTo: the running count on a TextView -->
+    <item name="motion_count" type="id" />
+    <!-- Home card stack: each card holds its account id; the stack marks its Back-gesture exclusion as set -->
+    <item name="stack_account" type="id" />
 </resources>

@@ -20,6 +20,7 @@ import com.umar.tailly.data.people.DebtMath
 import com.umar.tailly.data.people.DebtSummary
 import com.umar.tailly.databinding.EntryPersonRowBinding
 import com.umar.tailly.ui.common.DateText
+import com.umar.tailly.ui.common.confirmHaptic
 import com.umar.tailly.ui.common.Icons
 import com.umar.tailly.ui.common.MoneyFormat
 import com.umar.tailly.ui.common.Names
@@ -136,11 +137,11 @@ internal object EntryUi {
      * Figma snackbar ("Lunch with friends saved.  Undo"): a centred white pill, dark text, dark medium "Undo".
      * Shown on the screen underneath (navHost), above the SmartAddBox / nav when they're visible, or above [anchor].
      */
-    fun snackbar(activity: FragmentActivity, message: CharSequence, anchor: View? = null, onUndo: (() -> Unit)?) {
+    fun snackbar(activity: FragmentActivity, message: CharSequence, anchor: View? = null, actionText: CharSequence? = null, onUndo: (() -> Unit)?) {
         val parent = activity.findViewById<View>(R.id.navHost) ?: return
         val bar = Snackbar.make(parent, message, Snackbar.LENGTH_LONG)
         val ink = ContextCompat.getColor(activity, R.color.text_inverse)
-        if (onUndo != null) bar.setAction(R.string.undo) { onUndo() }
+        if (onUndo != null) bar.setAction(actionText ?: activity.getString(R.string.undo)) { onUndo() }
         bar.setTextColor(ink)
         bar.setActionTextColor(ink)
         val view = bar.view
@@ -163,6 +164,10 @@ internal object EntryUi {
             ?: activity.findViewById<View>(R.id.smartAdd)?.takeIf { it.isShown }
             ?: activity.findViewById<View>(R.id.nav)?.takeIf { it.isShown }
         if (target != null) bar.anchorView = target
+        // The pill pops in (grows from 80% and fades in) instead of sliding up from the bottom edge, and a
+        // light "done" tap confirms the save in the hand
+        bar.animationMode = Snackbar.ANIMATION_MODE_FADE
+        parent.confirmHaptic()
         bar.show()
     }
 }

@@ -334,8 +334,16 @@ object SmartAddParser {
         "se", "ko", "ka", "ki", "ke", "me", "mein", "main", "my", "and", "aur", "please", "pls",
     )
 
+    private val SPOKEN_DIGIT_WORDS = setOf("4", "2")
+    private val MISHEARD = mapOf("patrol" to "petrol", "patrols" to "petrol")
+
     private fun titleOf(toks: List<Tok>): String? {
         val words = toks.filter { !it.used }.map { it.raw.trim(',', ';', '"', '\'', '!', '?').removeSuffix(".") }.toMutableList()
+        // Speech often writes "for" and "to" as digits: "3,000 rupees 4 bike petrol". A lone 4 or 2 left at the start
+        // (the amount was already taken) is that word, not part of the title.
+        if (words.size > 1 && words.first() in SPOKEN_DIGIT_WORDS) words.removeAt(0)
+        // Common mishearings in a money sentence
+        for (i in words.indices) MISHEARD[words[i].lowercase()]?.let { fix -> words[i] = if (words[i].first().isUpperCase()) fix.replaceFirstChar { it.uppercaseChar() } else fix }
         while (words.isNotEmpty() && words.first().lowercase() in EDGE_STOPWORDS) words.removeAt(0)
         while (words.isNotEmpty() && words.last().lowercase() in EDGE_STOPWORDS) words.removeAt(words.size - 1)
         val text = words.joinToString(" ").trim()
@@ -357,6 +365,8 @@ object SmartAddParser {
         "Transport" to setOf(
             "rickshaw", "rikshaw", "riksha", "auto", "uber", "careem", "bykea", "indrive", "indriver", "taxi", "cab", "bus",
             "metro", "train", "fuel", "petrol", "diesel", "fare", "kiraya", "parking", "toll", "travel", "ride", "chingchi", "qingqi",
+            // "patrol": how speech recognition often writes "petrol"
+            "patrol", "bike", "motorbike", "car", "cng", "mechanic", "tyre", "tire", "puncture",
         ),
         "Food" to setOf(
             "lunch", "dinner", "breakfast", "food", "khana", "chai", "tea", "coffee", "snack", "snacks", "pizza", "burger",

@@ -25,6 +25,9 @@ import com.umar.tailly.security.AppLock
 import com.umar.tailly.security.InputRules
 import com.umar.tailly.ui.common.Chips
 import com.umar.tailly.ui.common.MoneyFormat
+import com.umar.tailly.ui.common.ProviderChips
+import com.umar.tailly.ui.common.Providers
+import com.umar.tailly.data.local.AccountType
 import com.umar.tailly.ui.common.dp
 import com.umar.tailly.ui.common.edgeToEdgeDark
 import com.umar.tailly.ui.common.hideKeyboard
@@ -54,7 +57,6 @@ class ProfileActivity : AppCompatActivity() {
         binding.stepAccounts.root.applyAuthInsets(gapAboveBottomDp = 12)
 
         currencies = resources.getStringArray(R.array.auth_currencies).map { it.substringBefore('|') to it.substringAfter('|') }
-        vm.seed(getString(R.string.auth_suggestion_cash))
 
         setUpName()
         setUpCurrency()
@@ -171,7 +173,7 @@ class ProfileActivity : AppCompatActivity() {
         b.addedRows.removeAllViews()
         drafts.forEachIndexed { index, draft ->
             val row = ItemEntryRowBinding.inflate(layoutInflater, b.addedRows, false)
-            row.entryIcon.setImageResource(AccountIcon.of(draft.icon).drawable)
+            row.entryIcon.setImageDrawable(com.umar.tailly.ui.cards.CardsText.iconDrawable(this, draft.icon))
             row.entryTitle.text = draft.name
             row.entryMeta.setText(R.string.auth_opening_balance)
             row.entryAmount.text = MoneyFormat.withCode(MoneyFormat.amount(draft.openingPaisa), vm.currency)
@@ -182,15 +184,22 @@ class ProfileActivity : AppCompatActivity() {
         val chips: ChipGroup = b.suggestions
         chips.removeAllViews()
         val used = drafts.mapNotNull { it.suggestion }.toSet()
-        AccountSuggestion.entries.filter { it.repeats || it.name !in used }.forEach { s ->
-            val chip = Chips.make(this, getString(s.label), R.drawable.ic_plus) {
-                val name = if (s == AccountSuggestion.OTHER) getString(R.string.auth_new_account) else getString(s.label)
-                openSheet(
-                    editIndex = -1,
-                    draft = AccountDraft(name, s.icon.key, s.type, 0, suggestion = if (s.repeats) null else s.name),
-                )
-            }
-            chips.addView(chip, ChipGroup.LayoutParams(ChipGroup.LayoutParams.WRAP_CONTENT, dp(36)))
+        fun pick(s: AccountSuggestion) {
+            val name = if (s == AccountSuggestion.OTHER) getString(R.string.auth_new_account) else getString(s.label)
+            openSheet(editIndex = -1, draft = AccountDraft(name, s.icon.key, s.type, 0, suggestion = if (s.repeats) null else s.name))
+        }
+        // Cash and Other here; "Other bank" ends the Banks group
+        listOf(AccountSuggestion.CASH, AccountSuggestion.OTHER).filter { it.repeats || it.name !in used }.forEach { s ->
+            chips.addView(Chips.make(this, getString(s.label), R.drawable.ic_plus) { pick(s) }, ChipGroup.LayoutParams(ChipGroup.LayoutParams.WRAP_CONTENT, dp(36)))
+        }
+        chips.isVisible = chips.childCount > 0
+        // Digital wallets and banks of the chosen currency, in separate groups; a provider hides once added
+        ProviderChips.fill(
+            b.providerGroups, vm.currency, hide = used,
+            extraBank = getString(AccountSuggestion.BANK.label) to { pick(AccountSuggestion.BANK) },
+        ) { p ->
+            val icon = Providers.iconFor(p.kind)
+            openSheet(editIndex = -1, draft = AccountDraft(p.name, icon, AccountType.BANK, 0, suggestion = p.name))
         }
     }
 

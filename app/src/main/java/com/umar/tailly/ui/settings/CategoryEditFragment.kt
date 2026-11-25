@@ -18,6 +18,7 @@ import com.umar.tailly.data.local.Category
 import com.umar.tailly.data.local.CategoryKind
 import com.umar.tailly.databinding.SettingsCategoryEditBinding
 import com.umar.tailly.ui.common.dp
+import com.umar.tailly.ui.common.pressFeedback
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
@@ -105,6 +106,7 @@ class CategoryEditFragment : Fragment(R.layout.settings_category_edit) {
                 contentDescription = name.replace('_', ' ')
                 isSelected = selected
                 setOnClickListener { selectedIcon = name; drawIcons() }
+                pressFeedback()
                 addView(ImageView(ctx).apply {
                     setImageResource(res)
                     imageTintList = ColorStateList.valueOf(ContextCompat.getColor(ctx, R.color.text_primary))

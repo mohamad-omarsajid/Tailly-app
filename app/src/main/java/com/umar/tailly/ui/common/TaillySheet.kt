@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.DrawableRes
+import androidx.activity.addCallback
 import androidx.core.view.isVisible
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialog
@@ -28,6 +29,7 @@ import com.umar.tailly.databinding.ViewSheetChromeBinding
  */
 abstract class TaillySheet : BottomSheetDialogFragment() {
 
+
     private var _chrome: ViewSheetChromeBinding? = null
     protected val chrome get() = _chrome!!
 
@@ -35,17 +37,51 @@ abstract class TaillySheet : BottomSheetDialogFragment() {
 
     override fun getTheme(): Int = R.style.Tailly_BottomSheetDialog
 
+    /** True while the sheet holds typed input that closing would lose: closing then asks first ([Discard]). */
+    open fun hasUnsavedInput(): Boolean = false
+
+    /** Close, or ask "Discard what you typed?" first when there is input. */
+    fun closeOrAsk() {
+        if (hasUnsavedInput()) Discard.ask(requireContext()) { dismiss() } else dismiss()
+    }
+
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog =
         (super.onCreateDialog(savedInstanceState) as BottomSheetDialog).apply {
             behavior.skipCollapsed = true
             behavior.state = BottomSheetBehavior.STATE_EXPANDED
+            // Back asks first when there is input
+            onBackPressedDispatcher.addCallback(this@TaillySheet) { closeOrAsk() }
+            // Swipe down: with input the sheet can't be swiped away; letting go asks instead
+            behavior.addBottomSheetCallback(object : BottomSheetBehavior.BottomSheetCallback() {
+                private var dragged = false
+                override fun onStateChanged(sheet: View, newState: Int) {
+                    when (newState) {
+                        BottomSheetBehavior.STATE_DRAGGING -> {
+                            dragged = true
+                            behavior.isHideable = !hasUnsavedInput()
+                        }
+                        BottomSheetBehavior.STATE_EXPANDED -> {
+                            if (dragged && !behavior.isHideable) closeOrAsk()
+                            dragged = false
+                            behavior.isHideable = true
+                        }
+                    }
+                }
+                override fun onSlide(sheet: View, slideOffset: Float) = Unit
+            })
         }
+
+    override fun onStart() {
+        super.onStart()
+        // A tap outside the sheet asks first too
+        dialog?.findViewById<View>(com.google.android.material.R.id.touch_outside)?.setOnClickListener { closeOrAsk() }
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         val chrome = ViewSheetChromeBinding.inflate(inflater, container, false)
         _chrome = chrome
         chrome.sheetContent.addView(onCreateContent(inflater, chrome.sheetContent))
-        chrome.sheetClose.setOnClickListener { dismiss() }
+        chrome.sheetClose.setOnClickListener { closeOrAsk() }
         return chrome.root
     }
 

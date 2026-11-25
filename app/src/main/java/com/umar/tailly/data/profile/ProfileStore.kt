@@ -86,7 +86,7 @@ class ProfileStore(context: Context) {
     suspend fun setCurrency(code: String) = put(SettingKeys.CURRENCY, code)
 
     /** Home's eye button. Remembered across launches. */
-    val amountsHidden: Flow<Boolean> = flag(SettingKeys.AMOUNTS_HIDDEN, false)
+    val amountsHidden: Flow<Boolean> = flag(SettingKeys.AMOUNTS_HIDDEN, true)
     suspend fun setAmountsHidden(hidden: Boolean) = put(SettingKeys.AMOUNTS_HIDDEN, hidden)
 
     /** App lock (PIN / fingerprint on open). Optional in the redesign. */

@@ -25,8 +25,6 @@
     <string name="cards_show_less">Show less</string>
     <string name="cards_no_entries">Nothing in this account yet.</string>
     <string name="cards_footnote">You keep these balances up to date. Tailly never connects to a bank.</string>
-    <string name="cards_number_copied">Number copied</string>
-    <string name="cards_no_number">No number saved for this card</string>
     <string name="cards_account_updated">Account updated.</string>
     <string name="cards_undo">Undo</string>
 
@@ -61,6 +59,12 @@
     <string name="cards_icon_cash">Cash</string>
     <string name="cards_icon_work">Work</string>
     <string name="cards_icon_home">Home</string>
+    <string name="cards_icon_more">More icons</string>
+    <string name="cards_icon_choose">Choose an icon</string>
+    <string name="cards_icon_letters">Your own letters (like J for JazzCash)</string>
+    <string name="cards_icon_letters_hint">J or HB</string>
+    <string name="cards_icon_use">Use</string>
+    <string name="cards_icon_all">All icons</string>
 
     <!-- Money › Accounts (Figma 172:2573) -->
     <string name="cards_accounts">Accounts</string>
@@ -77,4 +81,33 @@
     <string name="cards_name_hint">e.g. NayaPay</string>
     <string name="cards_used_for_hint">e.g. Online shopping</string>
     <string name="cards_note_hint">Anything to remember</string>
+
+    <!-- Provider choice: wallets apart from banks -->
+    <string name="cards_digital_wallets">Digital wallets</string>
+    <string name="cards_banks">Banks</string>
+    <string name="cards_other_bank">Other bank</string>
+
+    <!-- Optional account details -->
+    <string name="cards_details_title">Account details</string>
+    <string name="cards_optional">Optional</string>
+    <string name="cards_mobile_number">Mobile number</string>
+    <string name="cards_account_number">Account number</string>
+    <string name="cards_iban">IBAN</string>
+    <string name="cards_mobile_hint">e.g. 03001234567</string>
+    <string name="cards_account_number_hint">e.g. 0123456789012</string>
+    <string name="cards_iban_hint">e.g. PK36MEZN0001234567890123</string>
+    <string name="cards_details_add_mobile">Add mobile number · Optional</string>
+    <string name="cards_details_add_bank">Add account number or IBAN · Optional</string>
+    <!-- %1$s = "Mobile number", "Account number, IBAN" -->
+    <string name="cards_details_added">%1$s added · Edit</string>
+    <!-- Short labels on the card: "A/C •••• 9012" -->
+    <string name="cards_short_mobile">Mobile</string>
+    <string name="cards_balance_label">Balance</string>
+    <string name="cards_short_account">A/C</string>
+    <string name="cards_show_details">Show account details</string>
+    <string name="cards_hide_details">Hide account details</string>
+    <!-- %1$s = "IBAN" -->
+    <string name="cards_copy_field">Copy %1$s</string>
+    <string name="cards_field_copied">%1$s copied</string>
+    <string name="cards_copy_failed">Couldn\'t copy. Try again.</string>
 </resources>

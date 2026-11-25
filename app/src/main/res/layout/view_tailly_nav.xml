@@ -2,16 +2,28 @@
 <!--
     TaillyNav: Home, Money, Tasks. 68 tall pill, 6 padding, 4 between tabs.
     The open tab is a white pill with a filled dark icon; the others are muted outline icons.
+    The pill is one view (navPill) behind the tabs, so it can slide from tab to tab.
     TaillyNav.kt switches the look; MainActivity wires the taps to the nav graph.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="68dp"
     android:background="@drawable/bg_smart_add"
     android:elevation="4dp"
-    android:orientation="horizontal"
     android:padding="6dp">
+
+    <View
+        android:id="@+id/navPill"
+        android:layout_width="0dp"
+        android:layout_height="56dp"
+        android:background="@drawable/bg_pill_white"
+        android:importantForAccessibility="no" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
 
     <LinearLayout
         android:id="@+id/tabHome"
@@ -62,4 +74,5 @@
             style="@style/Tailly.NavTabLabel"
             android:text="@string/tab_tasks" />
     </LinearLayout>
-</LinearLayout>
+    </LinearLayout>
+</FrameLayout>

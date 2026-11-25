@@ -12,6 +12,9 @@ import androidx.core.view.isVisible
 import androidx.fragment.app.setFragmentResult
 import com.umar.tailly.R
 import com.umar.tailly.databinding.CardsFieldSheetBinding
+import com.umar.tailly.ui.common.MoneyFormat
+import com.umar.tailly.ui.common.ProviderChips
+import com.umar.tailly.ui.common.Providers
 import com.umar.tailly.ui.common.TaillySheet
 
 /**
@@ -54,6 +57,12 @@ class AccountFieldSheet : TaillySheet() {
                         else -> R.string.cards_note_hint
                     },
                 )
+                if (field == FIELD_NAME) {
+                    ProviderChips.fill(b.providers, MoneyFormat.currency, hide = emptySet()) { p ->
+                        send(p.name, icon = Providers.iconFor(p.kind))
+                    }
+                    b.providers.isVisible = b.providers.childCount > 0
+                }
                 if (field != FIELD_NAME) b.input.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
                 if (savedInstanceState == null) b.input.setText(value)
                 b.input.setSelection(b.input.text.length)
@@ -72,8 +81,9 @@ class AccountFieldSheet : TaillySheet() {
         _b = null
     }
 
-    private fun send(value: String) {
-        setFragmentResult(RESULT, bundleOf(ARG_FIELD to field, ARG_VALUE to value))
+    /** [icon]: a picked provider also sets the account's icon (phone for a wallet, bank for a bank). */
+    private fun send(value: String, icon: String? = null) {
+        setFragmentResult(RESULT, bundleOf(ARG_FIELD to field, ARG_VALUE to value, ARG_ICON to icon))
         dismiss()
     }
 
@@ -81,6 +91,7 @@ class AccountFieldSheet : TaillySheet() {
         const val RESULT = "cards_account_field"
         const val ARG_FIELD = "field"
         const val ARG_VALUE = "value"
+        const val ARG_ICON = "providerIcon"
         const val FIELD_NAME = "name"
         const val FIELD_ICON = "icon"
         const val FIELD_USED_FOR = "usedFor"

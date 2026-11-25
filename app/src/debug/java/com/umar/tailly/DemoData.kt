@@ -131,6 +131,10 @@ object DemoData {
                 lastCheckedOn = today.minusDays(checked.getValue(id)),
                 icon = icons.getValue(id),
                 usedFor = usedFor.getValue(id),
+                // Made-up sample details (debug demo only)
+                mobileNumber = when (id) { easypaisaId -> "03451234567"; jazzId -> "03001234567"; else -> "" },
+                accountNumber = if (id == meezanId) "0101234567895678" else "",
+                iban = if (id == meezanId) "PK36MEZN0001010123456789" else "",
             ))
         }
 

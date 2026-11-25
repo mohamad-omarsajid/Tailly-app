@@ -63,11 +63,6 @@
     <string name="auth_opening_balance">Opening balance</string>
     <string name="auth_start_using">Start using Tailly</string>
     <string name="auth_suggestion_cash">Cash</string>
-    <string name="auth_suggestion_jazzcash" translatable="false">JazzCash</string>
-    <string name="auth_suggestion_easypaisa" translatable="false">Easypaisa</string>
-    <string name="auth_suggestion_nayapay" translatable="false">NayaPay</string>
-    <string name="auth_suggestion_sadapay" translatable="false">SadaPay</string>
-    <string name="auth_suggestion_bank">Bank</string>
     <string name="auth_suggestion_other">Other</string>
     <string name="auth_new_account">New account</string>
 

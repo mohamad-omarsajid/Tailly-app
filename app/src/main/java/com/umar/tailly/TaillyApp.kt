@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
@@ -50,6 +51,15 @@ class TaillyApp : Application() {
         super.onCreate()
         profileStore = ProfileStore(this)
         AppLock.startWatching()
+        com.umar.tailly.ui.common.Motion.init(this) // lite mode on low-memory phones
+        // Amounts start hidden every time the app starts (Home's eye closed), like the cards. Showing them
+        // with the eye lasts until the app is closed; it is never kept for the next start.
+        appScope.launch {
+            if (!profileStore.amountsHidden.first()) {
+                profileStore.setAmountsHidden(true)
+                Widgets.refresh(this@TaillyApp)
+            }
+        }
         appScope.launch {
             var first = true
             currency.collect {

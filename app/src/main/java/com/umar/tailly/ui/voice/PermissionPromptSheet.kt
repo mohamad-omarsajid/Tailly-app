@@ -38,10 +38,18 @@ class PermissionPromptSheet : TaillySheet() {
     private var _b: VoicePromptSheetBinding? = null
     private val b get() = _b!!
 
-    private val kind: Kind get() = Kind.valueOf(requireArguments().getString(ARG_KIND)!!)
+    /** Set when Android refused the mic without asking: the sheet then shows "Microphone is blocked". */
+    private var blockedNow = false
+    private val kind: Kind get() = if (blockedNow) Kind.MIC_BLOCKED else Kind.valueOf(requireArguments().getString(ARG_KIND)!!)
 
     private val askPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        onAnswer(granted)
+        // Mic refused and Android won't ask any more (no dialog shown): say how to turn it on instead of closing
+        if (!granted && kind == Kind.MIC_ASK && _b != null &&
+            !shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO)
+        ) {
+            blockedNow = true
+            bindTexts()
+        } else onAnswer(granted)
     }
 
     override fun onCreateContent(inflater: LayoutInflater, container: ViewGroup): View =
@@ -52,7 +60,10 @@ class PermissionPromptSheet : TaillySheet() {
         // PickerSheet: the header starts right under the 12dp handle, the options right under the header
         chrome.sheetHeader.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 0 }
         chrome.sheetContent.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 0 }
+        bindTexts()
+    }
 
+    private fun bindTexts() {
         val (titleRes, whyRes, nextRes, buttonRes) = when (kind) {
             Kind.MIC_ASK -> Texts(R.string.voice_mic_prompt_title, R.string.voice_mic_prompt_why, R.string.voice_mic_prompt_next, R.string.voice_continue)
             Kind.MIC_BLOCKED -> Texts(R.string.voice_mic_blocked_title, R.string.voice_mic_blocked_why, R.string.voice_mic_blocked_next, R.string.voice_open_settings)

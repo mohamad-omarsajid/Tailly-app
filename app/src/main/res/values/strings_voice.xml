@@ -38,7 +38,7 @@
     <string name="voice_mic_prompt_why">Tailly listens only while the mic button is on, to turn “Rickshaw 300” into an entry for you to check. It uses your phone’s on-device speech recognition when it can.</string>
     <string name="voice_mic_prompt_next">Next, Android asks for permission. You can always type instead.</string>
     <string name="voice_mic_blocked_title">Microphone is blocked</string>
-    <string name="voice_mic_blocked_why">Android has the microphone turned off for Tailly, so voice entry can’t listen. Typing in the box still works.</string>
+    <string name="voice_mic_blocked_why">Android has the microphone turned off for Tailly, so voice entry can’t listen. Quick add and + still work.</string>
     <string name="voice_mic_blocked_next">Turn it on in Android settings: Tailly, Permissions, Microphone.</string>
     <string name="voice_not_now">Not now</string>
     <string name="voice_continue">Continue</string>

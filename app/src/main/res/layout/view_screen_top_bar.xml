@@ -40,6 +40,15 @@
             tools:text="PKR 120,334 across 4 accounts" />
     </LinearLayout>
 
+    <!-- The app-wide eye (EyeButton): shows or hides every amount; on screens with money on them -->
+    <ImageView
+        android:id="@+id/topEye"
+        style="@style/Tailly.IconButton.Secondary"
+        android:layout_marginStart="12dp"
+        android:contentDescription="@string/home_hide_amounts"
+        android:src="@drawable/ic_eye_slash"
+        android:visibility="gone" />
+
     <ImageView
         android:id="@+id/topAction"
         style="@style/Tailly.IconButton.Secondary"

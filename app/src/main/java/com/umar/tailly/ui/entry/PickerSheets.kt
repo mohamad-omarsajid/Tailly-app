@@ -128,16 +128,21 @@ class CategoryPickerSheet : EntryPickerSheet() {
         data class Tile(val label: String, val icon: Int, val onClick: () -> Unit)
         val tiles = categories.map { c -> Tile(c.name, EntryUi.categoryIcon(ctx, c)) { onPick?.invoke(c.id); dismiss() } } +
             Tile(getString(R.string.picker_new), R.drawable.ic_plus) { newCategory() }
-        tiles.chunked(5).forEachIndexed { r, rowTiles ->
+        // As many 64dp tiles (10 apart) as fit the sheet: 5 on most phones, 4 on narrow ones (360dp) so the
+        // fifth isn't cut off at the edge. Tiles share the row's width; the last row keeps the same columns.
+        val width = resources.configuration.screenWidthDp - 48
+        val columns = ((width + 10) / (64 + 10)).coerceIn(3, 5)
+        tiles.chunked(columns).forEachIndexed { r, rowTiles ->
             val row = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-            rowTiles.forEachIndexed { i, t ->
-                val tile = PickerCategoryTileBinding.inflate(layoutInflater, row, false)
-                tile.tileIcon.setImageResource(t.icon)
-                tile.tileLabel.text = t.label
-                tile.root.contentDescription = t.label
-                tile.root.setOnClickListener { t.onClick() }
-                if (i > 0) (tile.root.layoutParams as LinearLayout.LayoutParams).marginStart = ctx.dp(10)
-                row.addView(tile.root)
+            for (i in 0 until columns) {
+                val t = rowTiles.getOrNull(i)
+                val slot: View = if (t == null) View(ctx) else PickerCategoryTileBinding.inflate(layoutInflater, row, false).also { tile ->
+                    tile.tileIcon.setImageResource(t.icon)
+                    tile.tileLabel.text = t.label
+                    tile.root.contentDescription = t.label
+                    tile.root.setOnClickListener { t.onClick() }
+                }.root
+                row.addView(slot, LinearLayout.LayoutParams(0, ctx.dp(64), 1f).apply { if (i > 0) marginStart = ctx.dp(10) })
             }
             b.options.addView(row, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 .apply { if (r > 0) topMargin = ctx.dp(10) })

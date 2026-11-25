@@ -162,6 +162,8 @@ class InsightsFragment : Fragment(R.layout.insights_fragment) {
         binding.topBar.topAction.isVisible = false
         binding.topBar.topBack.isVisible = true
         binding.topBar.topBack.setOnClickListener { findNavController().navigateUp() }
+        // The app-wide eye, right here: no need to go back to Home to show or hide amounts
+        com.umar.tailly.ui.common.EyeButton.attach(this, binding.topBar.topEye)
         binding.segSpending.setOnClickListener { viewModel.income.value = false }
         binding.segIncome.setOnClickListener { viewModel.income.value = true }
         binding.prevMonth.setOnClickListener { viewModel.previousMonth() }
@@ -182,10 +184,7 @@ class InsightsFragment : Fragment(R.layout.insights_fragment) {
     private fun show(ui: InsightsUi) {
         val ctx = requireContext()
         // SegmentedControl: selected = tint-strong pill, primary text
-        listOf(binding.segSpending to !ui.income, binding.segIncome to ui.income).forEach { (seg, on) ->
-            seg.setBackgroundResource(if (on) R.drawable.bg_segment_selected else 0)
-            seg.setTextColor(ctx.getColor(if (on) R.color.text_primary else R.color.text_secondary))
-        }
+        com.umar.tailly.ui.common.Segments.select(listOf(binding.segSpending, binding.segIncome), if (ui.income) 1 else 0)
 
         binding.monthTitle.text = ui.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))
         // Next is disabled on the current month (MonthSwitcher)

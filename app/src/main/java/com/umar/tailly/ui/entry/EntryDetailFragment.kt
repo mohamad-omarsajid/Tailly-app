@@ -54,6 +54,8 @@ class EntryDetailFragment : Fragment(R.layout.entry_fragment_detail) {
         b.scroll.driveStatusScrim()
 
         b.topBar.topTitle.setText(R.string.entry_detail_title)
+        // The app-wide eye, right here: no need to go back to Home to show or hide amounts
+        com.umar.tailly.ui.common.EyeButton.attach(this, b.topBar.topEye)
         b.topBar.topSubtitle.isVisible = false
         b.topBar.topAction.isVisible = false
         b.topBar.topBack.isVisible = true

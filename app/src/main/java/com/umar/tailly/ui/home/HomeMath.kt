@@ -22,6 +22,12 @@ data class HomeSummary(
     val oldestCheck: LocalDate?,
     val overdue: List<Task>,
     val dueToday: List<Task>,
+    /** Open tasks with no due date: shown on Home too, so a task added without a date is never lost. */
+    val noDate: List<Task> = emptyList(),
+    /** The newest open tasks (by when they were added, any date or none): Home shows these, up to 5. */
+    val latest: List<Task> = emptyList(),
+    /** Every open task, for the count and "See all". */
+    val openTotal: Int = 0,
     val tomorrowCount: Int,
     val showBalanceCheck: Boolean,
     val spending: SpendingRoom?,
@@ -120,9 +126,13 @@ object HomeMath {
             oldestCheck = oldestCheck,
             overdue = open.filter { it.dueDate!! < today }.sortedWith(compareBy({ it.dueDate }, { it.dueTimeMinutes ?: -1 })),
             dueToday = open.filter { it.dueDate == today }.sortedWith(compareBy({ it.dueTimeMinutes ?: -1 }, { it.sortOrder })),
+            noDate = tasks.filter { it.completedAt == null && it.parentId == null && it.dueDate == null }.sortedBy { it.sortOrder },
+            latest = tasks.filter { it.completedAt == null && it.parentId == null }.sortedByDescending { it.id }.take(LATEST_TASKS),
+            openTotal = tasks.count { it.completedAt == null && it.parentId == null },
             tomorrowCount = open.count { it.dueDate == today.plusDays(1) },
-            // Day one (nothing logged yet): opening balances were just typed, nothing to check (Figma)
-            showBalanceCheck = needsCheck && !snoozed && entries.isNotEmpty(),
+            // Not on day one: the opening balances were typed today, so there is nothing to check yet.
+            // Asks from the day after the first entry (entries are newest first, so the last is the oldest).
+            showBalanceCheck = needsCheck && !snoozed && entries.isNotEmpty() && entries.last().date < today,
             spending = spendingLimitPaisa?.let { roomFrom(it, today, monthExpenses, mustPays, holdBackMustPays) },
             mustPays = mustPays,
             people = peopleTotals(debts),
@@ -224,3 +234,6 @@ object HomeMath {
         )
     }
 }
+
+/** How many tasks Home lists (the newest ones); the rest are a tap away in Tasks. */
+const val LATEST_TASKS = 5
