@@ -9,5 +9,7 @@
         android:id="@+id/logMoneyTaskSheet"
         android:name="com.umar.tailly.ui.tasks.LogMoneyTaskSheet">
         <argument android:name="taskId" app:argType="long" android:defaultValue="-1L" />
+        <!-- The due date (epoch day) the reminder or widget was showing. -1 = opened from inside the app. -->
+        <argument android:name="dueDay" app:argType="long" android:defaultValue="-1L" />
     </dialog>
 </navigation>

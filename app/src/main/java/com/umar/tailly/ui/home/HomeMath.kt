@@ -1,5 +1,7 @@
 package com.umar.tailly.ui.home
 
+import com.umar.tailly.data.people.DebtMath
+import com.umar.tailly.data.people.PeopleTotals
 import com.umar.tailly.data.local.Account
 import com.umar.tailly.data.local.DebtDirection
 import com.umar.tailly.data.local.Entry
@@ -78,13 +80,6 @@ data class MustPays(
     val left: List<Task>,
 )
 
-data class PeopleTotals(
-    val owedToMePaisa: Long,
-    val iOwePaisa: Long,
-    val peopleCount: Int,
-    val overdueCount: Int,
-)
-
 object HomeMath {
 
     /** How many days without a balance check before Home asks for one. */
@@ -135,7 +130,7 @@ object HomeMath {
             showBalanceCheck = needsCheck && !snoozed && entries.isNotEmpty() && entries.last().date < today,
             spending = spendingLimitPaisa?.let { roomFrom(it, today, monthExpenses, mustPays, holdBackMustPays) },
             mustPays = mustPays,
-            people = peopleTotals(debts),
+            people = DebtMath.totals(debts),
             // [entries] are newest first already (EntryDao.observeAll: date DESC, id DESC)
             recent = entries.take(5),
             monthOutPaisa = monthExpenses.sumOf { it.amountPaisa },
@@ -224,15 +219,6 @@ object HomeMath {
         return (1..YearMonth.from(today).lengthOfMonth()).map { day -> if (day <= today.dayOfMonth) byDay[day] else null }
     }
 
-    fun peopleTotals(debts: List<DebtSummary>): PeopleTotals {
-        val open = debts.filter { !it.isSettled }
-        return PeopleTotals(
-            owedToMePaisa = open.filter { it.details.debt.direction == DebtDirection.LENT }.sumOf { it.outstandingPaisa },
-            iOwePaisa = open.filter { it.details.debt.direction == DebtDirection.BORROWED }.sumOf { it.outstandingPaisa },
-            peopleCount = open.map { it.details.debt.personId }.distinct().size,
-            overdueCount = open.filter { it.isOverdue }.map { it.details.debt.personId }.distinct().size,
-        )
-    }
 }
 
 /** How many tasks Home lists (the newest ones); the rest are a tap away in Tasks. */

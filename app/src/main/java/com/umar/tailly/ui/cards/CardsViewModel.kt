@@ -43,7 +43,7 @@ class CardsViewModel(private val app: TaillyApp) : ViewModel() {
     val revealed = mutableSetOf<Long>()
 
     private val names = combine(
-        app.database.accountDao().observeAll(),
+        app.moneyRepository.allAccounts,
         app.moneyRepository.allCategories,
         app.peopleRepository.activePeople,
     ) { accounts, categories, people ->
@@ -63,9 +63,8 @@ class CardsViewModel(private val app: TaillyApp) : ViewModel() {
     /** Undo for "Account updated.": put the old values back. */
     fun restore(before: Account) {
         viewModelScope.launch {
-            val dao = app.database.accountDao()
-            val now = dao.get(before.id) ?: return@launch
-            dao.update(
+            val now = app.moneyRepository.account(before.id) ?: return@launch
+            app.moneyRepository.updateAccount(
                 now.copy(
                     name = before.name, icon = before.icon, colour = before.colour, usedFor = before.usedFor, type = before.type,
                     mobileNumber = before.mobileNumber, accountNumber = before.accountNumber, iban = before.iban,

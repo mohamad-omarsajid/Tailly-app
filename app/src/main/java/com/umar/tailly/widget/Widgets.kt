@@ -287,7 +287,7 @@ object Widgets {
             // Locked: the app must be unlocked before anything changes
             TaillyLaunch.pending(ctx, TaillyLaunch.Open.EDIT_TASK, task.id, requestCode = (100_000 + task.id).toInt())
         } else if (amount != null) {
-            TaillyLaunch.pending(ctx, TaillyLaunch.Open.LOG_MONEY_TASK, task.id, requestCode = (200_000 + task.id).toInt())
+            TaillyLaunch.pending(ctx, TaillyLaunch.Open.LOG_MONEY_TASK, task.id, requestCode = (200_000 + task.id).toInt(), dueDay = task.dueDate?.toEpochDay() ?: -1L)
         } else {
             PendingIntent.getBroadcast(
                 ctx, (300_000 + task.id).toInt(),

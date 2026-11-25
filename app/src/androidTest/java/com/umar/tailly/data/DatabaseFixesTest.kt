@@ -17,7 +17,8 @@ import com.umar.tailly.data.people.DebtMath
 import com.umar.tailly.data.people.OverpaymentException
 import com.umar.tailly.data.people.PeopleRepository
 import com.umar.tailly.data.tasks.TaskRepository
-import com.umar.tailly.ui.people.OpeningBalances
+import com.umar.tailly.data.people.ArchiveResult
+import com.umar.tailly.data.tasks.LogResult
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -197,19 +198,18 @@ class DatabaseFixesTest {
 
     @Test
     fun openingBalanceEditKeepsDirectionAndRepaidAmount() = runTest {
-        val opening = OpeningBalances(db)
-        val ali = opening.addPerson("Ali", "", DebtDirection.LENT, 5_000_00)
+        val ali = people.addPersonWithOpening("Ali", "", DebtDirection.LENT, 5_000_00)
         val debtId = db.debtDao().observeForPerson(ali).first().single().debt.id
 
         // Nothing repaid: amount and direction can both change, and the installment follows
-        opening.set(ali, debtId, 0, DebtDirection.BORROWED, 6_000_00)
+        people.setOpeningBalance(ali, debtId, 0, DebtDirection.BORROWED, 6_000_00)
         var d = db.debtDao().getWithDetails(debtId)!!
         assertEquals(DebtDirection.BORROWED, d.debt.direction)
         assertEquals(6_000_00L, d.installments.single().amountPaisa)
 
         // 4,000 repaid: direction stays, amount can't drop below 4,000
         people.recordRepayment(debtId, 4_000_00, cashId, today)
-        opening.set(ali, debtId, 4_000_00, DebtDirection.LENT, 1_000_00)
+        people.setOpeningBalance(ali, debtId, 4_000_00, DebtDirection.LENT, 1_000_00)
         d = db.debtDao().getWithDetails(debtId)!!
         assertEquals(DebtDirection.BORROWED, d.debt.direction)
         assertEquals(4_000_00L, d.debt.principalPaisa)
@@ -239,5 +239,197 @@ class DatabaseFixesTest {
         tasks.tick(after) // paid: 30 Nov → back to the 31st in December
         assertEquals(LocalDate.of(2026, 12, 31), db.taskDao().get(id)!!.dueDate)
         assertNotNull(db.taskDao().get(id)!!.lastDoneAt)
+    }
+
+    // ---------- Bills: logged once, never twice ----------
+
+    private suspend fun foodId() = db.categoryDao().findByName("Food", CategoryKind.EXPENSE)!!.id
+
+    private suspend fun billEntry(amountPaisa: Long) =
+        Entry(type = EntryType.EXPENSE, amountPaisa = amountPaisa, date = today, accountId = cashId, categoryId = foodId(), title = "Internet")
+
+    @Test
+    fun loggingABillSavesTheEntryAndMovesItOnTogether() = runTest {
+        val id = tasks.addTask(Task(listId = listId(), title = "Internet", dueDate = today, amountPaisa = 3_200_00, repeat = Frequency.MONTHLY))
+        val bill = db.taskDao().get(id)!!
+
+        val result = tasks.logMoneyTask(bill, billEntry(3_200_00))
+
+        assertTrue(result is LogResult.Logged)
+        assertEquals(1, db.entryDao().observeAll().first().size)
+        assertEquals(today.plusMonths(1), db.taskDao().get(id)!!.dueDate)
+    }
+
+    @Test
+    fun anOldCopyOfABillCannotLogItASecondTime() = runTest {
+        val id = tasks.addTask(Task(listId = listId(), title = "Internet", dueDate = today, amountPaisa = 3_200_00, repeat = Frequency.MONTHLY))
+        val seenByTheScreen = db.taskDao().get(id)!! // e.g. the sheet an old notification opened
+
+        tasks.logMoneyTask(seenByTheScreen, billEntry(3_200_00))
+        val second = tasks.logMoneyTask(seenByTheScreen, billEntry(3_200_00))
+
+        assertEquals(LogResult.AlreadyDone, second)
+        assertEquals(1, db.entryDao().observeAll().first().size)             // still one expense
+        assertEquals(today.plusMonths(1), db.taskDao().get(id)!!.dueDate)    // moved on once, not twice
+    }
+
+    @Test
+    fun undoingALoggedBillRemovesTheEntryAndPutsTheBillBack() = runTest {
+        val id = tasks.addTask(Task(listId = listId(), title = "Internet", dueDate = today, amountPaisa = 3_200_00, repeat = Frequency.MONTHLY))
+        val logged = tasks.logMoneyTask(db.taskDao().get(id)!!, billEntry(3_200_00)) as LogResult.Logged
+
+        tasks.undoLog(logged)
+
+        assertTrue(db.entryDao().observeAll().first().isEmpty())
+        assertEquals(today, db.taskDao().get(id)!!.dueDate)
+    }
+
+    // ---------- Saving a new entry (EntrySaver) ----------
+
+    private fun saver() = EntrySaver(db, money, people, tasks)
+
+    @Test
+    fun savingALoanMakesTheDebtItsPlanAndTheEntry_andUndoRemovesAllThree() = runTest {
+        val ali = people.addPerson("Ali")
+
+        val undo = saver().save(
+            NewEntry(type = EntryType.LENT, amountPaisa = 9_000_00, date = today, accountId = cashId, personId = ali,
+                installmentCount = 3, installmentFrequency = Frequency.MONTHLY, firstDue = today.plusMonths(1)),
+        )
+
+        val debt = db.debtDao().getForPerson(ali).single()
+        assertEquals(9_000_00L, debt.debt.principalPaisa)
+        assertEquals(3, debt.installments.size)
+        assertEquals(EntryType.LENT, debt.entries.single().type)
+
+        undo()
+        assertTrue(db.debtDao().getForPerson(ali).isEmpty())
+        assertTrue(db.entryDao().observeAll().first().isEmpty())
+    }
+
+    @Test
+    fun savingAnExpenseFromABillTicksTheBill_andUndoTakesBothBack() = runTest {
+        val id = tasks.addTask(Task(listId = listId(), title = "Rent", dueDate = today, amountPaisa = 20_000_00))
+
+        val undo = saver().save(
+            NewEntry(type = EntryType.EXPENSE, amountPaisa = 20_000_00, date = today, accountId = cashId, categoryId = foodId(), taskId = id),
+        )
+        assertNotNull(db.taskDao().get(id)!!.completedAt)
+        assertEquals(1, db.entryDao().observeAll().first().size)
+
+        undo()
+        assertNull(db.taskDao().get(id)!!.completedAt)
+        assertTrue(db.entryDao().observeAll().first().isEmpty())
+    }
+
+    @Test
+    fun aRefusedSaveLeavesNothingBehind() = runTest {
+        val ali = people.addPerson("Ali")
+        val debtId = people.createDebt(ali, DebtDirection.LENT, cashId, today, DebtMath.planOneTime(1_000_00, null))
+
+        // Paying back more than is owed is refused, and the bill it came from must stay unticked
+        val id = tasks.addTask(Task(listId = listId(), title = "Ali pays", dueDate = today, amountPaisa = 5_000_00))
+        try {
+            saver().save(NewEntry(type = EntryType.GOT_BACK, amountPaisa = 5_000_00, date = today, accountId = cashId, personId = ali, repayDebtId = debtId, taskId = id))
+            fail("An overpayment should be refused")
+        } catch (e: OverpaymentException) {
+            // expected
+        }
+        assertEquals(1, db.entryDao().observeAll().first().size) // only the original loan
+        assertNull(db.taskDao().get(id)!!.completedAt)
+    }
+
+    // ---------- Archiving people ----------
+
+    @Test
+    fun someoneWithAnOpenBalanceCannotBeArchived() = runTest {
+        val ali = people.addPerson("Ali")
+        val debtId = people.createDebt(ali, DebtDirection.LENT, cashId, today, DebtMath.planOneTime(1_000_00, null))
+
+        assertEquals(ArchiveResult.HAS_OPEN_BALANCE, people.archivePerson(people.person(ali)!!))
+        assertFalse(people.person(ali)!!.isArchived)
+
+        // Once it's settled, archiving works and the history stays
+        people.recordRepayment(debtId, 1_000_00, cashId, today)
+        assertEquals(ArchiveResult.ARCHIVED, people.archivePerson(people.person(ali)!!))
+        assertTrue(people.person(ali)!!.isArchived)
+    }
+
+    @Test
+    fun someoneWithNoHistoryIsRemovedInstead() = runTest {
+        val sara = people.addPerson("Sara")
+        assertEquals(ArchiveResult.DELETED, people.archivePerson(people.person(sara)!!))
+        assertNull(people.person(sara))
+    }
+
+    // ---------- Categories ----------
+
+    @Test
+    fun typingAnExistingCategoryInOtherCapitalsPicksItInsteadOfAddingATwin() = runTest {
+        val before = db.categoryDao().observeAll().first().size
+        assertEquals(foodId(), money.findOrAddCategory("  food ", CategoryKind.EXPENSE))
+        assertEquals(before, db.categoryDao().observeAll().first().size)
+
+        val newId = money.findOrAddCategory("Pets", CategoryKind.EXPENSE)
+        assertEquals("Pets", money.category(newId)!!.name)
+    }
+
+    // ---------- Undo puts everything back ----------
+
+    @Test
+    fun deletingALoanAndUndoingBringsBackTheDebtItsPlanAndEveryEntry() = runTest {
+        val ali = people.addPerson("Ali")
+        val debtId = people.createDebt(ali, DebtDirection.LENT, cashId, today,
+            DebtMath.planInstallments(9_000_00, 3, today.plusMonths(1), Frequency.MONTHLY), frequency = Frequency.MONTHLY)
+        people.recordRepayment(debtId, 2_000_00, cashId, today)
+
+        val removed = people.deleteDebtForUndo(debtId)!!
+        assertTrue(db.debtDao().getForPerson(ali).isEmpty())
+        assertTrue(db.entryDao().observeAll().first().isEmpty())
+
+        people.restoreDebt(removed)
+        val back = db.debtDao().getWithDetails(debtId)!!
+        assertEquals(3, back.installments.size)
+        assertEquals(2, back.entries.size) // the loan and the repayment
+        assertEquals(2_000_00L, DebtMath.repaidOf(back))
+    }
+
+    @Test
+    fun deletingATaskAndUndoingBringsBackItsSubtasks() = runTest {
+        val parentId = tasks.addTask(Task(listId = listId(), title = "Trip"))
+        tasks.addTask(Task(listId = listId(), title = "Book tickets", parentId = parentId))
+        val parent = db.taskDao().get(parentId)!!
+        val subs = tasks.subtasksOf(parentId)
+        assertEquals(1, subs.size)
+
+        tasks.deleteTask(parent)
+        assertTrue(tasks.allTasks.first().isEmpty()) // the subtask went with it
+
+        tasks.restoreDeleted(parent, subs)
+        assertEquals(listOf("Book tickets", "Trip"), tasks.allTasks.first().map { it.title }.sorted())
+        assertEquals(parentId, tasks.subtasksOf(parentId).single().parentId)
+    }
+
+    @Test
+    fun movingATaskToAnotherListTakesItsSubtasksAlong() = runTest {
+        val work = tasks.addList("Work")
+        val parentId = tasks.addTask(Task(listId = listId(), title = "Report"))
+        tasks.addTask(Task(listId = listId(), title = "Collect numbers", parentId = parentId))
+
+        tasks.updateTask(db.taskDao().get(parentId)!!.copy(listId = work))
+
+        assertEquals(work, db.taskDao().get(parentId)!!.listId)
+        assertEquals(work, tasks.subtasksOf(parentId).single().listId)
+    }
+
+    @Test
+    fun archivingAnAccountUnlinksTheBillsPaidFromIt() = runTest {
+        val bankId = db.accountDao().getActive().first { it.type == AccountType.BANK }.id
+        val billId = tasks.addTask(Task(listId = listId(), title = "Internet", dueDate = today, amountPaisa = 3_200_00, accountId = bankId))
+
+        money.archiveAccount(money.account(bankId)!!)
+
+        assertTrue(money.account(bankId)!!.isArchived)
+        assertNull(db.taskDao().get(billId)!!.accountId) // it falls back to the first account when logged
     }
 }

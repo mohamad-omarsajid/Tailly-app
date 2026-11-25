@@ -1,6 +1,6 @@
 package com.umar.tailly.ui.entry
 
-import androidx.room.withTransaction
+import com.umar.tailly.data.NewEntry
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -14,11 +14,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.umar.tailly.R
-import com.umar.tailly.TaillyApp
 import com.umar.tailly.app
 import com.umar.tailly.data.local.Category
 import com.umar.tailly.data.local.CategoryKind
-import com.umar.tailly.data.local.DebtDirection
 import com.umar.tailly.data.local.Entry
 import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.data.local.Frequency
@@ -27,7 +25,6 @@ import com.umar.tailly.data.local.isRepayment
 import com.umar.tailly.data.money.AccountBalance
 import com.umar.tailly.data.people.DebtMath
 import com.umar.tailly.data.people.DebtSummary
-import com.umar.tailly.data.people.PlannedInstallment
 import com.umar.tailly.databinding.EntrySheetAddBinding
 import com.umar.tailly.ui.common.AmountKeypad
 import com.umar.tailly.ui.common.Chips
@@ -168,7 +165,11 @@ class AddEntrySheet : TaillySheet() {
 
         val app = requireContext().app
         viewLifecycleOwner.lifecycleScope.launch {
-            entryId?.let { id -> editing = app.database.entryDao().get(id) }
+            entryId?.let { id ->
+                editing = app.moneyRepository.entry(id)
+                // Asked to edit an entry that no longer exists: close, rather than quietly turn into "New entry"
+                if (editing == null) { dismissAllowingStateLoss(); return@launch }
+            }
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 combine(
                     app.moneyRepository.allBalances,
@@ -651,60 +652,28 @@ class AddEntrySheet : TaillySheet() {
                     }
                     return@launch
                 }
-                // Saving the entry and ticking the bill it came from (if any) are one step: both or neither
-                val (undo, untick) = app.database.withTransaction {
-                val u: suspend () -> Unit = when (type) {
-                    EntryType.EXPENSE, EntryType.INCOME, EntryType.TRANSFER -> {
-                        val entry = Entry(
-                            type = type, amountPaisa = amount, date = date, accountId = accountId,
-                            toAccountId = if (type == EntryType.TRANSFER) toAccountId else null,
-                            categoryId = categoryId, personId = if (type == EntryType.TRANSFER) null else personId,
-                            title = note,
-                        )
-                        val id = app.moneyRepository.addEntry(entry)
-                        suspend { app.moneyRepository.deleteEntry(entry.copy(id = id)) }
-                    }
-                    EntryType.LENT, EntryType.BORROWED -> {
-                        val planned: List<PlannedInstallment> =
-                            if (installments) DebtMath.planInstallments(amount, plan.count, firstDue, plan.frequency)
-                            else DebtMath.planOneTime(amount, dueDate)
-                        val id = app.peopleRepository.createDebt(
-                            personId = personId!!,
-                            direction = if (type == EntryType.LENT) DebtDirection.LENT else DebtDirection.BORROWED,
-                            accountId = accountId, date = date, plan = planned,
-                            frequency = if (installments) plan.frequency else null, note = note,
-                        )
-                        suspend { app.peopleRepository.deleteDebt(id) }
-                    }
-                    else -> {
-                        // More than this loan? The rest pays their next loans, oldest first (one entry each)
-                        val ids = app.peopleRepository.recordRepaymentAcrossDebts(debtId!!, amount, accountId, date, note)
-                        suspend { ids.forEach { id -> app.database.entryDao().get(id)?.let { app.database.entryDao().delete(it) } } }
-                    }
-                }
-                u to tickTask(app, taskId)
-                }
+                // The sheet only collects the fields. EntrySaver knows what saving means for each type,
+                // and ticks the bill this came from (if any) in the same step: both happen, or neither.
+                val undo = app.entrySaver.save(
+                    NewEntry(
+                        type = type, amountPaisa = amount, date = date, accountId = accountId,
+                        toAccountId = toAccountId, categoryId = categoryId, personId = personId, note = note,
+                        installmentCount = if (installments) plan.count else null,
+                        installmentFrequency = plan.frequency,
+                        firstDue = firstDue, dueDate = dueDate,
+                        repayDebtId = debtId, taskId = taskId,
+                    ),
+                )
                 // Opened from a person's screen: PersonFragment shows its own "Loan to X saved." snackbar.
                 if (openedFromPerson && EntryLogic.isPeople(type)) return@launch
                 EntryUi.snackbar(activity, activity.getString(R.string.entry_saved, savedName)) {
-                    activity.lifecycleScope.launch {
-                        runCatching { undo() }
-                        runCatching { untick?.invoke() }
-                    }
+                    activity.lifecycleScope.launch { undo() }
                 }
             } catch (ex: Exception) {
                 EntryUi.snackbar(activity, activity.getString(R.string.entry_not_saved, ex.message ?: ""), onUndo = null)
             }
         }
         dismissAllowingStateLoss()
-    }
-
-    /** Logging a money task ticks it (a repeating one moves to its next date). Returns its undo. */
-    private suspend fun tickTask(app: TaillyApp, taskId: Long?): (suspend () -> Unit)? {
-        val id = taskId ?: return null
-        val task = app.database.taskDao().get(id) ?: return null
-        val before = app.taskRepository.tick(task)
-        return { app.taskRepository.restore(before) }
     }
 
     // ─────────────────────────────── State ───────────────────────────────

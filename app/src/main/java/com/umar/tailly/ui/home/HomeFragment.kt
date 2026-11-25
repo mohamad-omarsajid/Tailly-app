@@ -2,7 +2,6 @@ package com.umar.tailly.ui.home
 
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -28,12 +27,8 @@ import com.umar.tailly.ui.common.staggerIn
 import com.umar.tailly.app
 import com.umar.tailly.data.local.Account
 import com.umar.tailly.data.local.CategoryKind
-import com.umar.tailly.data.local.Entry
-import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.data.local.Task
 import com.umar.tailly.databinding.FragmentHomeBinding
-import com.umar.tailly.databinding.ItemEntryRowBinding
-import com.umar.tailly.databinding.ItemTaskRowBinding
 import com.umar.tailly.databinding.ViewCategoryTileBinding
 import com.umar.tailly.ui.common.AccountCards
 import com.umar.tailly.ui.common.pop
@@ -453,7 +448,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             return
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            val id = requireContext().app.database.categoryDao().findByName(getString(label), CategoryKind.EXPENSE)?.id ?: -1L
+            val id = requireContext().app.moneyRepository.findCategory(getString(label), CategoryKind.EXPENSE)?.id ?: -1L
             Routes.addEntry(this@HomeFragment, categoryId = id)
         }
     }

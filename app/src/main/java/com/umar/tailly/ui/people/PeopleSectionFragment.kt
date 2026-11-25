@@ -39,8 +39,10 @@ data class PeopleSectionUi(
     /** Chosen currency code; part of the state so a change redraws the screen. */
     val currency: String = MoneyFormat.currency,
 ) {
-    val owedToMe: Long get() = people.sumOf { it.net.coerceAtLeast(0) }
-    val iOwe: Long get() = people.sumOf { (-it.net).coerceAtLeast(0) }
+    /** The same rule Home uses (DebtMath.totals), so the two screens can't disagree. */
+    private val totals get() = com.umar.tailly.data.people.DebtMath.totals(people.flatMap { it.debts })
+    val owedToMe: Long get() = totals.owedToMePaisa
+    val iOwe: Long get() = totals.iOwePaisa
     val overdueCount: Int get() = people.count { it.overdue != null }
     /** Same rule as Home's People card: people with something still owed either way (settled people don't count). */
     val openCount: Int get() = people.count { it.open.isNotEmpty() }

@@ -72,14 +72,13 @@ class EditAccountFragment : Fragment(R.layout.cards_edit_fragment) {
         val id = arguments?.getLong(ARG_ACCOUNT_ID, -1L) ?: -1L
         val restoring = savedInstanceState != null
         viewLifecycleOwner.lifecycleScope.launch {
-            val dao = requireContext().app.database.accountDao()
-            val loaded = dao.get(id)
+            val loaded = requireContext().app.moneyRepository.account(id)
             if (loaded == null) {
                 findNavController().navigateUp()
                 return@launch
             }
             account = loaded
-            hasEntries = dao.entryCount(id) > 0
+            hasEntries = requireContext().app.moneyRepository.entryCountOfAccount(id) > 0
             if (!restoring) {
                 icon = CardsText.iconName(loaded)
                 colour = loaded.colour
@@ -148,7 +147,7 @@ class EditAccountFragment : Fragment(R.layout.cards_edit_fragment) {
         )
         val app = requireContext().app
         lifecycleScope.launch {
-            app.database.accountDao().update(after)
+            app.moneyRepository.updateAccount(after)
             setFragmentResult(RESULT_UPDATED, resultOf(before))
             findNavController().navigateUp()
         }
@@ -180,14 +179,10 @@ class EditAccountFragment : Fragment(R.layout.cards_edit_fragment) {
         busy = true
         val app = requireContext().app
         lifecycleScope.launch {
-            val dao = app.database.accountDao()
-            // Delete when nothing uses it (money tasks are unlinked); otherwise, or if the delete is refused, archive
+            // Delete when nothing uses it (money tasks are unlinked); otherwise, or if the delete is refused, archive.
+            // Archiving also unlinks its bills, so they fall back to the first account instead of a hidden one.
             val deleted = runCatching { app.moneyRepository.deleteAccountIfUnused(current) }.getOrDefault(false)
-            if (!deleted) {
-                dao.update(current.copy(isArchived = true))
-                // Bills paid from it would log into a hidden account: they fall back to the first account instead
-                app.database.taskDao().clearAccount(current.id)
-            }
+            if (!deleted) app.moneyRepository.archiveAccount(current)
             val nav = findNavController()
             if (!nav.popBackStack(R.id.nav_cards, true)) nav.navigateUp()
         }

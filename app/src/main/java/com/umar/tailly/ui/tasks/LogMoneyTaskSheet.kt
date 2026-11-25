@@ -1,6 +1,6 @@
 package com.umar.tailly.ui.tasks
 
-import androidx.room.withTransaction
+import com.umar.tailly.data.tasks.LogResult
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -56,8 +56,16 @@ class LogMoneyTaskSheet : TaillySheet() {
         val taskId = requireArguments().getLong("taskId", -1L)
         val app = requireContext().app
         viewLifecycleOwner.lifecycleScope.launch {
-            val t = app.database.taskDao().get(taskId)
-            if (t == null) { dismiss(); return@launch }
+            val t = app.taskRepository.get(taskId)
+            // An old notification can still open this sheet after the bill was paid. Paid means: finished,
+            // or (a repeating bill) already moved on from the due date that notification was about.
+            val askedFor = requireArguments().getLong("dueDay", -1L)
+            val movedOn = askedFor >= 0 && t?.dueDate?.toEpochDay() != askedFor
+            if (t == null || t.completedAt != null || movedOn) {
+                if (t != null) TaskSnack.show(requireActivity(), getString(R.string.tasks_already_logged, t.title))
+                dismiss()
+                return@launch
+            }
             task = t
             if (savedInstanceState == null) {
                 b.logAmount.setText(t.amountPaisa?.let { MoneyFormat.amount(it) }.orEmpty())
@@ -65,8 +73,8 @@ class LogMoneyTaskSheet : TaillySheet() {
             } else {
                 accountId = savedInstanceState.getLong(KEY_ACCOUNT, -1L).takeIf { it >= 0 }
             }
-            accountName = accountId?.let { app.database.accountDao().get(it)?.name }
-            categoryName = t.categoryId?.let { app.database.categoryDao().get(it)?.name }
+            accountName = accountId?.let { app.moneyRepository.account(it)?.name }
+            categoryName = t.categoryId?.let { app.moneyRepository.category(it)?.name }
             b.logConfirm.setText(if (t.moneyIn) R.string.tasks_log_income else R.string.tasks_log_expense)
             drawHeader()
             drawAccount()
@@ -77,7 +85,7 @@ class LogMoneyTaskSheet : TaillySheet() {
             MoneyPickers.account(this, accountId) { id ->
                 accountId = id
                 viewLifecycleOwner.lifecycleScope.launch {
-                    accountName = app.database.accountDao().get(id)?.name
+                    accountName = app.moneyRepository.account(id)?.name
                     drawHeader(); drawAccount()
                 }
             }
@@ -136,7 +144,7 @@ class LogMoneyTaskSheet : TaillySheet() {
         if (account == null) {
             MoneyPickers.account(this, null) { id ->
                 accountId = id
-                viewLifecycleOwner.lifecycleScope.launch { accountName = requireContext().app.database.accountDao().get(id)?.name; drawHeader(); drawAccount(); log() }
+                viewLifecycleOwner.lifecycleScope.launch { accountName = requireContext().app.moneyRepository.account(id)?.name; drawHeader(); drawAccount(); log() }
             }
             return
         }
@@ -167,28 +175,21 @@ class LogMoneyTaskSheet : TaillySheet() {
         val message = TaskRules.nextDue(t)?.let { getString(R.string.tasks_logged_next, t.title, DateText.shortOrLong(it)) }
             ?: getString(R.string.tasks_logged, t.title)
         val failed = getString(R.string.tasks_log_failed)
+        val alreadyLogged = getString(R.string.tasks_already_logged, t.title)
         lifecycleScope.launch {
-            // The expense and moving the bill on are one step: both happen, or (if anything fails) neither
-            val (id, before) = try {
-                app.database.withTransaction {
-                    val added = app.moneyRepository.addEntry(entry)
-                    val before = app.taskRepository.tick(t)
-                    // Next time, suggest the account and category it was really paid with (Undo restores both)
-                    val dao = app.database.taskDao()
-                    dao.get(t.id)?.let { now ->
-                        if (now.accountId != account || now.categoryId != category) dao.update(now.copy(accountId = account, categoryId = category))
-                    }
-                    added to before
-                }
+            // The expense and moving the bill on are one step in the repository: both happen, or neither
+            val result = try {
+                app.taskRepository.logMoneyTask(t, entry)
             } catch (e: Exception) {
                 busy = false
                 TaskSnack.show(activity, failed)
                 return@launch
             }
             dismissAllowingStateLoss()
-            TaskSnack.show(activity, message) {
-                app.moneyRepository.deleteEntry(entry.copy(id = id))
-                app.taskRepository.restore(before)
+            when (result) {
+                is LogResult.Logged -> TaskSnack.show(activity, message) { app.taskRepository.undoLog(result) }
+                // It was ticked somewhere else while this sheet was open: don't log it a second time
+                LogResult.AlreadyDone -> TaskSnack.show(activity, alreadyLogged)
             }
         }
     }

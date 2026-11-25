@@ -128,9 +128,8 @@ class AddAccountSheet : TaillySheet() {
         val kept = details.keepOnly(Providers.kindFor(name, icon))
         lifecycleScope.launch {
             withContext(NonCancellable) {
-                val dao = app.database.accountDao()
-                val existing = dao.observeAll().first()
-                dao.insert(
+                val existing = app.moneyRepository.allAccounts.first()
+                app.moneyRepository.addAccount(
                     Account(
                         name = name.trim(),
                         type = CardsText.typeFor(icon),

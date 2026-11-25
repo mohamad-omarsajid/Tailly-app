@@ -15,6 +15,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.shareIn
 import java.time.LocalDate
 import java.time.YearMonth
@@ -44,6 +45,30 @@ class MoneyRepository(private val db: AppDatabase) {
     // ── Reading ──
 
     val activeAccounts: Flow<List<Account>> = accounts.observeActive()
+
+    /** Every account, archived ones too (old entries still need their names). */
+    val allAccounts: Flow<List<Account>> = accounts.observeAll()
+
+    /** One account, or null if it's gone. */
+    suspend fun account(id: Long): Account? = accounts.get(id)
+
+    /** How many entries use this account, as source or destination (it can only be deleted at 0). */
+    suspend fun entryCountOfAccount(id: Long): Int = accounts.entryCount(id)
+
+    /** One category, or null if it's gone. */
+    suspend fun category(id: Long): Category? = categories.get(id)
+
+    /** The category with exactly this name and kind, archived or not. null when there is none. */
+    suspend fun findCategory(name: String, kind: CategoryKind): Category? = categories.findByName(name.trim(), kind)
+
+    /** How many entries use this category (it can only be deleted at 0). */
+    suspend fun entryCountOfCategory(id: Long): Int = categories.entryCount(id)
+
+    /** One entry, or null if it's gone. */
+    suspend fun entry(id: Long): Entry? = entries.get(id)
+
+    /** One entry, kept up to date (null once it's deleted). */
+    fun observeEntry(id: Long): Flow<Entry?> = entries.observe(id)
 
     fun categories(kind: CategoryKind): Flow<List<Category>> = categories.observe(kind)
 
@@ -133,6 +158,91 @@ class MoneyRepository(private val db: AppDatabase) {
 
     suspend fun deleteEntry(entry: Entry) = entries.delete(entry)
 
+    /** Undo for a delete: puts the same row back with its old id, so anything pointing at it still works. */
+    suspend fun restoreEntry(entry: Entry) {
+        entries.insert(entry)
+    }
+
+    // ── Accounts ──
+
+    suspend fun addAccount(account: Account): Long = accounts.insert(account)
+
+    suspend fun updateAccount(account: Account) = accounts.update(account)
+
+    /**
+     * Hides an account without losing its history. Bills that were paid from it lose the link,
+     * so they don't log into an account the user can no longer see. Both happen, or neither.
+     */
+    suspend fun archiveAccount(account: Account) = db.withTransaction {
+        accounts.update(account.copy(isArchived = true))
+        db.taskDao().clearAccount(account.id)
+    }
+
+    /** Brings an archived account back. */
+    suspend fun unarchiveAccount(account: Account) = accounts.update(account.copy(isArchived = false))
+
+    /** Balance check: remembers the day this account was last matched against the real balance. */
+    suspend fun markAccountChecked(accountId: Long, day: LocalDate) {
+        accounts.get(accountId)?.let { accounts.update(it.copy(lastCheckedOn = day)) }
+    }
+
+    /**
+     * First launch: saves the accounts the user set up. [wanted] is in the order they were added;
+     * [savedIds] remembers which row each one became, so going back and forward in setup edits the
+     * same rows instead of adding copies. Returns the updated ids.
+     *
+     * The database starts with two empty rows, "Cash" and "Bank". An untouched one of the right type is
+     * reused; the ones nobody used are removed. With nothing added, one Cash account stays, since every
+     * entry needs an account to come from. All in one transaction.
+     */
+    suspend fun saveSetupAccounts(wanted: List<Account>, savedIds: Map<Int, Long>): Map<Int, Long> = db.withTransaction {
+        val ids = savedIds.toMutableMap()
+        val starters = accounts.getActive()
+            .filter { it.name in STARTER_ACCOUNT_NAMES && it.id !in ids.values && it.openingBalancePaisa == 0L && accounts.entryCount(it.id) == 0 }
+            .toMutableList()
+        wanted.forEachIndexed { index, account ->
+            val already = ids[index]?.let { accounts.get(it) }
+            val reuse = already ?: starters.firstOrNull { it.type == account.type }?.also { starters.remove(it) }
+            if (reuse != null) {
+                accounts.update(account.copy(id = reuse.id))
+                ids[index] = reuse.id
+            } else {
+                ids[index] = accounts.insert(account.copy(id = 0))
+            }
+        }
+        val unused = if (wanted.isNotEmpty()) starters else starters.filter { it.type != com.umar.tailly.data.local.AccountType.CASH }
+        unused.forEach { db.taskDao().clearAccount(it.id); accounts.delete(it) }
+        ids
+    }
+
+    // ── Categories ──
+
+    suspend fun addCategory(category: Category): Long = categories.insert(category)
+
+    suspend fun updateCategory(category: Category) = categories.update(category)
+
+    /**
+     * The category called [name], made if there isn't one yet (placed last). Capital letters don't matter,
+     * so typing "food" picks the existing "Food" instead of adding a twin, and an archived match comes back.
+     */
+    suspend fun findOrAddCategory(name: String, kind: CategoryKind): Long = db.withTransaction {
+        val clean = name.trim()
+        val all = categories.observeAll().first().filter { it.kind == kind }
+        val match = all.firstOrNull { it.name.equals(clean, ignoreCase = true) }
+        if (match != null) {
+            if (match.isArchived) categories.update(match.copy(isArchived = false))
+            match.id
+        } else {
+            val last = all.maxOfOrNull { it.sortOrder } ?: 0
+            categories.insert(Category(name = clean, kind = kind, sortOrder = last + 1))
+        }
+    }
+
+    /** Saves the order the user dragged the categories into: the first one gets 0, the next 1... */
+    suspend fun saveCategoryOrder(ordered: List<Category>) = db.withTransaction {
+        ordered.forEachIndexed { index, c -> if (c.sortOrder != index) categories.update(c.copy(sortOrder = index)) }
+    }
+
     /**
      * Removes an account nobody uses. Returns false (and changes nothing) when entries still point at it:
      * archive it instead. Money tasks that used it lose the link (they then pay from the first account).
@@ -150,5 +260,10 @@ class MoneyRepository(private val db: AppDatabase) {
         db.taskDao().clearCategory(category.id)
         categories.delete(category)
         true
+    }
+
+    private companion object {
+        /** The two rows a new database starts with (AppDatabase's StarterData). */
+        val STARTER_ACCOUNT_NAMES = setOf("Cash", "Bank")
     }
 }

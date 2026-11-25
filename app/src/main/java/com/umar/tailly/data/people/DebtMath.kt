@@ -43,6 +43,16 @@ data class DebtSummary(
     val nextDue: InstallmentStatus? get() = installments.firstOrNull { it.remainingPaisa > 0 }
 }
 
+/** The People numbers every screen shows: one rule, worked out in [DebtMath.totals]. */
+data class PeopleTotals(
+    val owedToMePaisa: Long,
+    val iOwePaisa: Long,
+    /** People with something still open, either way. */
+    val peopleCount: Int,
+    /** People with at least one overdue installment. */
+    val overdueCount: Int,
+)
+
 /**
  * Debt calculations: splitting into installments, and working out what's paid and overdue.
  * No interest anywhere: the amount to repay is exactly the amount lent or borrowed.
@@ -149,5 +159,23 @@ object DebtMath {
             DebtDirection.LENT -> summary.outstandingPaisa
             DebtDirection.BORROWED -> -summary.outstandingPaisa
         }
+    }
+
+    /**
+     * "Owed to me" and "I owe" across everyone. Home and Money › People both call this, so they always agree.
+     *
+     * It is added up PER PERSON, after netting: if Ali owes me 1,000 and I owe Ali 300, Ali owes me 700
+     * and I owe nobody. (Adding the two directions separately would say "owed 1,000, I owe 300",
+     * which is not what would actually change hands.)
+     */
+    fun totals(debts: List<DebtSummary>): PeopleTotals {
+        val open = debts.filter { !it.isSettled }
+        val netPerPerson = open.groupBy { it.details.debt.personId }.mapValues { (_, theirs) -> netWithPerson(theirs) }
+        return PeopleTotals(
+            owedToMePaisa = netPerPerson.values.sumOf { it.coerceAtLeast(0) },
+            iOwePaisa = netPerPerson.values.sumOf { (-it).coerceAtLeast(0) },
+            peopleCount = netPerPerson.size,
+            overdueCount = open.filter { it.isOverdue }.map { it.details.debt.personId }.distinct().size,
+        )
     }
 }

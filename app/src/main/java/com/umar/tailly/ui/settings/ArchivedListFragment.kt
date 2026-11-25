@@ -48,26 +48,26 @@ class ArchivedListFragment : Fragment(R.layout.settings_archived) {
         }
 
         val ctx = requireContext()
-        val db = ctx.app.database
+        val app = ctx.app
         val items: Flow<List<Item>> = when (group) {
-            ArchivedGroup.ACCOUNTS -> db.accountDao().observeAll().map { all ->
+            ArchivedGroup.ACCOUNTS -> app.moneyRepository.allAccounts.map { all ->
                 all.filter { it.isArchived }.map { a ->
-                    Item(a.name, SettingsUi.iconByName(ctx, a.icon) ?: R.drawable.ic_wallet) { db.accountDao().update(a.copy(isArchived = false)) }
+                    Item(a.name, SettingsUi.iconByName(ctx, a.icon) ?: R.drawable.ic_wallet) { app.moneyRepository.unarchiveAccount(a) }
                 }
             }
-            ArchivedGroup.CATEGORIES -> db.categoryDao().observeAll().map { all ->
+            ArchivedGroup.CATEGORIES -> app.moneyRepository.allCategories.map { all ->
                 all.filter { it.isArchived }.sortedBy { it.name.lowercase() }.map { c ->
-                    Item(c.name, SettingsUi.categoryIcon(ctx, c)) { db.categoryDao().update(c.copy(isArchived = false)) }
+                    Item(c.name, SettingsUi.categoryIcon(ctx, c)) { app.moneyRepository.updateCategory(c.copy(isArchived = false)) }
                 }
             }
-            ArchivedGroup.PEOPLE -> db.personDao().observeAll().map { all ->
+            ArchivedGroup.PEOPLE -> app.peopleRepository.allPeople.map { all ->
                 all.filter { it.isArchived }.map { p ->
-                    Item(p.name, R.drawable.ic_user_circle) { db.personDao().update(p.copy(isArchived = false)) }
+                    Item(p.name, R.drawable.ic_user_circle) { app.peopleRepository.setArchived(p, false) }
                 }
             }
-            ArchivedGroup.LISTS -> db.taskDao().observeAllLists().map { all ->
+            ArchivedGroup.LISTS -> app.taskRepository.allLists.map { all ->
                 all.filter { it.isArchived }.map { l ->
-                    Item(l.name, R.drawable.ic_list_checks) { db.taskDao().updateList(l.copy(isArchived = false)) }
+                    Item(l.name, R.drawable.ic_list_checks) { app.taskRepository.updateList(l.copy(isArchived = false)) }
                 }
             }
         }

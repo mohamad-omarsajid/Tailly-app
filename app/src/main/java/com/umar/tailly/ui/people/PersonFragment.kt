@@ -72,10 +72,10 @@ class PersonViewModel(private val app: TaillyApp, val personId: Long) : ViewMode
     // Overdue is worked out for a date: follow Today, which moves on at midnight
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     val ui: StateFlow<PersonUi?> = combine(
-        app.database.personDao().observeAll().map { all -> all.firstOrNull { it.id == personId } },
+        app.peopleRepository.observePerson(personId),
         com.umar.tailly.ui.common.Today.flow.flatMapLatest { day -> app.peopleRepository.debtsOf(personId, day).map { it to day } },
         app.peopleRepository.timelineOf(personId),
-        app.database.accountDao().observeAll(),
+        app.moneyRepository.allAccounts,
         combine(app.moneyRepository.allCategories, app.profileStore.amountsHidden, app.currency) { c, h, cur -> Triple(c, h, cur) },
     ) { person, (debts, today), entries, accounts, (categories, hidden, currency) ->
         PersonUi(
@@ -94,7 +94,7 @@ class PersonViewModel(private val app: TaillyApp, val personId: Long) : ViewMode
     var wasOverdue = false
 
     fun undoDebt(debtId: Long) = viewModelScope.launch { app.peopleRepository.deleteDebt(debtId) }
-    fun undoEntry(entry: Entry) = viewModelScope.launch { app.database.entryDao().delete(entry) }
+    fun undoEntry(entry: Entry) = viewModelScope.launch { app.peopleRepository.deleteEntry(entry) }
 }
 
 /** A person's screen (Figma "10 · People": Ali 209:6827, Hamza 259:11690, Bilal 283:18951, snackbars 283:18381/18571/18756). */

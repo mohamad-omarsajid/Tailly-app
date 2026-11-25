@@ -74,6 +74,7 @@
     <string name="people_repayment_saved_clear">Repayment saved. No longer overdue.</string>
     <string name="people_entry_saved">Entry saved.</string>
     <string name="people_archived">%1$s archived.</string>
+    <string name="people_archive_open_balance">%1$s still has money open. Settle it before archiving.</string>
     <string name="people_deleted">%1$s removed.</string>
 
     <!-- New / Edit person -->

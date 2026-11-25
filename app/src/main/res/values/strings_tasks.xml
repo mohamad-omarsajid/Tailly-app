@@ -72,6 +72,7 @@
     <string name="tasks_logged_next">“%1$s” logged · next due %2$s</string>
     <string name="tasks_skipped">“%1$s” skipped this time</string>
     <string name="tasks_skipped_next">“%1$s” skipped · next due %2$s</string>
+    <string name="tasks_already_logged">%1$s was already ticked. Nothing new was logged.</string>
     <string name="tasks_log_failed">Couldn’t log it. Check the amount and category.</string>
 
     <!-- Lists (263:12135, 263:12207, 248:9996) -->
