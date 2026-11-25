@@ -58,9 +58,6 @@ object Backup {
     /** Suggested file name for the save dialog, e.g. "Tailly backup 2026-11-20.tailly". */
     fun suggestedName(): String = "Tailly backup ${LocalDate.now()}.tailly"
 
-    /** Suggested file name for Export CSV. */
-    fun suggestedCsvName(): String = "Tailly entries ${LocalDate.now()}.csv"
-
     /** Writes a backup to [uri] (from ACTION_CREATE_DOCUMENT). Returns true when saved. */
     suspend fun write(context: Context, uri: Uri): Boolean = withContext(Dispatchers.IO + NonCancellable) {
         try {
@@ -170,24 +167,30 @@ object Backup {
         return out.toString(Charsets.UTF_8.name())
     }
 
-    /** Figma "Export CSV": every entry as a CSV for Excel / Google Sheets. Returns true when saved. */
-    suspend fun exportCsv(context: Context, uri: Uri): Boolean = withContext(Dispatchers.IO) {
+    /**
+     * Export: a ledger of [period] as a CSV for Excel / Google Sheets (see Ledger).
+     * Returns how many entries it lists, or null when the file couldn't be written.
+     */
+    suspend fun exportLedger(context: Context, uri: Uri, period: LedgerPeriod): Int? = withContext(Dispatchers.IO + NonCancellable) {
         try {
             val db = context.app.database
             val entries = db.entryDao().observeAll().first()
-            val accounts = db.accountDao().observeAll().first().associate { it.id to it.name }
+            val allAccounts = db.accountDao().observeAll().first()
             val categories = db.categoryDao().observeAll().first().associate { it.id to it.name }
             val people = db.personDao().observeAll().first().associate { it.id to it.name }
-            val text = BackupCsv.build(entries, accounts, categories, people)
-            writeText(context, uri, text)
+            val text = Ledger.build(
+                allEntries = entries,
+                // Archived accounts count too: their money was real, and old entries still point at them
+                openingTotalPaisa = allAccounts.sumOf { it.openingBalancePaisa },
+                accounts = allAccounts.associate { it.id to it.name },
+                categories = categories,
+                people = people,
+                period = period,
+            )
+            if (writeText(context, uri, text)) Ledger.count(entries, period) else null
         } catch (e: Exception) {
-            false
+            null
         }
-    }
-
-    /** How many entries Export CSV writes (for "Exported 312 entries to Google Drive."). */
-    suspend fun entryCount(context: Context): Int = withContext(Dispatchers.IO) {
-        context.app.database.entryDao().observeAll().first().size
     }
 
     /**
@@ -636,34 +639,6 @@ object BackupJson {
 /** Export CSV: pure text building, unit-tested. */
 object BackupCsv {
 
-    const val HEADER = "date,type,title,amount,category,account,person,note"
-
-    fun build(
-        entries: List<Entry>,
-        accounts: Map<Long, String>,
-        categories: Map<Long, String>,
-        people: Map<Long, String>,
-    ): String = buildString {
-        // BOM so Excel reads Urdu and other non-English names correctly
-        append('\uFEFF')
-        append(HEADER).append("\r\n")
-        entries.sortedWith(compareBy<Entry> { it.date }.thenBy { it.id }).forEach { e ->
-            val account = accounts[e.accountId].orEmpty() +
-                (e.toAccountId?.let { " → " + accounts[it].orEmpty() } ?: "")
-            listOf(
-                e.date.toString(),
-                typeLabel(e.type),
-                e.title,
-                decimal(e.amountPaisa),
-                e.categoryId?.let { categories[it] }.orEmpty(),
-                account,
-                e.personId?.let { people[it] }.orEmpty(),
-                e.note,
-            ).joinTo(this, ",") { field(it) }
-            append("\r\n")
-        }
-    }
-
     /** "Expense", "Paid back"... */
     fun typeLabel(type: EntryType): String = when (type) {
         EntryType.INCOME -> "Income"
@@ -684,10 +659,18 @@ object BackupCsv {
         return "$sign${p / 100}.${(p % 100).toString().padStart(2, '0')}"
     }
 
-    /** Quotes a field when it has a comma, quote, line break or edge spaces (RFC 4180). */
+    /**
+     * One CSV cell. Quoted when it has a comma, quote, line break or edge spaces (RFC 4180).
+     *
+     * Text that starts with = + - or @ gets a leading apostrophe. A spreadsheet treats such a cell as a
+     * FORMULA and runs it, so a note like "=HYPERLINK(...)" typed by anyone could do things when the file is
+     * opened. The apostrophe tells the spreadsheet "this is just text". Numbers are left alone.
+     */
     fun field(value: String): String {
-        val needsQuotes = value.any { it == ',' || it == '"' || it == '\n' || it == '\r' } ||
-            value.startsWith(" ") || value.endsWith(" ")
-        return if (needsQuotes) "\"" + value.replace("\"", "\"\"") + "\"" else value
+        val isNumber = value.toBigDecimalOrNull() != null
+        val safe = if (!isNumber && value.isNotEmpty() && value[0] in "=+-@") "'$value" else value
+        val needsQuotes = safe.any { it == ',' || it == '"' || it == '\n' || it == '\r' } ||
+            safe.startsWith(" ") || safe.endsWith(" ")
+        return if (needsQuotes) "\"" + safe.replace("\"", "\"\"") + "\"" else safe
     }
 }

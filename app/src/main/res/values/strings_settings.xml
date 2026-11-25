@@ -30,7 +30,21 @@
     <string name="motion_tip">Feeling slow? Lighter animations can help this phone.</string>
     <string name="motion_tip_action">Make lighter</string>
     <string name="settings_backup_and_restore">Backup and restore</string>
-    <string name="settings_export_csv">Export CSV</string>
+    <string name="settings_export_csv">Export a ledger</string>
+    <string name="settings_ledger_title">Which period?</string>
+    <string name="settings_ledger_7_days">Last 7 days</string>
+    <string name="settings_ledger_30_days">Last 30 days</string>
+    <string name="settings_ledger_this_month">This month</string>
+    <string name="settings_ledger_last_month">Last month</string>
+    <string name="settings_ledger_custom">Choose dates</string>
+    <string name="settings_ledger_from">From which day?</string>
+    <string name="settings_ledger_to">Up to which day?</string>
+    <string name="settings_ledger_range">%1$s to %2$s</string>
+    <string name="settings_ledger_empty">Saved, but there are no entries from %1$s.</string>
+    <plurals name="settings_ledger_exported">
+        <item quantity="one">Exported %1$d entry to %2$s.</item>
+        <item quantity="other">Exported %1$d entries to %2$s.</item>
+    </plurals>
     <string name="settings_archived">Archived</string>
     <string name="settings_about_tailly">About Tailly</string>
     <string name="settings_on">On</string>
@@ -38,7 +52,6 @@
     <string name="settings_version_short">v%1$s</string>
     <string name="settings_app_lock_on">App lock is on.</string>
     <string name="settings_app_lock_unavailable">PIN setup isn\'t available yet.</string>
-    <string name="settings_exported">Exported %1$d entries to %2$s.</string>
     <string name="settings_export_failed">Export didn\'t save. Try another folder.</string>
     <string name="settings_close_drawer">Close menu</string>
 
@@ -122,7 +135,7 @@
     <string name="settings_restore_warning_body">Tailly saves a backup of the current data first, so nothing is lost.</string>
     <string name="settings_restore_from_file">Restore from a file</string>
     <string name="settings_export">Export</string>
-    <string name="settings_export_note">For Excel or Google Sheets. Works offline; the file stays where you save it.</string>
+    <string name="settings_export_note">A statement for the period you pick: every entry with money in, money out and the balance after it. Opens in Excel or Google Sheets. Works offline; the file stays where you save it.</string>
     <string name="settings_backup_failed_title">Backup didn\'t save</string>
     <string name="settings_backup_failed_body">The file couldn\'t be written. Free some space or choose another folder.</string>
     <string name="settings_backup_saved">Backup saved to %1$s.</string>

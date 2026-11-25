@@ -15,7 +15,6 @@ import com.umar.tailly.data.backup.Backup
 import com.umar.tailly.data.backup.RestoreResult
 import com.umar.tailly.databinding.SettingsBackupBinding
 import com.umar.tailly.ui.common.DateText
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
@@ -65,9 +64,7 @@ class BackupFragment : Fragment(R.layout.settings_backup) {
             ) { restore(uri) }
         }
     }
-    private val createCsv = registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        if (uri != null) exportCsv(uri)
-    }
+    private val ledgerExport = LedgerExport(this) { message -> if (_binding != null) settingsSnackbar(message) }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -91,7 +88,7 @@ class BackupFragment : Fragment(R.layout.settings_backup) {
         binding.restoreWarning.info(getString(R.string.settings_restore_warning_title), getString(R.string.settings_restore_warning_body))
         binding.backUpNow.setOnClickListener { startBackup() }
         binding.restore.setOnClickListener { openBackup.launch(arrayOf("*/*")) }
-        binding.exportCsv.setOnClickListener { createCsv.launch(Backup.suggestedCsvName()) }
+        binding.exportCsv.setOnClickListener { ledgerExport.start() }
         binding.undoRestore.bind(R.drawable.ic_clock_counter_clockwise, getString(R.string.settings_before_last_restore)) { askUndoRestore() }
         showFailed()
         showSafetyCopy()
@@ -239,14 +236,6 @@ class BackupFragment : Fragment(R.layout.settings_backup) {
         binding.restore.isEnabled = enabled
         binding.undoRestore.root.isEnabled = enabled
         binding.backUpNow.isEnabled = enabled
-    }
-
-    private fun exportCsv(uri: Uri) {
-        val ctx = requireContext().applicationContext
-        viewLifecycleOwner.lifecycleScope.launch {
-            val message = SettingsUi.exportCsv(ctx, uri)
-            if (_binding != null) settingsSnackbar(message)
-        }
     }
 
     /** "Today, 9:41 PM" or "8 Nov, 9:14 PM" (Figma). */

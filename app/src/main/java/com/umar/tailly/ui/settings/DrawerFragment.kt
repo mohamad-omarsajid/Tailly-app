@@ -11,7 +11,6 @@ import android.view.WindowManager
 import android.view.animation.DecelerateInterpolator
 import androidx.activity.ComponentDialog
 import androidx.activity.addCallback
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -22,7 +21,6 @@ import androidx.navigation.fragment.findNavController
 import com.google.android.material.snackbar.Snackbar
 import com.umar.tailly.R
 import com.umar.tailly.app
-import com.umar.tailly.data.backup.Backup
 import com.umar.tailly.databinding.SettingsDrawerBinding
 import com.umar.tailly.databinding.SettingsRowBinding
 import com.umar.tailly.ui.common.MoneyFormat
@@ -58,9 +56,7 @@ class DrawerFragment : DialogFragment() {
     /** Set when we sent the user to PIN setup; on return, "App lock is on." if it worked (281:16794). */
     private var waitingForLockSetup = false
 
-    private val exportCsv = registerForActivityResult(ActivityResultContracts.CreateDocument("text/csv")) { uri ->
-        if (uri != null) export(uri)
-    }
+    private val ledgerExport = LedgerExport(this) { message -> if (isAdded && _binding != null) snackbar(message) }
 
     override fun getTheme(): Int = R.style.Tailly_Settings_DrawerDialog
 
@@ -146,7 +142,7 @@ class DrawerFragment : DialogFragment() {
         // (No Hide amounts row: the eye on every screen does it)
         motionRow = inflater.settingsRow(b.groupPrivacy, R.drawable.ic_film_slate, getString(R.string.settings_animations), motionValue()) { pickMotion() }
         inflater.settingsRow(b.groupPrivacy, R.drawable.ic_cloud_arrow_up, getString(R.string.settings_backup_and_restore)) { open(R.id.settingsBackupFragment) }
-        inflater.settingsRow(b.groupPrivacy, R.drawable.ic_file_csv, getString(R.string.settings_export_csv)) { exportCsv.launch(Backup.suggestedCsvName()) }
+        inflater.settingsRow(b.groupPrivacy, R.drawable.ic_file_csv, getString(R.string.settings_export_csv)) { ledgerExport.start() }
         archivedRow = inflater.settingsRow(b.groupPrivacy, R.drawable.ic_clock_counter_clockwise, getString(R.string.settings_archived)) { open(R.id.settingsArchivedFragment) }
         // About
         inflater.settingsRow(b.groupAbout, R.drawable.ic_info, getString(R.string.settings_about_tailly), getString(R.string.settings_version_short, versionName())) {
@@ -233,15 +229,6 @@ class DrawerFragment : DialogFragment() {
         MotionLevelSheet().apply {
             onChanged = { if (this@DrawerFragment._binding != null) motionRow.setValue(motionValue()) }
         }.show(childFragmentManager, "pickMotion")
-    }
-
-    private fun export(uri: Uri) {
-        val ctx = requireContext().applicationContext
-        viewLifecycleOwner.lifecycleScope.launch {
-            val message = SettingsUi.exportCsv(ctx, uri)
-            if (!isAdded || _binding == null) return@launch
-            snackbar(message)
-        }
     }
 
     /** Snackbars go on the dialog's own window, or they'd sit behind it. */
