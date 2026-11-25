@@ -2,6 +2,7 @@
 <!-- Today widget (Figma 301:20072): 354 × 398 on a 402 phone ≈ 4 × 4 cells -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_today_desc"
+    android:previewLayout="@layout/widget_today"
     android:initialLayout="@layout/widget_today"
     android:minWidth="250dp"
     android:minHeight="180dp"

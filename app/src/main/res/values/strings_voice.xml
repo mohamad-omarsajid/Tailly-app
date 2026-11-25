@@ -13,8 +13,8 @@
     <string name="voice_ready_title">Speak an entry or a task</string>
     <string name="voice_ready_hint">Try “Rickshaw 300 from cash” or “Call Ali tomorrow at 10”.</string>
     <string name="voice_on_device">On device</string>
-    <string name="voice_online">Online</string>
-    <string name="voice_online_note">This phone recognises speech online with Google. Nothing is saved until you confirm.</string>
+    <string name="voice_online">Offline</string>
+    <string name="voice_online_note">Uses this phone’s own speech, no internet. Nothing is saved until you confirm.</string>
     <string name="voice_will_add">Tailly will add</string>
     <string name="voice_add_items">Add %1$d</string>
     <string name="voice_add_one">Add</string>
@@ -89,12 +89,12 @@
     <string name="notify_due_on">Due %1$s</string>
 
     <!-- ── Widgets (Figma 13 · Widgets and notifications) ── -->
-    <string name="widget_balance_name">Balance</string>
-    <string name="widget_balance_desc">Total balance and each account</string>
+    <string name="widget_balance_name">Tailly · Balance</string>
+    <string name="widget_balance_desc">Your total and each account at a glance, with an eye to hide amounts</string>
     <!-- Widget amount image (screen reader label; Widgets.kt sets the amount itself) -->
     <string name="widget_balance_total">Total balance</string>
-    <string name="widget_today_name">Today</string>
-    <string name="widget_today_desc">Overdue and due-today tasks</string>
+    <string name="widget_today_name">Tailly · Today’s tasks</string>
+    <string name="widget_today_desc">Late and due-today tasks, with a quick Add a task</string>
     <string name="widget_total_balance">Total balance</string>
     <string name="widget_hidden_small">%1$s&#160;•••</string>
     <string name="widget_hidden_out">−%1$s&#160;•••</string>

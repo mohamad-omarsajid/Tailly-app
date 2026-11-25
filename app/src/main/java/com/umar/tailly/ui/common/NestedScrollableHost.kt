@@ -35,11 +35,16 @@ class NestedScrollableHost @JvmOverloads constructor(
     var pullDown: PullDown? = null
     var canPullDown: () -> Boolean = { false }
 
+    /** The same for a drag to the RIGHT while [canPullRight] (Cards: the first card, sliding back to Home). */
+    var pullRight: PullDown? = null
+    var canPullRight: () -> Boolean = { false }
+
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private var startX = 0f
     private var startY = 0f
     private var decided = false
     private var pulling = false
+    private var sideways = false // the pull is to the right, not down
     private var velocity: VelocityTracker? = null
 
     override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
@@ -49,6 +54,7 @@ class NestedScrollableHost @JvmOverloads constructor(
                 startY = e.y
                 decided = false
                 pulling = false
+                sideways = false
                 velocity?.recycle()
                 velocity = VelocityTracker.obtain().also { it.addMovement(e) }
                 parent?.requestDisallowInterceptTouchEvent(true)
@@ -69,6 +75,13 @@ class NestedScrollableHost @JvmOverloads constructor(
                             parent?.requestDisallowInterceptTouchEvent(true)
                             return true
                         }
+                        if (!vertical && e.x > startX && pullRight != null && canPullRight()) {
+                            // The first card is dragged right, back towards Home's stack: ours too
+                            pulling = true
+                            sideways = true
+                            parent?.requestDisallowInterceptTouchEvent(true)
+                            return true
+                        }
                         parent?.requestDisallowInterceptTouchEvent(!vertical)
                     }
                 }
@@ -81,15 +94,16 @@ class NestedScrollableHost @JvmOverloads constructor(
     override fun onTouchEvent(e: MotionEvent): Boolean {
         if (!pulling) return super.onTouchEvent(e)
         velocity?.addMovement(e)
-        val dy = (e.y - startY - touchSlop).coerceAtLeast(0f)
+        val target = if (sideways) pullRight else pullDown
+        val dy = if (sideways) (e.x - startX - touchSlop).coerceAtLeast(0f) else (e.y - startY - touchSlop).coerceAtLeast(0f)
         when (e.actionMasked) {
-            MotionEvent.ACTION_MOVE -> pullDown?.onPull(dy)
+            MotionEvent.ACTION_MOVE -> target?.onPull(dy)
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                 velocity?.computeCurrentVelocity(1000)
-                val vy = velocity?.yVelocity ?: 0f
+                val vy = (if (sideways) velocity?.xVelocity else velocity?.yVelocity) ?: 0f
                 pulling = false
                 parent?.requestDisallowInterceptTouchEvent(false)
-                pullDown?.onRelease(dy, vy, cancelled = e.actionMasked == MotionEvent.ACTION_CANCEL)
+                target?.onRelease(dy, vy, cancelled = e.actionMasked == MotionEvent.ACTION_CANCEL)
                 velocity?.recycle()
                 velocity = null
             }

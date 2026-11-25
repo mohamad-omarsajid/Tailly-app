@@ -30,17 +30,36 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content" />
 
-            <com.google.android.material.imageview.ShapeableImageView
-                android:id="@+id/avatar"
-                android:layout_width="72dp"
-                android:layout_height="72dp"
+            <!-- The photo with a camera badge on its corner (like YouTube), so it is clear it can be changed -->
+            <FrameLayout
+                android:id="@+id/avatarHolder"
+                android:layout_width="88dp"
+                android:layout_height="88dp"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="40dp"
-                android:contentDescription="@string/settings_change_photo"
-                android:foreground="?attr/selectableItemBackgroundBorderless"
-                android:scaleType="centerCrop"
-                android:src="@drawable/bg_circle_brand_subtle"
-                app:shapeAppearanceOverlay="@style/Tailly.Shape.Circle" />
+                android:clipChildren="false"
+                android:stateListAnimator="@animator/press_scale">
+
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/avatar"
+                    android:layout_width="88dp"
+                    android:layout_height="88dp"
+                    android:contentDescription="@string/settings_change_photo"
+                    android:scaleType="centerCrop"
+                    android:src="@drawable/bg_circle_brand_subtle"
+                    app:shapeAppearanceOverlay="@style/Tailly.Shape.Circle" />
+
+                <ImageView
+                    android:id="@+id/avatarCamera"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_gravity="bottom|end"
+                    android:background="@drawable/bg_camera_badge"
+                    android:importantForAccessibility="no"
+                    android:padding="7dp"
+                    android:src="@drawable/ic_camera"
+                    app:tint="@color/text_primary" />
+            </FrameLayout>
 
             <TextView
                 style="@style/Tailly.Settings.FieldLabel"

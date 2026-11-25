@@ -25,6 +25,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.google.android.material.snackbar.Snackbar
 import com.umar.tailly.R
 import com.umar.tailly.ui.common.staggerIn
+import com.umar.tailly.ui.common.beginRows
+import com.umar.tailly.ui.common.arrive
 import com.umar.tailly.app
 import com.umar.tailly.data.local.Account
 import com.umar.tailly.data.local.CategoryKind
@@ -240,11 +242,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         // Late ones show in red. Everything else is one tap away: the heading or "See all tasks" opens Tasks.
         binding.todayCount.text = s.openTotal.toString()
         val rows = binding.todayRows
+        rows.beginRows()
         rows.removeAllViews()
         val accounts = s.accounts.associate { it.account.id to it.account }
         s.latest.forEach { task ->
             val late = task.dueDate != null && task.dueDate < ui.today
-            rows.addView(taskRow(task, ui, accounts, overdue = late))
+            rows.addView(taskRow(task, ui, accounts, overdue = late).also { rows.arrive(task.id, it) })
         }
         binding.todayTomorrow.text = resources.getQuantityString(R.plurals.home_open_count, s.openTotal, s.openTotal)
 
@@ -326,14 +329,18 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         } else peopleCount
 
         // ── Recent ──
+        binding.recentRows.beginRows()
         binding.recentRows.removeAllViews()
         val names = EntryNames(ui.categories, accounts, ui.people)
         s.recent.forEach {
-            binding.recentRows.addView(EntryRows.create(layoutInflater, binding.recentRows, it, names, hidden, onLongClick = { e, v -> EntryActions.showLongPress(this, e, v) }) { e -> Routes.entryDetail(this, e.id) })
+            binding.recentRows.addView(EntryRows.create(layoutInflater, binding.recentRows, it, names, hidden, onLongClick = { e, v -> EntryActions.showLongPress(this, e, v) }) { e -> Routes.entryDetail(this, e.id) }
+                .also { row -> binding.recentRows.arrive(it.id, row) }) // an entry just saved slides in
         }
         // First data on this screen: its sections rise in one after another (once)
         if (!entered) { entered = true; binding.cards.staggerIn() }
         if (!firstDrawn) { firstDrawn = true; binding.root.doOnPreDraw { startPostponedEnterTransition() } }
+        // Build the Cards page while Home sits idle, so pulling a card out never waits for it
+        com.umar.tailly.ui.common.ViewPrewarm.schedule(requireActivity(), R.layout.cards_fragment)
     }
 
     // ───────────── Rows ─────────────

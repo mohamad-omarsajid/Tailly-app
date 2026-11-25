@@ -149,6 +149,7 @@
             android:layout_gravity="center_horizontal"
             android:layout_marginTop="8dp"
             android:background="?attr/selectableItemBackground"
+            android:stateListAnimator="@animator/press_dim"
             android:text="@string/cards_archive_account"
             android:textAppearance="@style/TextAppearance.Tailly.BodyMd.Medium"
             android:textColor="@color/status_error_text" />

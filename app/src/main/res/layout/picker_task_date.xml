@@ -82,6 +82,7 @@
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:background="?attr/selectableItemBackgroundBorderless"
+            android:stateListAnimator="@animator/press_dim"
             android:contentDescription="@string/picker_task_prev_month"
             android:src="@drawable/ic_caret_left"
             app:tint="@color/text_primary" />
@@ -92,6 +93,7 @@
             android:layout_height="24dp"
             android:layout_marginStart="12dp"
             android:background="?attr/selectableItemBackgroundBorderless"
+            android:stateListAnimator="@animator/press_dim"
             android:contentDescription="@string/picker_task_next_month"
             android:src="@drawable/ic_caret_right"
             app:tint="@color/text_primary" />

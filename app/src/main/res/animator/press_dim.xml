@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rows and list items: a quick soft dim while pressed, instead of a ripple box. Alpha only (cheap). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="true" android:state_pressed="true">
+        <objectAnimator android:duration="70" android:propertyName="alpha" android:valueTo="0.6" android:valueType="floatType" />
+    </item>
+    <item>
+        <objectAnimator android:duration="180" android:propertyName="alpha" android:valueTo="1" android:valueType="floatType" />
+    </item>
+</selector>

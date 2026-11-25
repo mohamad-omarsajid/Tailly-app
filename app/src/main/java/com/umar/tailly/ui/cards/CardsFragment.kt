@@ -86,6 +86,11 @@ class CardsFragment : Fragment(R.layout.cards_fragment) {
     /** Opened from a card on Home (it already slid out there): this screen just fades in, no entrance of its own. */
     private val fromHomeCard get() = arguments?.getBoolean(ARG_FROM_HOME_CARD) == true
 
+    /** The page built ahead of time while Home was idle (ViewPrewarm), or built now if none is ready. */
+    override fun onCreateView(inflater: android.view.LayoutInflater, container: android.view.ViewGroup?, savedInstanceState: Bundle?): View? =
+        com.umar.tailly.ui.common.ViewPrewarm.take(activity, R.layout.cards_fragment)
+            ?: super.onCreateView(inflater, container, savedInstanceState)
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = CardsFragmentBinding.bind(view)
@@ -223,6 +228,38 @@ class CardsFragment : Fragment(R.layout.cards_fragment) {
                     return
                 }
                 b.pager.animate().translationY(0f).scaleX(1f).scaleY(1f).setDuration(280)
+                    .setInterpolator(android.view.animation.OvershootInterpolator(1.1f)).start()
+                b.details.animate().alpha(1f).setDuration(200).start()
+            }
+        }
+        // On the FIRST card, swiping right (there is no card before it) puts it back: it slides right, towards
+        // where Home's stack sits, tilting a little like a card being tucked away, and Home returns. The
+        // reverse of pulling it out of the stack. Short drags spring back.
+        binding.cardsHost.canPullRight = { binding.pager.currentItem == 0 && binding.scroll.scrollY == 0 }
+        binding.cardsHost.pullRight = object : com.umar.tailly.ui.common.NestedScrollableHost.PullDown {
+            override fun onPull(dy: Float) {
+                val b = _binding ?: return
+                val p = (dy / dp(260)).coerceIn(0f, 1f)
+                b.pager.translationX = dy
+                b.pager.rotation = 6f * p
+                b.pager.scaleX = 1f - 0.08f * p
+                b.pager.scaleY = 1f - 0.08f * p
+                b.details.alpha = 1f - p
+            }
+
+            override fun onRelease(dy: Float, velocityY: Float, cancelled: Boolean) {
+                val b = _binding ?: return
+                val goHome = !cancelled && (dy > dp(96) || (velocityY > dp(900) && dy > dp(24)))
+                if (goHome) {
+                    b.root.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY)
+                    // Finish the slide off the right edge (quick, GPU layer), then back to Home
+                    b.pager.animate().translationX(b.root.width.toFloat()).rotation(10f).setDuration(160)
+                        .setInterpolator(Motion.exit).withLayer()
+                        .withEndAction { if (_binding != null) findNavController().navigateUp() }.start()
+                    b.details.animate().alpha(0f).setDuration(120).start()
+                    return
+                }
+                b.pager.animate().translationX(0f).rotation(0f).scaleX(1f).scaleY(1f).setDuration(280)
                     .setInterpolator(android.view.animation.OvershootInterpolator(1.1f)).start()
                 b.details.animate().alpha(1f).setDuration(200).start()
             }

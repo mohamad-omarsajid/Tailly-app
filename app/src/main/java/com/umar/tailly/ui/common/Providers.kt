@@ -47,6 +47,9 @@ object Providers {
 
     fun banks(currency: String): List<Provider> = BANKS[currency].orEmpty().map { Provider(it, ProviderKind.BANK) }
 
+    /** Every wallet and bank name Tailly knows (all currencies): words voice should hear right. */
+    fun allNames(): List<String> = WALLETS.values.flatten() + BANKS.values.flatten()
+
     /** A listed provider by its exact name (any currency), so a typed "jazzcash" is still a wallet. */
     private fun byName(name: String): Provider? {
         val key = name.trim()

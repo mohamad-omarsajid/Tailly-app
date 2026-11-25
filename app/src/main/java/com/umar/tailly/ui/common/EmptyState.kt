@@ -25,4 +25,12 @@ fun ViewEmptyStateBinding.show(
         emptyAction.setText(action)
         emptyAction.setOnClickListener { onAction?.invoke() }
     }
+    // The first time this message shows here: its icon tile floats up a little and the words follow
+    if (root.getTag(com.umar.tailly.R.id.empty_shown) != title) {
+        root.setTag(com.umar.tailly.R.id.empty_shown, title)
+        (emptyIcon.parent as? android.view.View ?: emptyIcon).readyPop(0.85f)
+        emptyTitle.slideInNew(40)
+        emptyMessage.slideInNew(80)
+        if (action != null) emptyAction.slideInNew(120)
+    }
 }

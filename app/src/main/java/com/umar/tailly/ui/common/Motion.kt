@@ -252,3 +252,50 @@ fun View.breathe(): android.animation.Animator? {
         start()
     }
 }
+
+/**
+ * A row that was not there before slides up 10dp and fades in (a task or entry just added), so new things
+ * arrive instead of popping into place. GPU layer while it runs; nothing in lite mode.
+ */
+fun View.slideInNew(delay: Long = 0) {
+    if (!Motion.extras) return
+    alpha = 0f
+    translationY = dpF(10f)
+    animate().alpha(1f).translationY(0f).setStartDelay(delay)
+        .setDuration(Motion.duration(this, R.integer.motion_medium) + 40).setInterpolator(Motion.enter).withLayer().start()
+}
+
+/** A small "ready" pop (96% → 100% with a little overshoot): a button that just became usable, a tab icon. */
+fun View.readyPop(from: Float = 0.9f) {
+    if (!Motion.extras) return
+    animate().cancel()
+    scaleX = from
+    scaleY = from
+    animate().scaleX(1f).scaleY(1f).setDuration(Motion.duration(this, R.integer.motion_medium))
+        .setInterpolator(android.view.animation.OvershootInterpolator(2.2f)).start()
+}
+
+/** Which rows a list showed last time it was built (for [arrive]). */
+private class RowsSeen {
+    var seen: Set<Any> = emptySet()
+    var current: MutableSet<Any> = mutableSetOf()
+    var builds = 0
+}
+
+/** Call right before a list rebuilds its rows: what it showed last time is remembered for [arrive]. */
+fun android.view.ViewGroup.beginRows() {
+    val s = getTag(R.id.rows_seen) as? RowsSeen ?: RowsSeen().also { setTag(R.id.rows_seen, it) }
+    s.seen = s.current
+    s.current = mutableSetOf()
+    s.builds++
+}
+
+/**
+ * Call for each row as the list is rebuilt: a row whose [key] (task or entry id) wasn't there in the previous
+ * build slides in. Nothing moves the first time a list is drawn, only things added after.
+ */
+fun android.view.ViewGroup.arrive(key: Any, row: View) {
+    val s = getTag(R.id.rows_seen) as? RowsSeen ?: return
+    s.current += key
+    if (s.builds > 1 && key !in s.seen) row.slideInNew()
+}
