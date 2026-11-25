@@ -74,7 +74,29 @@
     <string name="settings_preview">Preview</string>
     <string name="settings_night_preview_title">Anything to log today?</string>
     <string name="settings_night_preview_body">Tap to open Add entry. Nothing is logged unless you save.</string>
-    <string name="settings_night_note">Tailly asks once a day, at the time you pick.</string>
+    <string name="settings_night_note">Tailly asks at each time you add, every day. Tap a time to change or remove it.</string>
+    <string name="settings_add_time">Add another time</string>
+    <string name="settings_reminder_n">Reminder %1$d</string>
+    <string name="settings_change_time">Change time</string>
+    <string name="settings_remove_time">Remove</string>
+    <string name="settings_times_full">That is the most reminders a day (%1$d).</string>
+    <string name="settings_time_taken">There is already a reminder at that time.</string>
+    <string name="settings_delivery">Are reminders reaching you?</string>
+    <string name="settings_delivery_allowed">Notifications</string>
+    <string name="settings_delivery_exact">On-time delivery</string>
+    <string name="settings_delivery_battery">Battery saving</string>
+    <string name="settings_status_allowed">Allowed</string>
+    <string name="settings_status_blocked">Blocked</string>
+    <string name="settings_status_exact_on">Exact</string>
+    <string name="settings_status_exact_off">Can be late</string>
+    <string name="settings_status_battery_ok">Not restricted</string>
+    <string name="settings_status_battery_limited">May stop reminders</string>
+    <string name="settings_send_test">Send a test reminder</string>
+    <string name="settings_test_sent">Sent. Pull down the notification shade to see it.</string>
+    <string name="settings_test_blocked">Android is blocking Tailly\'s notifications. Tap Notifications above to allow them.</string>
+    <string name="settings_delivery_note">If the test arrives but real reminders don\'t, your phone is closing Tailly in the background. Tap Battery saving and choose Unrestricted (or Don\'t optimise) for Tailly.</string>
+    <string name="notify_test_title">Test reminder</string>
+    <string name="notify_test_text">Reminders are working on this phone.</string>
 
     <!-- Backup and restore -->
     <string name="settings_backup">Backup</string>

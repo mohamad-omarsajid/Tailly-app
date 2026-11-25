@@ -55,12 +55,19 @@
             android:layout_marginTop="16dp"
             android:text="@string/settings_night_reminder" />
 
+        <!-- One row per reminder time, added in code (tap a row to change or remove it) -->
+        <LinearLayout
+            android:id="@+id/timeRows"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:orientation="vertical" />
+
         <include
-            android:id="@+id/timeRow"
+            android:id="@+id/addTime"
             layout="@layout/settings_row"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:layout_marginTop="4dp" />
+            android:layout_height="48dp" />
 
         <TextView
             style="@style/Tailly.Settings.GroupTitle"
@@ -78,5 +85,41 @@
             style="@style/Tailly.Settings.Note"
             android:layout_marginTop="16dp"
             android:text="@string/settings_night_note" />
+
+        <!-- "Are reminders reaching me?": what Android currently allows, each row opens the place to fix it -->
+        <TextView
+            style="@style/Tailly.Settings.GroupTitle"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_delivery" />
+
+        <include
+            android:id="@+id/statusAllowed"
+            layout="@layout/settings_row"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp" />
+
+        <include
+            android:id="@+id/statusExact"
+            layout="@layout/settings_row"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <include
+            android:id="@+id/statusBattery"
+            layout="@layout/settings_row"
+            android:layout_width="match_parent"
+            android:layout_height="48dp" />
+
+        <TextView
+            android:id="@+id/sendTest"
+            style="@style/Tailly.Settings.Button.Secondary"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_send_test" />
+
+        <TextView
+            style="@style/Tailly.Settings.Note"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_delivery_note" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

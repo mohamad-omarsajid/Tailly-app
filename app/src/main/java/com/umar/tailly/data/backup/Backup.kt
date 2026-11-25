@@ -275,7 +275,7 @@ object Backup {
         notifyMoneyTasks = store.notifyMoneyTasks.first(),
         notifyBalanceCheck = store.notifyBalanceCheck.first(),
         nightReminder = store.nightReminder.first(),
-        nightReminderMinutes = store.nightReminderMinutes.first(),
+        nightReminderTimes = store.nightReminderTimes.first(),
         balanceCheckDay = store.balanceCheckDay.first(),
         spendingLimitPaisa = store.spendingLimitPaisa.first(),
     )
@@ -289,7 +289,7 @@ object Backup {
         s.notifyMoneyTasks?.let { store.setNotifyMoneyTasks(it) }
         s.notifyBalanceCheck?.let { store.setNotifyBalanceCheck(it) }
         s.nightReminder?.let { store.setNightReminder(it) }
-        s.nightReminderMinutes?.let { store.setNightReminderMinutes(it) }
+        s.nightReminderTimes?.let { store.setNightReminderTimes(it) }
         s.balanceCheckDay?.let { store.setBalanceCheckDay(it) }
         if (s.hasSpendingLimit) store.setSpendingLimit(s.spendingLimitPaisa)
     }
@@ -305,7 +305,8 @@ data class BackupSettings(
     val notifyMoneyTasks: Boolean? = null,
     val notifyBalanceCheck: Boolean? = null,
     val nightReminder: Boolean? = null,
-    val nightReminderMinutes: Int? = null,
+    /** Minutes after midnight for each daily reminder. */
+    val nightReminderTimes: List<Int>? = null,
     val balanceCheckDay: Int? = null,
     val spendingLimitPaisa: Long? = null,
     /** False when the file had no "spendingLimitPaisa" key at all (then the current limit is kept). */
@@ -447,7 +448,7 @@ object BackupJson {
         put("notifyMoneyTasks", s.notifyMoneyTasks.orNull())
         put("notifyBalanceCheck", s.notifyBalanceCheck.orNull())
         put("nightReminder", s.nightReminder.orNull())
-        put("nightReminderMinutes", s.nightReminderMinutes.orNull())
+        put("nightReminderTimes", s.nightReminderTimes?.let { JSONArray(it) }.orNull())
         put("balanceCheckDay", s.balanceCheckDay.orNull())
         put("spendingLimitPaisa", s.spendingLimitPaisa.orNull())
     }
@@ -461,7 +462,9 @@ object BackupJson {
         notifyMoneyTasks = o.boolOrNull("notifyMoneyTasks"),
         notifyBalanceCheck = o.boolOrNull("notifyBalanceCheck"),
         nightReminder = o.boolOrNull("nightReminder"),
-        nightReminderMinutes = o.intOrNull("nightReminderMinutes"),
+        // Older backups have one time under "nightReminderMinutes"
+        nightReminderTimes = o.optJSONArray("nightReminderTimes")?.let { a -> (0 until a.length()).map { a.getInt(it) } }
+            ?: o.intOrNull("nightReminderMinutes")?.let { listOf(it) },
         balanceCheckDay = o.intOrNull("balanceCheckDay"),
         spendingLimitPaisa = o.longOrNull("spendingLimitPaisa"),
         hasSpendingLimit = o.has("spendingLimitPaisa"),

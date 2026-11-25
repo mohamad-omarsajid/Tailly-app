@@ -34,7 +34,8 @@ object ReminderPlanner {
         val balanceCheck: Boolean,
         val balanceCheckDay: Int,
         val night: Boolean,
-        val nightMinutes: Int,
+        /** Each daily reminder time, as minutes after midnight. */
+        val nightTimes: List<Int>,
     )
 
     /** Reminders without a set time go off at 9:00 AM; the balance check at 10:00 AM. */
@@ -101,10 +102,14 @@ object ReminderPlanner {
         }
 
         if (s.night) {
-            val minutes = s.nightMinutes.coerceIn(0, 24 * 60 - 1)
-            var at = now.toLocalDate().atTime(minutes / 60, minutes % 60)
-            if (!at.isAfter(now)) at = at.plusDays(1)
-            add(Planned("night", at, Kind.NIGHT, 0))
+            // One alarm per time. The time is part of the key, so each has its own alarm
+            // and changing one time doesn't disturb the others.
+            for (time in s.nightTimes) {
+                val minutes = time.coerceIn(0, 24 * 60 - 1)
+                var at = now.toLocalDate().atTime(minutes / 60, minutes % 60)
+                if (!at.isAfter(now)) at = at.plusDays(1)
+                add(Planned("night:$minutes", at, Kind.NIGHT, 0))
+            }
         }
 
         return out.values.sortedBy { it.at }.take(MAX_ALARMS)

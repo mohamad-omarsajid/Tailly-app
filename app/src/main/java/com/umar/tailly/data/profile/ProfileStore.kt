@@ -79,7 +79,10 @@ class ProfileStore(context: Context) {
         val NOTIFY_MONEY_TASKS = booleanPreferencesKey("notify_money_task_due")
         val NOTIFY_BALANCE_CHECK = booleanPreferencesKey("notify_balance_check_day")
         val NIGHT_REMINDER = booleanPreferencesKey("night_reminder_enabled")
+        /** The old single reminder time. Only read, as the starting point for [NIGHT_REMINDER_TIMES]. */
         val NIGHT_REMINDER_MINUTES = intPreferencesKey("night_reminder_minutes")
+        /** Every daily reminder time, as "780,1290" (DailyTimes.encode). */
+        val NIGHT_REMINDER_TIMES = stringPreferencesKey("night_reminder_times")
         /** Balance check schedule: 1..28 = that day each month; 0 = off. */
         val CHECK_DAY = intPreferencesKey("balance_check_day_of_month")
         val LAST_BACKUP_MILLIS = longPreferencesKey("last_backup_millis")
@@ -111,9 +114,15 @@ class ProfileStore(context: Context) {
     suspend fun setNotifyBalanceCheck(on: Boolean) = put(SettingKeys.NOTIFY_BALANCE_CHECK, on)
     val nightReminder: Flow<Boolean> = flag(SettingKeys.NIGHT_REMINDER, true)
     suspend fun setNightReminder(on: Boolean) = put(SettingKeys.NIGHT_REMINDER, on)
-    /** Minutes after midnight; 9:30 PM by default. */
-    val nightReminderMinutes: Flow<Int> = flag(SettingKeys.NIGHT_REMINDER_MINUTES, 21 * 60 + 30)
-    suspend fun setNightReminderMinutes(minutes: Int) = put(SettingKeys.NIGHT_REMINDER_MINUTES, minutes)
+    /**
+     * The times of the daily "anything to log?" reminders, as minutes after midnight, earliest first
+     * (see DailyTimes). There used to be exactly one: a phone that saved only that one keeps it.
+     */
+    val nightReminderTimes: Flow<List<Int>> = dataStore.data.map { saved ->
+        DailyTimes.decode(saved[SettingKeys.NIGHT_REMINDER_TIMES])
+            ?: listOf(saved[SettingKeys.NIGHT_REMINDER_MINUTES] ?: DailyTimes.DEFAULT)
+    }
+    suspend fun setNightReminderTimes(times: List<Int>) = put(SettingKeys.NIGHT_REMINDER_TIMES, DailyTimes.encode(times))
 
     /** Balance check schedule, encoded by ui/balance/BalanceSchedule: 0 = off, 1..7 weekly on that weekday, 11..17 monthly (first such weekday), 21..27 both. Default weekly on Sunday. */
     val balanceCheckDay: Flow<Int> = flag(SettingKeys.CHECK_DAY, 7)

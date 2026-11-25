@@ -16,8 +16,8 @@ class ReminderPlannerTest {
 
     private val now = LocalDateTime.of(2026, 11, 9, 12, 0)
     private val today = now.toLocalDate()
-    private val allOn = ReminderPlanner.Settings(true, true, true, 1, true, 21 * 60 + 30)
-    private val allOff = ReminderPlanner.Settings(false, false, false, 0, false, 0)
+    private val allOn = ReminderPlanner.Settings(true, true, true, 1, true, listOf(21 * 60 + 30))
+    private val allOff = ReminderPlanner.Settings(false, false, false, 0, false, emptyList())
 
     private fun task(id: Long, due: LocalDate?, minutes: Int? = null, reminder: ReminderOption = ReminderOption.NONE, amount: Long? = null, done: Boolean = false) =
         Task(id = id, listId = 1, title = "t$id", dueDate = due, dueTimeMinutes = minutes, reminder = reminder, amountPaisa = amount, completedAt = if (done) 1L else null)
@@ -98,5 +98,28 @@ class ReminderPlannerTest {
     @Test
     fun `monthly stops after the due date`() {
         assertNull(ReminderPlanner.nextMonthly(now, today.minusDays(1)))
+    }
+
+    @Test
+    fun `several daily reminder times each get their own alarm`() {
+        // 1:00 PM and 9:30 PM, asked at noon: both are still to come today
+        val two = allOn.copy(nightTimes = listOf(13 * 60, 21 * 60 + 30))
+        val nights = ReminderPlanner.plan(now, emptyList(), emptyList(), two).filter { it.kind == Kind.NIGHT }
+        assertEquals(listOf(today.atTime(13, 0), today.atTime(21, 30)), nights.map { it.at })
+        assertEquals(2, nights.map { it.key }.distinct().size)
+    }
+
+    @Test
+    fun `a time that has passed today moves to tomorrow while a later one stays today`() {
+        val afternoon = today.atTime(15, 0)
+        val two = allOn.copy(nightTimes = listOf(13 * 60, 21 * 60 + 30))
+        val nights = ReminderPlanner.plan(afternoon, emptyList(), emptyList(), two).filter { it.kind == Kind.NIGHT }
+        assertEquals(listOf(today.atTime(21, 30), today.plusDays(1).atTime(13, 0)), nights.map { it.at })
+    }
+
+    @Test
+    fun `no times means no daily reminder even with the switch on`() {
+        val none = allOn.copy(nightTimes = emptyList())
+        assertTrue(ReminderPlanner.plan(now, emptyList(), emptyList(), none).none { it.kind == Kind.NIGHT })
     }
 }
