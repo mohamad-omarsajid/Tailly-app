@@ -110,7 +110,8 @@ These are the reasons the app can be trusted with real money. Keep them when you
 3. **Database changes need a migration and a migration test.** Never use `fallbackToDestructiveMigration`. It deletes user data on update.
 4. **Use the design tokens.** No hard-coded colors or sizes where a token exists.
 5. **Reuse the shared kit in `ui/common`.** Do not copy a component into your own area.
-6. **Maths lives in small functions with unit tests.**
+6. **Screens never touch the database.** They ask a repository in `data/`. A test (`ArchitectureTest`) fails the build if one does.
+7. **Maths lives in small functions with unit tests.** Money sums use `Long` paisa or `BigDecimal`, never `Double`.
 
 ## Where to read next
 

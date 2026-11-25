@@ -19,12 +19,9 @@
     <string name="entry_type_adjustment">Balance fix</string>
 
     <!-- Details block -->
-    <string name="entry_category">Category</string>
-    <string name="entry_source">Source</string>
     <!-- Chips above the keypad: which card or bank the money comes from / goes into -->
     <string name="entry_from_account">Paid from</string>
     <string name="entry_into_account">Received into</string>
-    <string name="entry_more">More</string>
     <string name="entry_transfer_label">Transfer</string>
     <string name="entry_transfer_note">Moves money between your own accounts. It doesn\'t count as money in or out.</string>
     <string name="entry_one_time">One-time</string>

@@ -3,7 +3,6 @@ package com.umar.tailly.ui.common
 import android.view.View
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import com.google.android.material.snackbar.Snackbar
 import com.umar.tailly.R
 import com.umar.tailly.app
 import com.umar.tailly.data.local.Task
@@ -31,7 +30,7 @@ object TaskTick {
             val message = if (task.repeat != null) R.string.task_moved_on else R.string.task_done
             // Same white pill as every other "saved / Undo" message
             val activity = fragment.requireActivity()
-            com.umar.tailly.ui.entry.EntryUi.snackbar(activity, fragment.getString(message, task.title)) {
+            TaillySnackbar.show(activity, fragment.getString(message, task.title)) {
                 activity.lifecycleScope.launch { repo.restore(before) }
             }
         }

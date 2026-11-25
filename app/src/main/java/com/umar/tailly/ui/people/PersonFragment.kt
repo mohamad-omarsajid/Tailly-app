@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.people
 
+import com.umar.tailly.ui.common.TaillySnackbar
 import com.umar.tailly.ui.common.forEntry
 import android.os.Bundle
 import android.view.View
@@ -135,7 +136,7 @@ class PersonFragment : Fragment(R.layout.people_person) {
         }
 
         // "Bilal added." after New person opened this screen
-        PeopleEvents.takeMessage(viewModel.personId)?.let { EntryUi.snackbar(requireActivity(), it, onUndo = null) }
+        PeopleEvents.takeMessage(viewModel.personId)?.let { TaillySnackbar.show(requireActivity(), it, onUndo = null) }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -406,7 +407,7 @@ class PersonFragment : Fragment(R.layout.people_person) {
             else -> getString(R.string.people_entry_saved)
         }
         // Same white pill as the Money screens (EntryUi.snackbar), above the tab bar when it shows
-        EntryUi.snackbar(requireActivity(), message) {
+        TaillySnackbar.show(requireActivity(), message) {
             val debtId = newest.debtId
             if ((newest.type == EntryType.LENT || newest.type == EntryType.BORROWED) && debtId != null) viewModel.undoDebt(debtId)
             else viewModel.undoEntry(newest)

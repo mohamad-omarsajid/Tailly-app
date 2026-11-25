@@ -60,6 +60,7 @@ Good summary lines from this project:
 - [ ] New maths or parsing has a unit test.
 - [ ] A changed database table has a new version, a migration, and a migration test. The new schema file in `app/schemas` is committed.
 - [ ] Money is `Long` paisa everywhere. No `Double`, no stored totals.
+- [ ] The screen reads and writes through a repository, never a DAO. A missing function is added to the repository.
 - [ ] The screen uses design tokens and the shared kit. See [docs/UI_CONVENTIONS.md](docs/UI_CONVENTIONS.md).
 - [ ] User-facing text is in a strings file, not in Kotlin or layout code.
 - [ ] No leftover unused code, drawables or strings.

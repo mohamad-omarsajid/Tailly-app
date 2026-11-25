@@ -24,26 +24,38 @@ Strings: `money_plain` "PKR %1$s", `money_in` "+PKR %1$s", `money_out` "−PKR %
 4. Never let "PKR 1,234" wrap — NBSP between, `maxLines=1`.
 5. Screens are edge-to-edge: pad the top with the status bar inset (see TasksFragment `setOnApplyWindowInsetsListener`), call `scroll.driveStatusScrim()` on the NestedScrollView, pad the bottom for the nav bar. Non-tab screens hide the bottom bar automatically (MainActivity).
 6. Dark only. No Material default purple anywhere: check ripples, switches (`MaterialSwitch` thumb/track tinted to tokens), text cursors, EditText underlines (use `@null` background + our own field drawable).
-7. Snackbars: `Snackbar.make(...)` gets the app style automatically; anchor above the nav when on a tab (`setAnchorView(requireActivity().findViewById(R.id.nav))`). Figma snackbars with "Undo" must really undo.
+7. Snackbars: use `TaillySnackbar.show(...)` (ui/common). It draws the white pill and sits above the tab bar by itself. A snackbar with "Undo" must really undo: pass the undo to `TaillySnackbar.runUndo`, which also tells the user if the undo failed.
 
 ## Shared kit (use it, don't fork it)
 - `TaillySheet` (ui/common) — base for every bottom sheet: grabber + SheetHeader + your content. `title`, `description`, `showBack{}`, `headerAction()`.
 - `AmountKeypad` + `view_amount_keypad.xml` + `view_amount_display.xml` — the Add entry keypad (operators, 4 field keys, number pad, Save) and the big amount. Logic in `AmountExpression` (unit-tested).
 - `Chips.make(...)` — Figma Chip. `TaskRows`, `EntryRows`, `AccountCards`, `TaskTick`, `RelativeDays`, `Icons`, `EmptyState`.
+- `TaillySnackbar` (message + Undo), `CategoryBar` (name, amount and a bar), `Icons.forCategory` / `Icons.forEntry` (the ONLY place that picks an icon), `MoneyFormat`, `DateText`, `Names`.
 - `Routes` (ui/common/Routes.kt) — the ONLY way to open another area's screen. Argument names match res/navigation/nav_*.xml.
 - `MoneyPickers` / `TaskPickers` (ui/pickers) — fixed APIs for pickers; owners replace the placeholder dialogs with the Figma sheets.
 
-## Ownership (parallel work — stay in your lane)
-Each area has a code prefix. Only create/edit files in your area:
-- Kotlin: `ui/<area>/...` (and your picker file if you own one).
-- Layouts: `res/layout/<area>_*.xml`. Drawables: `res/drawable/<area>_*.xml` (icons `ic_*` may be added by anyone, never edited).
-- Strings: your own `res/values/strings_<area>.xml` — never edit `strings.xml`.
-- Navigation: your own `res/navigation/nav_*.xml` files listed in your brief (you may add destinations inside them).
-Do NOT edit: data/ (entities, DAOs, repositories, ProfileStore), MainActivity, nav_graph.xml, styles/colors/type/strings.xml, ui/common/*, other areas.
-If you need something there, note it in your final report and work around it locally (e.g. a small helper in your own package).
+## Where code goes
+Each area of the app has its own folder and file prefix, so it is always clear where a thing belongs:
+- Kotlin: `ui/<area>/...` (home, money, people, tasks, cards, entry, settings, auth, balance, voice).
+- Layouts: `res/layout/<area>_*.xml`. Drawables: `res/drawable/<area>_*.xml`. Icons are `ic_<phosphor_name>.xml`.
+- Strings: `res/values/strings_<area>.xml`. Shared words (Undo, Cancel) stay in `strings.xml`.
+- Navigation: one `res/navigation/nav_*.xml` per flow.
+
+**Screens never touch the database.** A Fragment, sheet, ViewModel, reminder or widget asks a repository in `data/`
+(`MoneyRepository`, `PeopleRepository`, `TaskRepository`, `EntrySaver`). If the function you need is missing,
+ADD it to the repository. Do not work around it inside the screen: that is how one rule ends up written three
+slightly different ways, in places no unit test can reach. `ArchitectureTest` fails the build if a screen breaks this.
+
+**Something used by two areas goes in `ui/common`.** Before you write a helper, look there first. If you copy a block
+from another screen, stop and move it to `ui/common` instead.
 
 ## Building
-Shared working copy: other agents edit other files at the same time. Compile with
-`$env:JAVA_HOME="D:\android emolator\jbr"; .\gradlew.bat :app:compileDebugKotlin -q` from `D:\Tailly-main\Tailly-main` (PowerShell).
-If errors are only in another area's files, ignore them. Never run `clean`. Never use the emulator/adb (the lead tests on device).
-Never write files with PowerShell `Set-Content`/`Out-File` (adds a BOM that breaks XML) — use the Write/Edit tools.
+From the project folder (PowerShell). Set `JAVA_HOME` to Android Studio's `jbr` folder if Java is not on your path.
+
+    .\gradlew.bat :app:testDebugUnitTest :app:assembleDebug
+
+Device tests need an emulator. Never run them on a phone that holds real data:
+
+    .\gradlew.bat :app:connectedDebugAndroidTest
+
+On Windows, do not write XML files with PowerShell `Set-Content` or `Out-File`: they add a BOM that breaks XML.

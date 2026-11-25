@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.settings
 
+import com.umar.tailly.data.backup.Backup
 import com.umar.tailly.ui.common.forCategory
 import android.content.ActivityNotFoundException
 import android.content.Context
@@ -53,6 +54,18 @@ internal object SettingsUi {
         "hand_heart", "heart", "gift", "users", "house", "book_open", "pill",
         "car", "fork_knife", "lightbulb", "shopping_bag", "briefcase",
     )
+
+    /**
+     * Export CSV: writes every entry to [uri] and returns the sentence to show the user,
+     * "Exported 312 entries to Downloads." or why it didn't work. The drawer and the Backup screen both call this.
+     */
+    suspend fun exportCsv(context: Context, uri: android.net.Uri): String =
+        if (Backup.exportCsv(context, uri)) {
+            val place = Backup.placeName(context, uri) ?: context.getString(R.string.settings_place_folder)
+            context.getString(R.string.settings_exported, Backup.entryCount(context), place)
+        } else {
+            context.getString(R.string.settings_export_failed)
+        }
 
     /** Opens the PIN setup screen (owned by the auth area). False if it isn't in this build yet. */
     fun openAppLockSetup(fragment: Fragment, changePin: Boolean = false): Boolean = try {

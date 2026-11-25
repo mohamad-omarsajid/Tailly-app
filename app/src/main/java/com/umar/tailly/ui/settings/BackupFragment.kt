@@ -175,12 +175,8 @@ class BackupFragment : Fragment(R.layout.settings_backup) {
     private fun exportCsv(uri: Uri) {
         val ctx = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
-            if (Backup.exportCsv(ctx, uri)) {
-                val place = Backup.placeName(ctx, uri) ?: getString(R.string.settings_place_folder)
-                settingsSnackbar(getString(R.string.settings_exported, Backup.entryCount(ctx), place))
-            } else {
-                settingsSnackbar(getString(R.string.settings_export_failed))
-            }
+            val message = SettingsUi.exportCsv(ctx, uri)
+            if (_binding != null) settingsSnackbar(message)
         }
     }
 

@@ -2,23 +2,17 @@ package com.umar.tailly.ui.entry
 
 import com.umar.tailly.ui.common.forEntry
 import com.umar.tailly.ui.common.forCategory
-import kotlinx.coroutines.launch
-import androidx.lifecycle.lifecycleScope
 import com.umar.tailly.data.people.OverpaymentException
 import com.umar.tailly.data.money.InvalidEntryException
 import com.umar.tailly.data.money.EntryProblem
 import android.content.Context
 import android.view.Gravity
-import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
-import androidx.fragment.app.FragmentActivity
-import com.google.android.material.snackbar.Snackbar
 import com.umar.tailly.R
 import com.umar.tailly.data.local.Category
 import com.umar.tailly.data.local.EntryType
@@ -27,7 +21,6 @@ import com.umar.tailly.data.people.DebtMath
 import com.umar.tailly.data.people.DebtSummary
 import com.umar.tailly.databinding.EntryPersonRowBinding
 import com.umar.tailly.ui.common.DateText
-import com.umar.tailly.ui.common.confirmHaptic
 import com.umar.tailly.ui.common.Icons
 import com.umar.tailly.ui.common.MoneyFormat
 import com.umar.tailly.ui.common.Names
@@ -141,59 +134,5 @@ internal object EntryUi {
             },
         )
         else -> ctx.getString(R.string.entry_error_generic)
-    }
-
-    /**
-     * Runs an Undo. If it fails, says so: a silent failure would leave the user believing
-     * the entry was taken back when it wasn't.
-     */
-    fun runUndo(activity: FragmentActivity, undo: suspend () -> Unit) {
-        activity.lifecycleScope.launch {
-            try {
-                undo()
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e // the screen is closing: not an error to report
-            } catch (e: Exception) {
-                snackbar(activity, activity.getString(R.string.entry_undo_failed), onUndo = null)
-            }
-        }
-    }
-
-    /**
-     * Figma snackbar ("Lunch with friends saved.  Undo"): a centred white pill, dark text, dark medium "Undo".
-     * Shown on the screen underneath (navHost), above the SmartAddBox / nav when they're visible, or above [anchor].
-     */
-    fun snackbar(activity: FragmentActivity, message: CharSequence, anchor: View? = null, actionText: CharSequence? = null, onUndo: (() -> Unit)?) {
-        val parent = activity.findViewById<View>(R.id.navHost) ?: return
-        val bar = Snackbar.make(parent, message, Snackbar.LENGTH_LONG)
-        val ink = ContextCompat.getColor(activity, R.color.text_inverse)
-        if (onUndo != null) bar.setAction(actionText ?: activity.getString(R.string.undo)) { onUndo() }
-        bar.setTextColor(ink)
-        bar.setActionTextColor(ink)
-        val view = bar.view
-        view.setBackgroundResource(R.drawable.bg_pill_white)
-        view.backgroundTintList = null
-        (view.layoutParams as? FrameLayout.LayoutParams)?.let {
-            it.width = ViewGroup.LayoutParams.WRAP_CONTENT
-            it.gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-            view.layoutParams = it
-        }
-        view.findViewById<TextView>(com.google.android.material.R.id.snackbar_text)?.apply {
-            setTextAppearance(R.style.TextAppearance_Tailly_BodyMd)
-            setTextColor(ink)
-        }
-        view.findViewById<TextView>(com.google.android.material.R.id.snackbar_action)?.apply {
-            setTextAppearance(R.style.TextAppearance_Tailly_BodyMd_Medium)
-            setTextColor(ink)
-        }
-        val target = anchor
-            ?: activity.findViewById<View>(R.id.smartAdd)?.takeIf { it.isShown }
-            ?: activity.findViewById<View>(R.id.nav)?.takeIf { it.isShown }
-        if (target != null) bar.anchorView = target
-        // The pill pops in (grows from 80% and fades in) instead of sliding up from the bottom edge, and a
-        // light "done" tap confirms the save in the hand
-        bar.animationMode = Snackbar.ANIMATION_MODE_FADE
-        parent.confirmHaptic()
-        bar.show()
     }
 }

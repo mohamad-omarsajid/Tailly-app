@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.tasks
 
+import com.umar.tailly.ui.common.TaillySnackbar
 import android.os.Bundle
 import android.view.View
 import androidx.core.view.ViewCompat
@@ -24,7 +25,6 @@ import com.umar.tailly.ui.common.DateText
 import com.umar.tailly.ui.common.MoneyFormat
 import com.umar.tailly.ui.common.TaskRows
 import com.umar.tailly.ui.common.dp
-import com.umar.tailly.ui.entry.EntryUi
 import com.umar.tailly.ui.common.driveStatusScrim
 import com.umar.tailly.ui.pickers.MoneyPickers
 import com.umar.tailly.ui.pickers.TaskPickers
@@ -262,7 +262,7 @@ class EditTaskFragment : Fragment(R.layout.tasks_edit_task) {
             return
         }
         if (hasAmount && t.amountPaisa == null) {
-            EntryUi.snackbar(requireActivity(), getString(R.string.tasks_edit_amount_missing), onUndo = null)
+            TaillySnackbar.show(requireActivity(), getString(R.string.tasks_edit_amount_missing), onUndo = null)
             return
         }
         val saved = t.copy(title = title, notes = b.editNotes.text.toString().trim().take(200))

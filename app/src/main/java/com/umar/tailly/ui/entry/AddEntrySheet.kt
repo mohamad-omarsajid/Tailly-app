@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.entry
 
+import com.umar.tailly.ui.common.TaillySnackbar
 import com.umar.tailly.data.NewEntry
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -643,8 +644,8 @@ class AddEntrySheet : TaillySheet() {
                     )
                     app.moneyRepository.updateEntry(updated)
                     val anchor = activity.findViewById<View>(R.id.entryDetailActions)?.takeIf { it.isShown }
-                    EntryUi.snackbar(activity, activity.getString(R.string.entry_changes_saved), anchor) {
-                        EntryUi.runUndo(activity) { app.moneyRepository.updateEntry(e) }
+                    TaillySnackbar.show(activity, activity.getString(R.string.entry_changes_saved), anchor) {
+                        TaillySnackbar.runUndo(activity) { app.moneyRepository.updateEntry(e) }
                     }
                     return@launch
                 }
@@ -662,13 +663,13 @@ class AddEntrySheet : TaillySheet() {
                 )
                 // Opened from a person's screen: PersonFragment shows its own "Loan to X saved." snackbar.
                 if (openedFromPerson && EntryLogic.isPeople(type)) return@launch
-                EntryUi.snackbar(activity, activity.getString(R.string.entry_saved, savedName)) {
-                    EntryUi.runUndo(activity, undo)
+                TaillySnackbar.show(activity, activity.getString(R.string.entry_saved, savedName)) {
+                    TaillySnackbar.runUndo(activity, undo)
                 }
             } catch (ex: kotlinx.coroutines.CancellationException) {
                 throw ex // the screen is closing: nothing to tell the user
             } catch (ex: Exception) {
-                EntryUi.snackbar(activity, EntryUi.errorText(activity, ex), onUndo = null)
+                TaillySnackbar.show(activity, EntryUi.errorText(activity, ex), onUndo = null)
             }
         }
         dismissAllowingStateLoss()

@@ -57,7 +57,7 @@ object LagTip {
         val prefs = activity.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
         if (prefs.getBoolean(KEY_SHOWN, false)) return
         prefs.edit().putBoolean(KEY_SHOWN, true).apply()
-        com.umar.tailly.ui.entry.EntryUi.snackbar(activity, activity.getString(R.string.motion_tip), actionText = activity.getString(R.string.motion_tip_action)) {
+        TaillySnackbar.show(activity, activity.getString(R.string.motion_tip), actionText = activity.getString(R.string.motion_tip_action)) {
             Motion.setMode(activity, Motion.Mode.LIGHT)
         }
     }
