@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.people
 
+import com.umar.tailly.ui.common.forEntry
 import android.os.Bundle
 import android.view.View
 import androidx.core.content.ContextCompat
@@ -320,7 +321,7 @@ class PersonFragment : Fragment(R.layout.people_person) {
         row.icon.setImageResource(when (entry.type) {
             EntryType.LENT, EntryType.PAID_BACK -> R.drawable.ic_arrow_up_right
             EntryType.BORROWED, EntryType.GOT_BACK -> R.drawable.ic_arrow_down_left
-            else -> Icons.forEntry(entry.type, entry.categoryId?.let { ui.categories[it] }?.name)
+            else -> Icons.forEntry(ctx, entry.type, entry.categoryId?.let { ui.categories[it] })
         })
         val parts = mutableListOf<String?>()
         when (entry.type) {

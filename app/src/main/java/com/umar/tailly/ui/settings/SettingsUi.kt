@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.settings
 
+import com.umar.tailly.ui.common.forCategory
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -38,7 +39,7 @@ internal object SettingsUi {
 
     /** A category's icon: the saved name (ic_<name>), else by its name like everywhere else. */
     @DrawableRes
-    fun categoryIcon(context: Context, category: Category): Int = iconByName(context, category.icon) ?: Icons.forCategory(category.name)
+    fun categoryIcon(context: Context, category: Category): Int = Icons.forCategory(context, category)
 
     @DrawableRes
     fun iconByName(context: Context, name: String?): Int? {

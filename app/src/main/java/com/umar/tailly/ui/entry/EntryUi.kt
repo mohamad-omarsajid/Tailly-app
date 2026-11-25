@@ -1,5 +1,7 @@
 package com.umar.tailly.ui.entry
 
+import com.umar.tailly.ui.common.forEntry
+import com.umar.tailly.ui.common.forCategory
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
 import com.umar.tailly.data.people.OverpaymentException
@@ -40,27 +42,12 @@ internal object EntryUi {
     /** Kept only for EntryDetailFragment; everything else calls [DateText.dayLabel]. */
     fun day(ctx: Context, date: LocalDate, today: LocalDate = LocalDate.now()): String = DateText.dayLabel(ctx, date, today)
 
-    /** Category icon: the stored icon name (ic_<name>) first, then the Figma pickers' icons, then Icons.forCategory. */
+    /** A category's icon. The rule lives in ui/common/Icons, shared with every other screen. */
     @DrawableRes
-    fun categoryIcon(ctx: Context, category: Category?): Int {
-        category?.icon?.let { name ->
-            val id = ctx.resources.getIdentifier("ic_$name", "drawable", ctx.packageName)
-            if (id != 0) return id
-        }
-        return when (category?.name?.lowercase()) {
-            "gift", "gifts" -> R.drawable.ic_gift
-            "sadqa", "charity" -> R.drawable.ic_hand_heart
-            "home", "rent" -> R.drawable.ic_house
-            "health" -> R.drawable.ic_first_aid
-            else -> Icons.forCategory(category?.name)
-        }
-    }
+    fun categoryIcon(ctx: Context, category: Category?): Int = Icons.forCategory(ctx, category)
 
     @DrawableRes
-    fun entryIcon(ctx: Context, type: EntryType, category: Category?): Int = when (type) {
-        EntryType.INCOME, EntryType.EXPENSE -> categoryIcon(ctx, category)
-        else -> Icons.forEntry(type, category?.name)
-    }
+    fun entryIcon(ctx: Context, type: EntryType, category: Category?): Int = Icons.forEntry(ctx, type, category)
 
     /**
      * Small Chip (Figma Chip size sm): 32 tall pill, 12 side padding, body/sm.

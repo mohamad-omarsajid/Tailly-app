@@ -39,9 +39,19 @@ object Icons {
     }
 }
 
-/** A category's own icon (picked in Settings, saved as "fork_knife" → ic_fork_knife), else by its name. */
+/**
+ * A category's icon: the one the user picked in Settings (saved as "fork_knife" → ic_fork_knife),
+ * else one guessed from its name. EVERY screen asks here, so a category never shows two different icons.
+ */
 @DrawableRes
-fun Icons.forCategory(ctx: android.content.Context, category: com.umar.tailly.data.local.Category): Int {
-    val picked = category.icon?.let { ctx.resources.getIdentifier("ic_$it", "drawable", ctx.packageName) } ?: 0
-    return if (picked != 0) picked else forCategory(category.name)
+fun Icons.forCategory(ctx: android.content.Context, category: com.umar.tailly.data.local.Category?): Int {
+    val picked = category?.icon?.let { ctx.resources.getIdentifier("ic_$it", "drawable", ctx.packageName) } ?: 0
+    return if (picked != 0) picked else forCategory(category?.name)
+}
+
+/** An entry's icon: its category's icon for income and expenses, a fixed one for every other type. */
+@DrawableRes
+fun Icons.forEntry(ctx: android.content.Context, type: EntryType, category: com.umar.tailly.data.local.Category?): Int = when (type) {
+    EntryType.INCOME, EntryType.EXPENSE -> forCategory(ctx, category)
+    else -> forEntry(type, category?.name)
 }
