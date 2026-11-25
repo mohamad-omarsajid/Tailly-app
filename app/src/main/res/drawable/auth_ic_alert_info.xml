@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- _Alert/Icon type=info (Figma): filled info circle, text/secondary -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="20dp" android:height="20dp"
+    android:viewportWidth="20" android:viewportHeight="20">
+    <path android:fillColor="@color/text_secondary"
+        android:pathData="M10,1C14.9706,1 19,5.02944 19,10C19,14.9706 14.9706,19 10,19C5.02944,19 1,14.9706 1,10C1,5.02944 5.02944,1 10,1ZM10,9.25C9.58579,9.25 9.25,9.58579 9.25,10V13.25C9.25,13.6642 9.58579,14 10,14C10.4142,14 10.75,13.6642 10.75,13.25V10C10.75,9.58579 10.4142,9.25 10,9.25ZM10,6.75C9.58579,6.75 9.25,7.08579 9.25,7.5C9.25,7.91421 9.58579,8.25 10,8.25C10.4142,8.25 10.75,7.91421 10.75,7.5C10.75,7.08579 10.4142,6.75 10,6.75Z" />
+</vector>

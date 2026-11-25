@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tasks area: Quick add, Edit task, Log money task, lists, task pickers. -->
+<resources>
+    <!-- Quick add task (213:7021) -->
+    <string name="tasks_qa_title">New task</string>
+    <string name="tasks_qa_in_list">In %1$s</string>
+    <string name="tasks_qa_field_title">Title</string>
+    <string name="tasks_qa_field_description">Description</string>
+    <string name="tasks_qa_description_hint">Optional: details, address, what to bring…</string>
+    <string name="tasks_qa_due">Due date</string>
+    <string name="tasks_qa_repeat">Repeat</string>
+    <string name="tasks_qa_amount">Amount</string>
+    <string name="tasks_qa_account">Paid from</string>
+    <string name="tasks_qa_reminder">Reminder</string>
+    <string name="tasks_qa_details">Add details</string>
+    <string name="tasks_qa_star">Star</string>
+    <string name="tasks_qa_save">Save</string>
+    <string name="tasks_qa_money_hint">A money task asks to log the amount when you tick it. Nothing is logged on its own.</string>
+    <string name="tasks_qa_title_missing">Give the task a title</string>
+    <string name="tasks_added">“%1$s” added</string>
+
+    <!-- Edit task (213:7124) -->
+    <string name="tasks_edit_title">Edit task</string>
+    <string name="tasks_edit_task_label">Task</string>
+    <string name="tasks_edit_notes">Notes</string>
+    <string name="tasks_edit_notes_count">%1$d/200</string>
+    <string name="tasks_edit_when">When</string>
+    <string name="tasks_edit_list">List</string>
+    <string name="tasks_edit_due">Due date</string>
+    <string name="tasks_edit_time">Time</string>
+    <string name="tasks_edit_repeat">Repeat</string>
+    <string name="tasks_edit_reminder">Reminder</string>
+    <string name="tasks_edit_has_amount">This task has an amount</string>
+    <string name="tasks_edit_money">Money</string>
+    <string name="tasks_edit_amount">Amount</string>
+    <string name="tasks_edit_type">Type</string>
+    <string name="tasks_edit_category">Category</string>
+    <string name="tasks_edit_account">Account</string>
+    <string name="tasks_edit_person">Person</string>
+    <string name="tasks_edit_subtasks">Subtasks</string>
+    <string name="tasks_edit_add_subtask">Add a subtask</string>
+    <string name="tasks_edit_new_subtask">New subtask</string>
+    <string name="tasks_edit_save">Save</string>
+    <string name="tasks_edit_delete">Delete task</string>
+    <string name="tasks_edit_none">None</string>
+    <string name="tasks_edit_today_date">Today, %1$s</string>
+    <string name="tasks_edit_tomorrow_date">Tomorrow, %1$s</string>
+    <string name="tasks_edit_amount_missing">Add an amount, or turn off “This task has an amount”</string>
+    <string name="tasks_edit_star">Star task</string>
+    <string name="tasks_edit_unstar">Unstar task</string>
+    <string name="tasks_deleted">“%1$s” deleted</string>
+    <string name="tasks_expense">Expense</string>
+    <string name="tasks_income">Income</string>
+
+    <!-- Log money task (180:2963) -->
+    <string name="tasks_log_title_out">Log %1$s from %2$s?</string>
+    <string name="tasks_log_title_in">Log %1$s to %2$s?</string>
+    <string name="tasks_log_title_no_account">Log %1$s?</string>
+    <string name="tasks_log_repeats_monthly">repeats monthly</string>
+    <string name="tasks_log_repeats_daily">repeats daily</string>
+    <string name="tasks_log_repeats_weekly">repeats weekly</string>
+    <string name="tasks_log_repeats_yearly">repeats yearly</string>
+    <string name="tasks_log_amount">Amount</string>
+    <string name="tasks_log_amount_caption">Bills vary. Change it if this month was different.</string>
+    <string name="tasks_log_account">Account</string>
+    <string name="tasks_log_choose_account">Choose an account</string>
+    <string name="tasks_log_expense">Log expense</string>
+    <string name="tasks_log_income">Log income</string>
+    <string name="tasks_log_skip">Skip this time</string>
+    <string name="tasks_log_amount_invalid">Enter an amount above 0</string>
+    <string name="tasks_logged">“%1$s” logged</string>
+    <string name="tasks_logged_next">“%1$s” logged · next due %2$s</string>
+    <string name="tasks_skipped">“%1$s” skipped this time</string>
+    <string name="tasks_skipped_next">“%1$s” skipped · next due %2$s</string>
+    <string name="tasks_log_failed">Couldn’t log it. Check the amount and category.</string>
+
+    <!-- Lists (263:12135, 263:12207, 248:9996) -->
+    <string name="tasks_new_list_title">New list</string>
+    <string name="tasks_list_name">List name</string>
+    <string name="tasks_create_list">Create list</string>
+    <string name="tasks_rename_list">Rename list</string>
+    <string name="tasks_rename">Rename</string>
+    <string name="tasks_archive_list">Archive list</string>
+    <string name="tasks_delete_list">Delete list</string>
+    <string name="tasks_list_archived">“%1$s” archived</string>
+    <string name="tasks_list_deleted">“%1$s” deleted</string>
+    <string name="tasks_delete_list_confirm">Delete “%1$s”?</string>
+    <plurals name="tasks_delete_list_message">
+        <item quantity="one">Its %d task is deleted too. This can’t be undone.</item>
+        <item quantity="other">Its %d tasks are deleted too. This can’t be undone.</item>
+    </plurals>
+    <string name="tasks_delete_list_empty_message">The list is empty. This can’t be undone.</string>
+    <string name="tasks_cancel">Cancel</string>
+    <string name="tasks_empty_list_title">Nothing in %1$s yet</string>
+    <string name="tasks_empty_list_message">Add a task with +, or tap the mic and say it. Tasks with an amount become money tasks.</string>
+    <string name="tasks_add_a_task">Add a task</string>
+    <string name="tasks_subtitle_nothing_open">%1$s · nothing open</string>
+
+    <!-- Pickers (269:12836, 269:13373, 269:13516, 269:14463) -->
+    <string name="picker_task_due_title">Due date</string>
+    <string name="picker_task_confirm">Confirm</string>
+    <string name="picker_task_prev_month">Previous month</string>
+    <string name="picker_task_next_month">Next month</string>
+    <string name="picker_task_repeat_title">Repeat</string>
+    <string name="picker_task_never">Never</string>
+    <string name="picker_task_daily">Daily</string>
+    <string name="picker_task_weekly">Weekly</string>
+    <string name="picker_task_yearly">Yearly</string>
+    <string name="picker_task_monthly">Monthly</string>
+    <string name="picker_task_reminder_title">Reminder</string>
+    <string name="picker_task_reminder_none">None</string>
+    <string name="picker_task_reminder_at_time">At a set time</string>
+    <string name="picker_task_reminder_on_due">On the due date</string>
+    <string name="picker_task_reminder_day_before">1 day before</string>
+    <string name="picker_task_reminder_week_before">1 week before</string>
+    <string name="picker_task_reminder_monthly">Every month</string>
+    <string name="picker_task_list_title">List</string>
+    <string name="picker_task_new_list">New list</string>
+    <string name="picker_task_type_title">Type</string>
+    <string name="picker_task_no_time">No time</string>
+</resources>

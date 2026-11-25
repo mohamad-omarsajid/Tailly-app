@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- CategoryRow (219:4800): drag handle 18 · icon tile 36 (icon 20) · name body/md · Quick switch. 56 tall, 12 gap. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="56dp"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/categoryHandle"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginEnd="12dp"
+        android:contentDescription="@string/settings_drag"
+        android:src="@drawable/ic_dots_six_vertical"
+        app:tint="@color/text_tertiary" />
+
+    <FrameLayout
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginEnd="12dp"
+        android:background="@drawable/settings_bg_icon_tile">
+
+        <ImageView
+            android:id="@+id/categoryIcon"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            app:tint="@color/text_primary"
+            tools:src="@drawable/ic_fork_knife" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/categoryName"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="12dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+        android:textColor="@color/text_primary"
+        app:lineHeight="20sp"
+        tools:text="Food" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/categoryQuick"
+        style="@style/Tailly.Settings.Switch"
+        android:contentDescription="@string/settings_show_in_quick_add" />
+</LinearLayout>

@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings area components (SettingsGroup / SettingsRow / Switch / Radio / TextInput / Alert / big buttons). -->
+<resources>
+    <!-- heading/h2: Geist Medium 26, line height 1.2 (StepHeader, About title) -->
+    <style name="TextAppearance.Tailly.Settings.HeadingH2" parent="TextAppearance.Tailly.HeadingH3">
+        <item name="android:textSize">26sp</item>
+        <item name="lineHeight">31sp</item>
+    </style>
+    <!-- label/lg: Geist Medium 14, line height 1.2 (TextInput label) -->
+    <style name="TextAppearance.Tailly.Settings.LabelLg" parent="TextAppearance.Tailly.BodyMd.Medium">
+        <item name="lineHeight">17sp</item>
+    </style>
+
+    <!-- The drawer: a full-screen, see-through dialog drawn edge to edge (scrim and panel are in the layout) -->
+    <style name="Tailly.Settings.DrawerDialog" parent="Theme.Tailly">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="windowActionBar">false</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <!-- A screen opened from the drawer: canvas, 24 side padding -->
+    <style name="Tailly.Settings.Content" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">24dp</item>
+        <item name="android:paddingEnd">24dp</item>
+        <item name="android:paddingTop">20dp</item>
+    </style>
+
+    <!-- SettingsGroup title: body/sm-medium, text/tertiary -->
+    <style name="Tailly.Settings.GroupTitle" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodySm.Medium</item>
+        <item name="android:textColor">@color/text_tertiary</item>
+        <item name="lineHeight">17sp</item>
+    </style>
+
+    <!-- Small grey note under a block: body/sm, text/tertiary -->
+    <style name="Tailly.Settings.Note" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodySm</item>
+        <item name="android:textColor">@color/text_tertiary</item>
+        <item name="lineHeight">17sp</item>
+    </style>
+
+    <!-- Button lg: 48 tall full-width pill -->
+    <style name="Tailly.Settings.Button.Primary" parent="Tailly.Button.Primary">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+    </style>
+    <style name="Tailly.Settings.Button.Secondary" parent="Tailly.Button.Secondary">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+    </style>
+
+    <!-- Switch 44 x 24: our own thumb and track, no Material tint, no ripple -->
+    <style name="Tailly.Settings.Switch" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">24dp</item>
+        <item name="android:thumb">@drawable/settings_switch_thumb</item>
+        <item name="thumbTint">@null</item>
+        <item name="track">@drawable/settings_switch_track</item>
+        <item name="trackTint">@null</item>
+        <item name="switchMinWidth">44dp</item>
+        <item name="showText">false</item>
+        <item name="android:background">@null</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:padding">0dp</item>
+    </style>
+
+    <!-- Card-style row (Switch card, Radio card): 54 tall field, 12 side padding, 8 gap -->
+    <style name="Tailly.Settings.FieldRow" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">54dp</item>
+        <item name="android:background">@drawable/settings_bg_field</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+
+    <!-- TextInput field (37:10927): 54 tall, surface, border, radius 16, body/lg -->
+    <style name="Tailly.Settings.Field" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">54dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:background">@drawable/settings_bg_field</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:inputType">textCapSentences</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodyLg</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_tertiary</item>
+        <item name="android:textCursorDrawable">@drawable/settings_cursor</item>
+        <item name="android:textColorHighlight">@color/bg_brand_subtle</item>
+        <item name="android:importantForAutofill">no</item>
+    </style>
+    <style name="Tailly.Settings.FieldLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.Settings.LabelLg</item>
+        <item name="android:textColor">@color/text_tertiary</item>
+        <item name="lineHeight">17sp</item>
+    </style>
+</resources>

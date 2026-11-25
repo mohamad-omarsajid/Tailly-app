@@ -1,5 +1,6 @@
 package com.umar.tailly.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -28,6 +29,28 @@ data class Account(
     /** Money already in this account when you started using Tailly. */
     val openingBalancePaisa: Long = 0,
     val isArchived: Boolean = false,
+    /** The card colour the user picked (v2). */
+    @ColumnInfo(defaultValue = "ORANGE")
+    val colour: AccountColour = AccountColour.ORANGE,
+    /** What the card shows under the balance: "•••• 5678", "0300 •••••••", "In wallet" (v2). */
+    @ColumnInfo(defaultValue = "")
+    val numberLabel: String = "",
+    /** Last day the user matched this balance against their bank app. null = never (v2). */
+    val lastCheckedOn: LocalDate? = null,
+    /** Icon name, e.g. "bank", "wallet", "device_mobile" (ic_<name>) (v3). null = by type. */
+    val icon: String? = null,
+    /** "Used for": e.g. "Salary and bills" (v3). */
+    @ColumnInfo(defaultValue = "")
+    val usedFor: String = "",
+    @ColumnInfo(defaultValue = "")
+    val note: String = "",
+    /** Optional details typed when adding it (v6), spaces removed. Empty = not given. */
+    @ColumnInfo(defaultValue = "")
+    val mobileNumber: String = "",
+    @ColumnInfo(defaultValue = "")
+    val accountNumber: String = "",
+    @ColumnInfo(defaultValue = "")
+    val iban: String = "",
 )
 
 /** Groups for income (Salary, Freelance...) and expenses (Food, Transport...). */
@@ -38,6 +61,11 @@ data class Category(
     val kind: CategoryKind,
     val sortOrder: Int = 0,
     val isArchived: Boolean = false,
+    /** Icon name, e.g. "fork_knife" (ic_<name>) (v3). null = picked from the name. */
+    val icon: String? = null,
+    /** Shown as a tile in Home's Quick add (v3). */
+    @ColumnInfo(defaultValue = "0")
+    val showInQuickAdd: Boolean = false,
 )
 
 /**
@@ -142,6 +170,8 @@ data class TaskList(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val name: String,
     val sortOrder: Int = 0,
+    @ColumnInfo(defaultValue = "0")
+    val isArchived: Boolean = false,
 )
 
 @Entity(
@@ -169,4 +199,24 @@ data class Task(
     val completedAt: Long? = null,
     val sortOrder: Int = 0,
     val createdAt: Long = System.currentTimeMillis(),
+    /**
+     * Money tasks (v2): a bill or payment that also logs an expense when ticked.
+     * null = an ordinary task. A money task that repeats MONTHLY is a "must-pay" on Home.
+     */
+    val amountPaisa: Long? = null,
+    /** Money tasks: which account it's paid from. */
+    val accountId: Long? = null,
+    /** null = once. WEEKLY / MONTHLY = it comes back after being ticked. */
+    val repeat: Frequency? = null,
+    /** Money tasks: true = money comes in (an invoice to collect), false = a payment. */
+    @ColumnInfo(defaultValue = "0")
+    val moneyIn: Boolean = false,
+    /** Money tasks: category of the entry logged when it's ticked (v3). */
+    val categoryId: Long? = null,
+    /** Money tasks: who it's paid to / from (v3). */
+    val personId: Long? = null,
+    /** Repeating tasks: when it was last ticked (it moves to its next date instead of finishing) (v4). */
+    val lastDoneAt: Long? = null,
+    /** Monthly repeats: the day of month it's really due (31 stays 31: 31 Jan → 28 Feb → 31 Mar) (v5). */
+    val repeatDay: Int? = null,
 )

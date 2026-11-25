@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    PersonRow (Figma 171:3919): avatar 40 (brand-subtle circle, initials text/brand 14),
+    name body/md-medium + meta body/sm secondary (red when overdue), amount body/md-medium + label body/sm. 8 vertical padding, 12 gaps.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?attr/selectableItemBackground"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <FrameLayout
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/bg_circle_brand_subtle">
+
+        <TextView
+            android:id="@+id/personInitials"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+            android:textColor="@color/text_brand" />
+
+        <ImageView
+            android:id="@+id/personPlus"
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_plus"
+            android:visibility="gone"
+            app:tint="@color/text_brand" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/personName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Tailly.BodyMd.Medium"
+            android:textColor="@color/text_primary"
+            app:lineHeight="20sp" />
+
+        <TextView
+            android:id="@+id/personMeta"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+            android:textColor="@color/text_secondary"
+            app:lineHeight="17sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/personAmountBlock"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:gravity="end"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/personAmount"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Tailly.BodyMd.Medium"
+            android:textColor="@color/text_primary"
+            app:lineHeight="20sp" />
+
+        <TextView
+            android:id="@+id/personAmountLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:maxLines="1"
+            android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+            android:textColor="@color/text_secondary"
+            app:lineHeight="17sp" />
+    </LinearLayout>
+</LinearLayout>

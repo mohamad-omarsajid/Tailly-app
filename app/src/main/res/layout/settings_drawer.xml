@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    DRAWER, from Figma "Drawer (avatar tap)" (168:5107): Home stays behind a scrim (tap to close);
+    a 320dp panel slides in from the start edge: surface, border on the right, right corners 24, shadow.
+    Content padding 24, 16 between blocks: DrawerProfile, then SettingsGroups (rows added in code).
+-->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/drawerRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <View
+        android:id="@+id/scrim"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/settings_scrim"
+        android:contentDescription="@string/settings_close_drawer" />
+
+    <FrameLayout
+        android:id="@+id/panel"
+        android:layout_width="344dp"
+        android:layout_height="match_parent">
+
+        <!-- Drop shadow: 16 to the right, blur 24 -->
+        <View
+            android:layout_width="24dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="320dp"
+            android:background="@drawable/settings_drawer_shadow" />
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/drawerScroll"
+            android:layout_width="320dp"
+            android:layout_height="match_parent"
+            android:background="@drawable/settings_bg_drawer"
+            android:clipToPadding="false"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/drawerContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="24dp"
+                android:paddingTop="24dp"
+                android:paddingEnd="25dp"
+                android:paddingBottom="24dp">
+
+                <!-- DrawerProfile: avatar 48 · name heading/h4 + "Edit profile" body/sm · caret 18. One tap target. -->
+                <LinearLayout
+                    android:id="@+id/profile"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackground"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.imageview.ShapeableImageView
+                        android:id="@+id/avatar"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:layout_marginEnd="12dp"
+                        android:importantForAccessibility="no"
+                        android:scaleType="centerCrop"
+                        android:src="@drawable/bg_circle_brand_subtle"
+                        app:shapeAppearanceOverlay="@style/Tailly.Shape.Circle" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="12dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/profileName"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:ellipsize="end"
+                            android:maxLines="1"
+                            android:textAppearance="@style/TextAppearance.Tailly.HeadingH4"
+                            android:textColor="@color/text_primary"
+                            app:lineHeight="24sp"
+                            tools:text="Omar" />
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:text="@string/settings_edit_profile"
+                            android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+                            android:textColor="@color/text_secondary"
+                            app:lineHeight="17sp" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="18dp"
+                        android:layout_height="18dp"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_caret_right"
+                        app:tint="@color/text_tertiary" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/Tailly.Settings.GroupTitle"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/settings_group_money" />
+
+                <LinearLayout
+                    android:id="@+id/groupMoney"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical" />
+
+                <TextView
+                    style="@style/Tailly.Settings.GroupTitle"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/settings_group_reminders" />
+
+                <LinearLayout
+                    android:id="@+id/groupReminders"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical" />
+
+                <TextView
+                    style="@style/Tailly.Settings.GroupTitle"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/settings_group_privacy" />
+
+                <LinearLayout
+                    android:id="@+id/groupPrivacy"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical" />
+
+                <TextView
+                    style="@style/Tailly.Settings.GroupTitle"
+                    android:layout_marginTop="16dp"
+                    android:text="@string/settings_group_about" />
+
+                <LinearLayout
+                    android:id="@+id/groupAbout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:orientation="vertical" />
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </FrameLayout>
+</FrameLayout>

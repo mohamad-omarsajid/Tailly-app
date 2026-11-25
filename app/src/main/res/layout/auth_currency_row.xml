@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Radio (card style, Figma 37:6614): label body/md primary, 24dp radio on the right, 8 between -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Tailly.Auth.RadioRow"
+    android:clickable="true"
+    android:focusable="true">
+
+    <TextView
+        android:id="@+id/currencyLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+        android:textColor="@color/text_primary"
+        tools:text="PKR · Pakistani rupee" />
+
+    <View
+        android:id="@+id/currencyRadio"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="8dp"
+        android:background="@drawable/auth_radio"
+        android:importantForAccessibility="no" />
+</LinearLayout>

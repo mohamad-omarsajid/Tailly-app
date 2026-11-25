@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Radio card (Figma Radio 37:6614, card style): label (body/md) + 24dp radio. 54 tall. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    style="@style/Tailly.BalanceOption"
+    android:layout_marginTop="8dp">
+
+    <TextView
+        android:id="@+id/optionLabel"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+        tools:text="Weekly" />
+
+    <ImageView
+        android:id="@+id/optionRadio"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:layout_marginStart="8dp"
+        android:importantForAccessibility="no"
+        android:src="@drawable/balance_radio_off" />
+</LinearLayout>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Entry menu (Figma 241:8396): 160 wide, bg/subtle, radius 12, 8 padding; items 8 padding, body/md -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="160dp"
+    android:layout_height="wrap_content"
+    android:background="@drawable/entry_bg_menu"
+    android:orientation="vertical"
+    android:padding="8dp">
+
+    <TextView
+        android:id="@+id/menuAddAgain"
+        style="@style/Tailly.Entry.MenuItem"
+        android:text="@string/entry_add_again"
+        android:textColor="@color/text_primary"
+        app:lineHeight="20sp" />
+
+    <TextView
+        android:id="@+id/menuEdit"
+        style="@style/Tailly.Entry.MenuItem"
+        android:text="@string/entry_edit"
+        android:textColor="@color/text_primary"
+        app:lineHeight="20sp" />
+
+    <TextView
+        android:id="@+id/menuDelete"
+        style="@style/Tailly.Entry.MenuItem"
+        android:text="@string/entry_delete"
+        android:textColor="@color/entry_status_error"
+        app:lineHeight="20sp" />
+</LinearLayout>

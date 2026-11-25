@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Owned by the Settings area. Callers open it with Routes (ui/common/Routes.kt). -->
+<!-- The drawer is a <dialog> so Home stays visible behind its scrim. Opening a settings screen from it
+     pops the dialog automatically, so Back from that screen lands on Home. -->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_drawer"
+    app:startDestination="@id/drawerFragment">
+
+    <dialog
+        android:id="@+id/drawerFragment"
+        android:name="com.umar.tailly.ui.settings.DrawerFragment" />
+
+    <fragment
+        android:id="@+id/settingsCategoriesFragment"
+        android:name="com.umar.tailly.ui.settings.CategoriesFragment" />
+
+    <fragment
+        android:id="@+id/settingsCategoryEditFragment"
+        android:name="com.umar.tailly.ui.settings.CategoryEditFragment">
+        <argument
+            android:name="categoryId"
+            android:defaultValue="-1L"
+            app:argType="long" />
+        <argument
+            android:name="kind"
+            android:defaultValue="EXPENSE"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/settingsNotificationsFragment"
+        android:name="com.umar.tailly.ui.settings.NotificationsFragment" />
+
+    <fragment
+        android:id="@+id/settingsBackupFragment"
+        android:name="com.umar.tailly.ui.settings.BackupFragment" />
+
+    <fragment
+        android:id="@+id/settingsEditProfileFragment"
+        android:name="com.umar.tailly.ui.settings.EditProfileFragment" />
+
+    <fragment
+        android:id="@+id/settingsCurrencyFragment"
+        android:name="com.umar.tailly.ui.settings.CurrencyFragment" />
+
+    <fragment
+        android:id="@+id/settingsAboutFragment"
+        android:name="com.umar.tailly.ui.settings.AboutFragment" />
+
+    <fragment
+        android:id="@+id/settingsArchivedFragment"
+        android:name="com.umar.tailly.ui.settings.ArchivedFragment" />
+
+    <fragment
+        android:id="@+id/settingsArchivedListFragment"
+        android:name="com.umar.tailly.ui.settings.ArchivedListFragment">
+        <argument
+            android:name="group"
+            android:defaultValue="PEOPLE"
+            app:argType="string" />
+    </fragment>
+
+    <fragment
+        android:id="@+id/settingsAppLockFragment"
+        android:name="com.umar.tailly.ui.settings.AppLockFragment" />
+</navigation>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Radio 24: selected = orange circle with a 12dp surface dot; off = surface with 1.5dp border/strong -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_activated="true">
+        <layer-list>
+            <item><shape android:shape="oval"><solid android:color="@color/action_primary" /><size android:width="24dp" android:height="24dp" /></shape></item>
+            <item android:left="6dp" android:top="6dp" android:right="6dp" android:bottom="6dp"><shape android:shape="oval"><solid android:color="@color/bg_surface" /></shape></item>
+        </layer-list>
+    </item>
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@color/bg_surface" />
+            <stroke android:width="1.5dp" android:color="@color/border_strong" />
+            <size android:width="24dp" android:height="24dp" />
+        </shape>
+    </item>
+</selector>

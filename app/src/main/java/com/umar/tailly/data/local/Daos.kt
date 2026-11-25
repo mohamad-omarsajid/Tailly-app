@@ -32,8 +32,21 @@ interface AccountDao {
     @Query("SELECT * FROM accounts WHERE isArchived = 0 ORDER BY id")
     fun observeActive(): Flow<List<Account>>
 
+    @Query("SELECT * FROM accounts WHERE isArchived = 0 ORDER BY id")
+    suspend fun getActive(): List<Account>
+
     @Query("SELECT * FROM accounts WHERE id = :id")
     suspend fun get(id: Long): Account?
+
+    /** Archived ones too (Settings · Archived; old entries still need their names). */
+    @Query("SELECT * FROM accounts ORDER BY id")
+    fun observeAll(): Flow<List<Account>>
+
+    @Query("SELECT COUNT(*) FROM entries WHERE accountId = :id OR toAccountId = :id")
+    suspend fun entryCount(id: Long): Int
+
+    @Delete
+    suspend fun delete(account: Account)
 }
 
 @Dao
@@ -46,6 +59,22 @@ interface CategoryDao {
 
     @Query("SELECT * FROM categories WHERE kind = :kind AND isArchived = 0 ORDER BY sortOrder, name")
     fun observe(kind: CategoryKind): Flow<List<Category>>
+
+    /** Every category, archived ones too: old entries still need their names. */
+    @Query("SELECT * FROM categories")
+    fun observeAll(): Flow<List<Category>>
+
+    @Query("SELECT * FROM categories WHERE id = :id")
+    suspend fun get(id: Long): Category?
+
+    @Query("SELECT COUNT(*) FROM entries WHERE categoryId = :id")
+    suspend fun entryCount(id: Long): Int
+
+    @Delete
+    suspend fun delete(category: Category)
+
+    @Query("SELECT * FROM categories WHERE name = :name AND kind = :kind LIMIT 1")
+    suspend fun findByName(name: String, kind: CategoryKind): Category?
 }
 
 @Dao
@@ -64,6 +93,14 @@ interface PersonDao {
 
     @Query("SELECT * FROM people WHERE id = :id")
     suspend fun get(id: Long): Person?
+
+    /** Archived ones too. */
+    @Query("SELECT * FROM people ORDER BY name COLLATE NOCASE")
+    fun observeAll(): Flow<List<Person>>
+
+    /** Entries and debts that point at this person (a person can only be deleted when both are 0). */
+    @Query("SELECT (SELECT COUNT(*) FROM entries WHERE personId = :id) + (SELECT COUNT(*) FROM debts WHERE personId = :id)")
+    suspend fun usageCount(id: Long): Int
 }
 
 @Dao
@@ -80,6 +117,18 @@ interface EntryDao {
     @Query("SELECT * FROM entries WHERE id = :id")
     suspend fun get(id: Long): Entry?
 
+    /** One entry, kept up to date (null once it's deleted). */
+    @Query("SELECT * FROM entries WHERE id = :id")
+    fun observe(id: Long): Flow<Entry?>
+
+    /** The first day anything was logged; null when nothing is. */
+    @Query("SELECT MIN(date) FROM entries")
+    fun observeFirstDate(): Flow<LocalDate?>
+
+    /** Amounts added up per account, destination and type: all balances need, without loading every entry. */
+    @Query("SELECT accountId, toAccountId, type, SUM(amountPaisa) AS amountPaisa FROM entries GROUP BY accountId, toAccountId, type")
+    fun observeSums(): Flow<List<EntrySum>>
+
     /** Newest first. Same date? The one added later comes first. */
     @Query("SELECT * FROM entries ORDER BY date DESC, id DESC")
     fun observeAll(): Flow<List<Entry>>
@@ -94,6 +143,14 @@ interface EntryDao {
     @Query("SELECT * FROM entries WHERE debtId = :debtId ORDER BY date, id")
     suspend fun getForDebt(debtId: Long): List<Entry>
 }
+
+/** A query result, not a table: the total of every entry sharing one account, destination and type. */
+data class EntrySum(
+    val accountId: Long,
+    val toAccountId: Long?,
+    val type: EntryType,
+    val amountPaisa: Long,
+)
 
 /** A debt together with its installments and every entry linked to it. */
 data class DebtWithDetails(
@@ -116,6 +173,16 @@ interface DebtDao {
     @Delete
     suspend fun deleteDebt(debt: Debt)
 
+    @Update
+    suspend fun updateDebt(debt: Debt)
+
+    /** Replaces a debt's plan (used when its amount is edited). */
+    @Query("DELETE FROM installments WHERE debtId = :debtId")
+    suspend fun deleteInstallments(debtId: Long)
+
+    @Query("SELECT * FROM installments WHERE debtId = :debtId ORDER BY number")
+    suspend fun installmentsOf(debtId: Long): List<Installment>
+
     @Query("SELECT * FROM debts WHERE id = :id")
     suspend fun get(id: Long): Debt?
 
@@ -132,6 +199,10 @@ interface DebtDao {
     @Transaction
     @Query("SELECT * FROM debts ORDER BY startDate, id")
     fun observeAll(): Flow<List<DebtWithDetails>>
+
+    @Transaction
+    @Query("SELECT * FROM debts WHERE personId = :personId ORDER BY startDate, id")
+    suspend fun getForPerson(personId: Long): List<DebtWithDetails>
 }
 
 @Dao
@@ -139,8 +210,33 @@ interface TaskDao {
     @Insert
     suspend fun insertList(list: TaskList): Long
 
-    @Query("SELECT * FROM task_lists ORDER BY sortOrder, id")
+    /** Lists that aren't archived. */
+    @Query("SELECT * FROM task_lists WHERE isArchived = 0 ORDER BY sortOrder, id")
     fun observeLists(): Flow<List<TaskList>>
+
+    @Query("SELECT * FROM task_lists ORDER BY sortOrder, id")
+    fun observeAllLists(): Flow<List<TaskList>>
+
+    @Update
+    suspend fun updateList(list: TaskList)
+
+    @Delete
+    suspend fun deleteList(list: TaskList)
+
+    // Money tasks point at an account, category and person WITHOUT a foreign key (v2/v3 added them as
+    // plain columns). Before one of those rows is deleted, these clear the link so no task points at nothing.
+    @Query("UPDATE tasks SET accountId = NULL WHERE accountId = :accountId")
+    suspend fun clearAccount(accountId: Long)
+
+    @Query("UPDATE tasks SET categoryId = NULL WHERE categoryId = :categoryId")
+    suspend fun clearCategory(categoryId: Long)
+
+    @Query("UPDATE tasks SET personId = NULL WHERE personId = :personId")
+    suspend fun clearPerson(personId: Long)
+
+    /** Saves a new order after a drag, in one go. */
+    @Update
+    suspend fun updateAll(tasks: List<Task>)
 
     @Insert
     suspend fun insert(task: Task): Long
@@ -154,7 +250,7 @@ interface TaskDao {
     @Query("SELECT * FROM tasks WHERE id = :id")
     suspend fun get(id: Long): Task?
 
-    /** All tasks in a list, including subtasks. Not done first, then by order. */
-    @Query("SELECT * FROM tasks WHERE listId = :listId ORDER BY completedAt IS NOT NULL, sortOrder, id")
-    fun observeInList(listId: Long): Flow<List<Task>>
+    /** Every task in every list (Home's Today card and Must-pays look across lists). */
+    @Query("SELECT * FROM tasks ORDER BY sortOrder, id")
+    fun observeAll(): Flow<List<Task>>
 }

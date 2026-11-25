@@ -16,3 +16,6 @@ local.properties
 *.jks
 *.keystore
 keystore.properties
+
+# Built app files copied out for phones: not source code
+*.apk

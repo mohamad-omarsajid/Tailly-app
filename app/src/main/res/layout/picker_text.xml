@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One-line text sheet (Note, New category): field (50, radius 16) and a full-width Save-style button. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="16dp"
+    android:paddingTop="8dp"
+    android:paddingEnd="16dp">
+
+    <EditText
+        android:id="@+id/field"
+        android:layout_width="match_parent"
+        android:layout_height="50dp"
+        android:background="@drawable/picker_bg_field"
+        android:importantForAutofill="no"
+        android:includeFontPadding="false"
+        android:inputType="textCapSentences"
+        android:maxLines="1"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:textAppearance="@style/TextAppearance.Tailly.BodyLg"
+        android:textColor="@color/text_primary"
+        android:textColorHint="@color/text_tertiary"
+        android:textCursorDrawable="@null" />
+
+    <TextView
+        android:id="@+id/done"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_button_save"
+        android:gravity="center"
+        android:text="@string/picker_done"
+        android:textAppearance="@style/TextAppearance.Tailly.ButtonMd"
+        android:textColor="@color/text_on_save" />
+
+    <Space
+        android:id="@+id/bottomSpace"
+        android:layout_width="match_parent"
+        android:layout_height="32dp" />
+</LinearLayout>

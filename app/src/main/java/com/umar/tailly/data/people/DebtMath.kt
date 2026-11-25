@@ -2,7 +2,7 @@ package com.umar.tailly.data.people
 
 import com.umar.tailly.data.local.DebtDirection
 import com.umar.tailly.data.local.DebtWithDetails
-import com.umar.tailly.data.local.EntryType
+import com.umar.tailly.data.local.isRepayment
 import com.umar.tailly.data.local.Frequency
 import com.umar.tailly.data.local.Installment
 import java.time.LocalDate
@@ -69,23 +69,42 @@ object DebtMath {
         frequency: Frequency,
     ): List<PlannedInstallment> {
         require(count in 1..MAX_INSTALLMENTS) { "Installments must be between 1 and $MAX_INSTALLMENTS" }
-        require(principalPaisa >= count) { "Amount is too small to split into $count installments" }
-
-        // Split in whole rupees when the amount is whole rupees AND there's at least Rs 1 per installment.
-        // Otherwise split in paisa. Either way, no installment is ever zero.
-        val wholeRupees = principalPaisa % 100 == 0L && principalPaisa / 100 >= count
-        val unit = if (wholeRupees) 100L else 1L
-        val regular = (principalPaisa / unit / count) * unit
-        val last = principalPaisa - regular * (count - 1)
-
+        val (regular, last) = split(principalPaisa, count)
         return (1..count).map { number ->
             // Always count from the FIRST date. Monthly from 31 Jan gives 28 Feb, then 31 Mar (not 28 Mar).
             val due = when (frequency) {
                 Frequency.WEEKLY -> firstDueDate.plusWeeks((number - 1).toLong())
                 Frequency.MONTHLY -> firstDueDate.plusMonths((number - 1).toLong())
+                // Not offered for debts, but kept correct if ever used
+                Frequency.DAILY -> firstDueDate.plusDays((number - 1).toLong())
+                Frequency.YEARLY -> firstDueDate.plusYears((number - 1).toLong())
             }
             PlannedInstallment(number, due, if (number == count) last else regular)
         }
+    }
+
+    /**
+     * A debt's amount was edited: keeps the same number of installments and their due dates,
+     * and splits [principalPaisa] across them the same way planInstallments does (last one absorbs the rest).
+     */
+    fun resplit(installments: List<Installment>, principalPaisa: Long): List<Installment> {
+        val sorted = installments.sortedBy { it.number }
+        require(sorted.isNotEmpty()) { "A debt needs at least one installment" }
+        val count = sorted.size
+        val (regular, last) = split(principalPaisa, count)
+        return sorted.mapIndexed { i, inst -> inst.copy(amountPaisa = if (i == count - 1) last else regular) }
+    }
+
+    /**
+     * (regular installment, last installment) for [total] split [count] ways.
+     * Whole rupees when the amount is whole rupees AND there's at least Rs 1 per installment, otherwise paisa.
+     * Either way no installment is ever zero, and the last one absorbs the rest.
+     */
+    private fun split(total: Long, count: Int): Pair<Long, Long> {
+        require(total >= count) { "Amount is too small to split into $count installments" }
+        val unit = if (total % 100 == 0L && total / 100 >= count) 100L else 1L
+        val regular = (total / unit / count) * unit
+        return regular to total - regular * (count - 1)
     }
 
     /**
@@ -114,9 +133,7 @@ object DebtMath {
 
     /** Repayments only (not the original lending/borrowing entry). */
     fun repaidOf(details: DebtWithDetails): Long =
-        details.entries
-            .filter { it.type == EntryType.GOT_BACK || it.type == EntryType.PAID_BACK }
-            .sumOf { it.amountPaisa }
+        details.entries.filter { it.type.isRepayment }.sumOf { it.amountPaisa }
 
     fun summarize(details: DebtWithDetails, today: LocalDate): DebtSummary {
         val repaid = repaidOf(details)

@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SETTINGS · CATEGORIES (220:7516): top bar with +, Expense/Income segmented control,
+    "Quick" SectionCard (Quick categories) and "More" SectionCard, note. 16 between blocks.
+    Rows drag to reorder inside their card (ItemTouchHelper).
+-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_canvas"
+    android:clipToPadding="false"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:id="@+id/content"
+        style="@style/Tailly.Settings.Content"
+        android:paddingBottom="24dp">
+
+        <include
+            android:id="@+id/topBar"
+            layout="@layout/view_screen_top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <!-- SegmentedControl: 44 tall, tint track, 4 padding, 2 gap -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/bg_segmented"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <TextView
+                android:id="@+id/segmentExpense"
+                style="@style/Tailly.Segment"
+                android:text="@string/settings_expense" />
+
+            <View
+                android:layout_width="2dp"
+                android:layout_height="match_parent" />
+
+            <TextView
+                android:id="@+id/segmentIncome"
+                style="@style/Tailly.Segment"
+                android:text="@string/settings_income" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/quickCard"
+            style="@style/Tailly.SectionCard"
+            android:layout_marginTop="16dp">
+
+            <LinearLayout style="@style/Tailly.SectionHeader">
+
+                <TextView
+                    style="@style/Tailly.SectionTitle"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/settings_quick_title" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/quickList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never"
+                tools:itemCount="4"
+                tools:listitem="@layout/settings_category_row" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/moreCard"
+            style="@style/Tailly.SectionCard"
+            android:layout_marginTop="16dp">
+
+            <LinearLayout style="@style/Tailly.SectionHeader">
+
+                <TextView
+                    style="@style/Tailly.SectionTitle"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:text="@string/settings_more_title" />
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/moreList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:nestedScrollingEnabled="false"
+                android:overScrollMode="never"
+                tools:itemCount="5"
+                tools:listitem="@layout/settings_category_row" />
+        </LinearLayout>
+
+        <TextView
+            style="@style/Tailly.Settings.Note"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_categories_note" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

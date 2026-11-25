@@ -34,10 +34,12 @@ object Biometrics {
         activity: FragmentActivity,
         title: String,
         usePinButton: String,
+        subtitle: String? = null,
         onSuccess: () -> Unit,
     ) {
         val info = BiometricPrompt.PromptInfo.Builder()
             .setTitle(title)
+            .setSubtitle(subtitle)
             .setNegativeButtonText(usePinButton) // fingerprint-only prompts must offer a way out
             .setAllowedAuthenticators(FINGERPRINT)
             .build()

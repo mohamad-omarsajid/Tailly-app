@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SETTINGS · APP LOCK (on) (361:22154): App lock and Unlock with fingerprint switch cards (8 apart),
+    "PIN" group with Change PIN, note. 16 between blocks.
+-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_canvas"
+    android:clipToPadding="false"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:id="@+id/content"
+        style="@style/Tailly.Settings.Content"
+        android:paddingBottom="24dp">
+
+        <include
+            android:id="@+id/topBar"
+            layout="@layout/view_screen_top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <include
+            android:id="@+id/lock"
+            layout="@layout/settings_switch_card"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="16dp" />
+
+        <include
+            android:id="@+id/fingerprint"
+            layout="@layout/settings_switch_card"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp" />
+
+        <TextView
+            style="@style/Tailly.Settings.GroupTitle"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_pin" />
+
+        <include
+            android:id="@+id/changePin"
+            layout="@layout/settings_row"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="4dp" />
+
+        <TextView
+            style="@style/Tailly.Settings.Note"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_app_lock_note" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

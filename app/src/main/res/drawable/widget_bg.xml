@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home screen widget card (Figma 301:20051 / 301:20072): bg/surface, radius 24 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/bg_surface" />
+    <corners android:radius="24dp" />
+</shape>

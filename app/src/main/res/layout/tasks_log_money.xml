@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    LogMoneySheet body (Figma 180:3163), under the SheetHeader "Log PKR 3,200 from JazzCash?".
+    Fields: 24 side padding, 8 top, 16 bottom, 16 between: Amount TextInput + caption, Account Select.
+    Footer: 20 top, 24 sides/bottom, 12 between: primary "Log expense", secondary "Skip this time" (Button lg).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="16dp">
+
+        <TextView
+            style="@style/Tasks.FieldLabel"
+            android:text="@string/tasks_log_amount" />
+
+        <EditText
+            android:id="@+id/logAmount"
+            style="@style/Tasks.Field"
+            android:imeOptions="actionDone"
+            android:importantForAutofill="no"
+            android:digits="0123456789.,"
+            android:inputType="numberDecimal"
+            android:maxLines="1"
+            tools:ignore="LabelFor"
+            tools:text="3,200" />
+
+        <TextView
+            android:id="@+id/logAmountCaption"
+            style="@style/Tasks.FieldCaption"
+            android:text="@string/tasks_log_amount_caption" />
+
+        <TextView
+            style="@style/Tasks.FieldLabel"
+            android:layout_marginTop="16dp"
+            android:text="@string/tasks_log_account" />
+
+        <!-- Select: field with value + 12dp caret-down -->
+        <LinearLayout
+            android:id="@+id/logAccount"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/tasks_bg_field"
+            android:gravity="center_vertical"
+            android:minHeight="54dp"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingTop="14dp"
+            android:paddingEnd="12dp"
+            android:paddingBottom="14dp">
+
+            <TextView
+                android:id="@+id/logAccountName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textAppearance="@style/TextAppearance.Tailly.BodyLg"
+                app:lineHeight="22sp"
+                tools:text="JazzCash" />
+
+            <ImageView
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginStart="8dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_caret_down"
+                app:tint="@color/text_primary" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="24dp"
+        android:paddingTop="20dp"
+        android:paddingEnd="24dp"
+        android:paddingBottom="24dp">
+
+        <TextView
+            android:id="@+id/logConfirm"
+            style="@style/Tasks.ButtonLg.Primary"
+            tools:text="@string/tasks_log_expense" />
+
+        <TextView
+            android:id="@+id/logSkip"
+            style="@style/Tasks.ButtonLg.Secondary"
+            android:layout_marginTop="12dp"
+            android:text="@string/tasks_log_skip" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Figma "SheetHeader" inside a bottom sheet (AddEntrySheet 189:7339):
+    surface, top radius 24, grabber 36x4 (8 from top), header padding 24 with a bottom border,
+    title heading/h4, optional description body/md tertiary, close X 16. 16dp between blocks.
+    TaillySheet inflates this and puts the screen's own content in sheetContent.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_sheet"
+    android:orientation="vertical">
+
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:background="@drawable/bg_grabber" />
+
+    <LinearLayout
+        android:id="@+id/sheetHeader"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_divider_bottom"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="24dp">
+
+        <ImageView
+            android:id="@+id/sheetBack"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="-14dp"
+            android:layout_marginTop="-14dp"
+            android:layout_marginEnd="6dp"
+            android:layout_marginBottom="-14dp"
+            android:padding="14dp"
+            android:contentDescription="@string/back"
+            android:src="@drawable/ic_caret_left"
+            android:visibility="gone"
+            app:tint="@color/text_primary" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/sheetTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:textAppearance="@style/TextAppearance.Tailly.HeadingH4"
+                android:textColor="@color/text_primary" />
+
+            <TextView
+                android:id="@+id/sheetDescription"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+                android:textColor="@color/text_tertiary"
+                android:visibility="gone" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/sheetAction"
+            android:contentDescription="@string/sheet_action"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="8dp"
+            android:layout_marginTop="-12dp"
+            android:layout_marginEnd="-12dp"
+            android:layout_marginBottom="-12dp"
+            android:padding="12dp"
+            android:visibility="gone"
+            app:tint="@color/text_primary" />
+
+        <!-- The X looks 16dp but takes taps across 44dp (padding), so it is easy to hit; negative margins keep
+             it where Figma draws it and the header the same height -->
+        <ImageView
+            android:id="@+id/sheetClose"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="-14dp"
+            android:layout_marginEnd="-14dp"
+            android:layout_marginBottom="-14dp"
+            android:padding="14dp"
+            android:contentDescription="@string/close"
+            android:src="@drawable/ic_x"
+            app:tint="@color/text_primary" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:id="@+id/sheetContent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" />
+</LinearLayout>

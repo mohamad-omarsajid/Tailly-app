@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    NAVIGATION GRAPH: a map of every screen (destination) in the app.
-    startDestination = the screen shown first.
-    android:label = the title shown in the top bar for that screen.
-    More screens (Add entry, Person detail, Settings...) get added here in later phases.
+    NAVIGATION GRAPH: the three tabs, plus one included graph per screen area.
+    Each area owns its nav_*.xml file (more destinations can be added inside it).
+    Open any of them from code with Routes (ui/common/Routes.kt), never with raw ids.
 -->
 <navigation xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -21,12 +20,23 @@
         android:label="@string/tab_money" />
 
     <fragment
-        android:id="@+id/peopleFragment"
-        android:name="com.umar.tailly.ui.people.PeopleFragment"
-        android:label="@string/tab_people" />
-
-    <fragment
         android:id="@+id/tasksFragment"
         android:name="com.umar.tailly.ui.tasks.TasksFragment"
         android:label="@string/tab_tasks" />
+
+    <include app:graph="@navigation/nav_balance_check" />
+    <include app:graph="@navigation/nav_balance_schedule" />
+    <include app:graph="@navigation/nav_insights" />
+    <include app:graph="@navigation/nav_cards" />
+    <include app:graph="@navigation/nav_add_account" />
+    <include app:graph="@navigation/nav_add_entry" />
+    <include app:graph="@navigation/nav_entry_detail" />
+    <include app:graph="@navigation/nav_person" />
+    <include app:graph="@navigation/nav_new_person" />
+    <include app:graph="@navigation/nav_drawer" />
+    <include app:graph="@navigation/nav_spending_room" />
+    <include app:graph="@navigation/nav_quick_add_task" />
+    <include app:graph="@navigation/nav_edit_task" />
+    <include app:graph="@navigation/nav_log_money_task" />
+    <include app:graph="@navigation/nav_voice" />
 </navigation>

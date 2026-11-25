@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Switch knob (Figma Switch 37:6832): white 20dp circle, 2dp from the track's top, soft shadow below.
+    20 wide so SwitchCompat makes the track 44 (2 x 20 + the track's 2dp side padding) and slides the knob 2 → 22.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="20dp" android:height="24dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/transparent" />
+            <size android:width="20dp" android:height="24dp" />
+        </shape>
+    </item>
+    <item android:width="20dp" android:height="20dp" android:top="3dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/settings_shadow" />
+        </shape>
+    </item>
+    <item android:width="20dp" android:height="20dp" android:top="2dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/text_on_color" />
+        </shape>
+    </item>
+</layer-list>

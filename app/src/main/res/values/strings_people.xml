@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- People area: Money › People, a person's screen, New / Edit person (Figma "10 · People"). -->
+<resources>
+    <!-- Money › People -->
+    <string name="people_totals">Totals</string>
+    <string name="people_owed_to_me">Owed to me</string>
+    <string name="people_i_owe">I owe</string>
+    <plurals name="people_count">
+        <item quantity="one">%d person</item>
+        <item quantity="other">%d people</item>
+    </plurals>
+    <string name="people_overdue_count">%1$s · %2$d overdue</string>
+    <string name="people_title">People</string>
+    <string name="people_add">Add a person</string>
+    <string name="people_owes_you">owes you</string>
+    <string name="people_you_owe">you owe</string>
+    <string name="people_settled">settled</string>
+    <string name="people_empty_heading">No one yet</string>
+    <string name="people_empty_body">Track money you lend or borrow. No interest: just who owes what, and when it is due.</string>
+
+    <!-- Row meta lines -->
+    <string name="people_overdue_days">Overdue %1$d days</string>
+    <string name="people_overdue_one_day">Overdue 1 day</string>
+    <string name="people_paid_of">%1$d of %2$d paid</string>
+    <string name="people_next_due">Next due %1$s</string>
+    <string name="people_due_one_time">Due %1$s · one-time</string>
+    <string name="people_no_due_date">No due date</string>
+    <string name="people_all_settled">All settled</string>
+
+    <!-- Person screen -->
+    <string name="people_edit">Edit person</string>
+    <string name="people_owes_you_label">%1$s owes you</string>
+    <string name="people_you_owe_label">You owe %1$s</string>
+    <string name="people_settled_label">You and %1$s are settled</string>
+    <string name="people_next">Next: %3$s&#160;%1$s on %2$s</string>
+    <string name="people_overdue_line">%1$s · %4$s&#160;%2$s was due %3$s</string>
+    <string name="people_no_due_yet">No due date yet</string>
+    <string name="people_nothing_owed">Nothing owed right now</string>
+    <string name="people_lent">Lent</string>
+    <string name="people_borrowed">Borrowed</string>
+    <string name="people_paid_back">Paid back</string>
+    <string name="people_got_back">Got back</string>
+    <string name="people_i_lent">I lent</string>
+    <string name="people_i_borrowed">I borrowed</string>
+    <string name="people_i_paid_back">I paid back</string>
+    <string name="people_installments_title">Installments · %1$d of %2$d paid</string>
+    <string name="people_installment">Installment %1$d</string>
+    <string name="people_paid_on">Paid %1$s</string>
+    <string name="people_due_on">Due %1$s</string>
+    <string name="people_due_partly">Due %1$s · %3$s&#160;%2$s paid</string>
+    <string name="people_was_due">Was due %1$s · %2$d days late</string>
+    <string name="people_was_due_one">Was due %1$s · 1 day late</string>
+    <string name="people_no_deadline">No due date</string>
+    <string name="people_timeline">Timeline</string>
+    <string name="people_today">today</string>
+    <string name="people_monthly_installments">%1$d monthly installments</string>
+    <string name="people_weekly_installments">%1$d weekly installments</string>
+    <string name="people_one_time">One-time</string>
+    <string name="people_due_short">due %1$s</string>
+    <string name="people_tagged">tagged, not a debt</string>
+    <string name="people_opening_balance">Opening balance</string>
+    <string name="people_before_tailly">Before Tailly</string>
+    <string name="people_they_owed_you">%1$s owed you</string>
+    <string name="people_you_owed_them">You owed %1$s</string>
+    <string name="people_foot_lent">Repayments go to the oldest unpaid installment first. No interest: %1$s repays exactly what was lent.</string>
+    <string name="people_foot_borrowed">Each installment is paid on its own date. No interest: you repay exactly what you borrowed.</string>
+    <string name="people_foot_empty">%1$s has no loans in Tailly yet. Use I lent or Got back to add one. No interest: only what was lent is repaid.</string>
+
+    <!-- Snackbars -->
+    <string name="people_added">%1$s added.</string>
+    <string name="people_loan_saved">Loan to %1$s saved.</string>
+    <string name="people_debt_saved">Debt to %1$s saved.</string>
+    <string name="people_repayment_saved">Repayment saved.</string>
+    <string name="people_repayment_saved_clear">Repayment saved. No longer overdue.</string>
+    <string name="people_entry_saved">Entry saved.</string>
+    <string name="people_archived">%1$s archived.</string>
+    <string name="people_deleted">%1$s removed.</string>
+
+    <!-- New / Edit person -->
+    <string name="people_new">New person</string>
+    <string name="people_pick_contact">Pick from contacts</string>
+    <string name="people_contacts_note">Android shows your contacts; Tailly only sees the one you pick. No contacts permission.</string>
+    <string name="people_no_contacts_app">No contacts app found</string>
+    <string name="people_name">Name</string>
+    <string name="people_phone">Phone</string>
+    <string name="people_phone_help">Optional. Used to find them when adding an entry.</string>
+    <string name="people_nothing_between">Nothing between us</string>
+    <string name="people_they_owed_me">%1$s owed me</string>
+    <string name="people_i_owed_them">I owed %1$s</string>
+    <string name="people_they">They</string>
+    <string name="people_them">them</string>
+    <string name="people_amount">Amount</string>
+    <string name="people_amount_help_new_owed_me">An opening balance changes what %1$s owes. It doesn\'t touch any account.</string>
+    <string name="people_amount_help_new_i_owed">An opening balance changes what you owe %1$s. It doesn\'t touch any account.</string>
+    <string name="people_amount_help_edit_owed_me">%1$s owed you this before Tailly. Changing it changes what %1$s owes, not any account.</string>
+    <string name="people_amount_help_edit_i_owed">You owed %1$s this before Tailly. Changing it changes what you owe, not any account.</string>
+    <string name="people_save_person">Save person</string>
+    <string name="people_save_changes">Save changes</string>
+    <string name="people_archive">Archive person</string>
+    <string name="people_name_required">Enter a name</string>
+    <string name="people_amount_required">Enter an amount</string>
+    <string name="people_amount_below_repaid">Already repaid %2$s&#160;%1$s of it, so it can\'t be less</string>
+</resources>

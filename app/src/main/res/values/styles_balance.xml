@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Balance check + Insights area styles (lead: HeadingH2 belongs in type.xml). -->
+<resources>
+    <!-- heading/h2: Geist Medium 26, line height 1.2 (CheckHeader title, "All 4 accounts checked") -->
+    <style name="TextAppearance.Tailly.BalanceHeadingH2" parent="TextAppearance.Tailly.HeadingH3">
+        <item name="android:textSize">26sp</item>
+        <item name="lineHeight">31sp</item>
+    </style>
+
+    <!-- Radio option card (Figma Radio, card style): 54 tall, surface, 1dp border, radius 16, 12 side padding -->
+    <style name="Tailly.BalanceOption" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">54dp</item>
+        <item name="android:background">@drawable/balance_option</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+
+    <!-- Group label above options ("Fix it by", "How often"): body/sm-medium, tertiary -->
+    <style name="Tailly.BalanceGroupLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodySm.Medium</item>
+        <item name="android:textColor">@color/text_tertiary</item>
+        <item name="lineHeight">17sp</item>
+    </style>
+
+    <!-- Full-width 48dp pill buttons at the bottom of the balance check -->
+    <style name="Tailly.BalanceButton" parent="Tailly.Button">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+    </style>
+    <style name="Tailly.BalanceButton.Primary">
+        <item name="android:background">@drawable/bg_pill_primary</item>
+        <item name="android:textColor">@color/text_on_brand</item>
+    </style>
+    <style name="Tailly.BalanceButton.Secondary">
+        <item name="android:background">@drawable/bg_pill_secondary</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tab switch, new tab (fade through): fades in and settles from 96% after the old tab is gone. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/linear_out_slow_in"
+    android:startOffset="@integer/motion_fade_out">
+    <alpha
+        android:duration="@integer/motion_fade_in"
+        android:fromAlpha="0"
+        android:toAlpha="1" />
+    <scale
+        android:duration="@integer/motion_fade_in"
+        android:fromXScale="0.96"
+        android:fromYScale="0.96"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:toXScale="1"
+        android:toYScale="1" />
+</set>

@@ -1,54 +1,99 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    MAIN SCREEN FRAME (the "shell")
-    Stays on screen all the time. Only the middle part changes when you switch tabs.
+    MAIN SCREEN FRAME (the "shell"), as in the Figma Home / Money / Tasks frames.
+    There is no top bar: each tab draws its own header, edge to edge under the status bar.
 
     ┌──────────────────────┐
-    │ Top bar (title)      │  AppBarLayout + MaterialToolbar
-    ├──────────────────────┤
     │                      │
-    │  Current tab's       │  FragmentContainerView (NavHostFragment swaps fragments here)
-    │  fragment            │
+    │  Current tab         │  FragmentContainerView, full screen, scrolls under the bottom bar
     │                      │
-    ├──────────────────────┤
-    │ Home Money People .. │  BottomNavigationView
+    │ ░░░░ fade ░░░░░░░░░░ │
+    │ (Try "Rickshaw 300") │  SmartAddBox: Home only
+    │ ( Home  Money Tasks )│  TaillyNav: white pill = the open tab
     └──────────────────────┘
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="?android:colorBackground"
-    android:orientation="vertical">
+    android:layout_height="match_parent">
+    <!-- No background here: every screen paints its own (a second full-screen fill under it cost GPU time on
+         every frame). The window background is dropped in MainActivity for the same reason. -->
 
-    <!-- fitsSystemWindows: adds top padding so the bar sits below the phone's status bar -->
-    <com.google.android.material.appbar.AppBarLayout
-        android:id="@+id/appBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:fitsSystemWindows="true">
-
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/toolbar_height" />
-    </com.google.android.material.appbar.AppBarLayout>
-
-    <!-- layout_weight="1" = take all the space left between the two bars -->
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/navHost"
         android:name="androidx.navigation.fragment.NavHostFragment"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="match_parent"
         app:defaultNavHost="true"
         app:navGraph="@navigation/nav_graph" />
 
-    <!-- Adds bottom padding for the phone's gesture bar by itself -->
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNav"
+    <!-- Behind the status bar: fades scrolled cards out so they never sit under the clock.
+         Height = status bar + 16dp, set in code. -->
+    <View
+        android:id="@+id/statusScrim"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="top"
+        android:background="@drawable/bg_status_scrim" />
+
+    <!-- Bottom bar. Its bottom padding (the phone's gesture bar) is added in code. -->
+    <LinearLayout
+        android:id="@+id/bottomBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:menu="@menu/bottom_nav" />
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_bottom_fade"
+        android:clipToPadding="false"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingTop="24dp"
+        android:paddingEnd="16dp">
 
-</LinearLayout>
+        <include
+            android:id="@+id/smartAdd"
+            layout="@layout/view_smart_add_box"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginBottom="10dp" />
+
+        <!-- Tabs pill, and the mic in its own round button beside it (iOS-style: tab bar + search circle) -->
+        <LinearLayout
+            android:id="@+id/navRow"
+            android:layout_width="match_parent"
+            android:layout_height="68dp"
+            android:clipChildren="false"
+            android:orientation="horizontal">
+
+            <include
+                android:id="@+id/nav"
+                layout="@layout/view_tailly_nav"
+                android:layout_width="0dp"
+                android:layout_height="68dp"
+                android:layout_weight="1" />
+
+            <FrameLayout
+                android:id="@+id/navMic"
+                android:layout_width="68dp"
+                android:layout_height="68dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_smart_add"
+                android:contentDescription="@string/smart_add_mic"
+                android:focusable="true"
+                android:clickable="true">
+
+                <ImageView
+                    android:id="@+id/navMicIcon"
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_circle_brand"
+                    android:importantForAccessibility="no"
+                    android:padding="16dp"
+                    android:src="@drawable/ic_microphone"
+                    app:tint="@color/text_on_brand" />
+            </FrameLayout>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

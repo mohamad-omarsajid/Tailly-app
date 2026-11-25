@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Behind SmartAddBox + nav: fades the scrolling content into the canvas -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:height="28dp" android:gravity="top">
+        <shape><gradient android:angle="270" android:startColor="@color/glow_edge" android:endColor="@color/bg_canvas" /></shape>
+    </item>
+    <item android:top="28dp">
+        <shape><solid android:color="@color/bg_canvas" /></shape>
+    </item>
+</layer-list>

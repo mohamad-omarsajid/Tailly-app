@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- _brand/mark (Figma 37:27594): four ink tally days on an orange rounded square, a sand stroke closes the five -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="56dp" android:height="56dp"
+    android:viewportWidth="56" android:viewportHeight="56">
+    <path android:fillColor="#FF5D00" android:pathData="M14,0h28a14,14 0,0 1,14 14v28a14,14 0,0 1,-14 14h-28a14,14 0,0 1,-14 -14v-28a14,14 0,0 1,14 -14z" />
+    <path android:strokeColor="#140A04" android:strokeWidth="4.2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M16.8,15.4V40.6M24.2666,15.4V40.6M31.7334,15.4V40.6M39.2,15.4V40.6" />
+    <path android:strokeColor="#EFE6D4" android:strokeWidth="4.2" android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M11.2,35.7L44.8,20.3" />
+</vector>

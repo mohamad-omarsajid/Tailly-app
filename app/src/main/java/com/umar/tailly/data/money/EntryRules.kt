@@ -40,6 +40,8 @@ object EntryRules {
                 if (entry.debtId == null) problems += EntryProblem.DEBT_MISSING
             }
 
+            EntryType.ADJUSTMENT_IN, EntryType.ADJUSTMENT_OUT -> {}
+
             EntryType.TRANSFER ->
                 if (entry.toAccountId == null || entry.toAccountId == entry.accountId) {
                     problems += EntryProblem.TRANSFER_TARGET_INVALID

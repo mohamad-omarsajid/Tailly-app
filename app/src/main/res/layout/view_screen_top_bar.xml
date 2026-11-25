@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    ScreenTopBar (Figma 160:3801): optional back button, title (20) + subtitle (12), optional action.
+    Buttons are 38dp charcoal circles with a 16dp icon. 12dp between the parts.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/topBack"
+        style="@style/Tailly.IconButton.Secondary"
+        android:layout_marginEnd="12dp"
+        android:contentDescription="@string/back"
+        android:src="@drawable/ic_arrow_left"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/topTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Tailly.HeadingH4"
+            tools:text="Money" />
+
+        <TextView
+            android:id="@+id/topSubtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+            tools:text="PKR 120,334 across 4 accounts" />
+    </LinearLayout>
+
+    <!-- The app-wide eye (EyeButton): shows or hides every amount; on screens with money on them -->
+    <ImageView
+        android:id="@+id/topEye"
+        style="@style/Tailly.IconButton.Secondary"
+        android:layout_marginStart="12dp"
+        android:contentDescription="@string/home_hide_amounts"
+        android:src="@drawable/ic_eye_slash"
+        android:visibility="gone" />
+
+    <ImageView
+        android:id="@+id/topAction"
+        style="@style/Tailly.IconButton.Secondary"
+        android:layout_marginStart="12dp"
+        android:contentDescription="@string/add"
+        android:src="@drawable/ic_plus" />
+</LinearLayout>

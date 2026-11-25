@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- People area: tokens missing from the shared files, and the full-screen New person window. -->
+<resources>
+    <!-- Figma text/disabled (helper text under fields) -->
+    <color name="people_text_disabled">#6C6C72</color>
+
+    <!-- New person opens as a full-screen dialog so it can sit above sheets (Add entry person picker) -->
+    <style name="People.FullScreenDialog" parent="Theme.Tailly">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowBackground">@color/bg_canvas</item>
+        <item name="android:windowSoftInputMode">adjustResize</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowAnimationStyle">@style/People.FullScreenDialog.Animation</item>
+    </style>
+    <style name="People.FullScreenDialog.Animation" parent="">
+        <item name="android:windowEnterAnimation">@anim/slide_in_right</item>
+        <item name="android:windowExitAnimation">@anim/slide_out_right</item>
+    </style>
+
+    <!-- display/md: Geist Medium 32, line height 1.2 (balance on a person's screen) -->
+    <style name="People.TextAppearance.DisplayMd" parent="TextAppearance.Tailly">
+        <item name="android:fontFamily">@font/geist_medium</item>
+        <item name="fontFamily">@font/geist_medium</item>
+        <item name="android:textSize">32sp</item>
+        <item name="lineHeight">38sp</item>
+    </style>
+    <!-- label/lg: Geist Medium 14, line height 1.2 (field labels) -->
+    <style name="People.TextAppearance.LabelLg" parent="TextAppearance.Tailly">
+        <item name="android:fontFamily">@font/geist_medium</item>
+        <item name="fontFamily">@font/geist_medium</item>
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">17sp</item>
+        <item name="android:textColor">@color/text_tertiary</item>
+    </style>
+    <!-- Helper under a field: 12 regular, line height 1.2, text/disabled -->
+    <style name="People.TextAppearance.Helper" parent="TextAppearance.Tailly">
+        <item name="android:textSize">12sp</item>
+        <item name="lineHeight">14sp</item>
+        <item name="android:textColor">@color/people_text_disabled</item>
+    </style>
+
+    <!-- TextInput field: 54 tall, surface, 1dp border, radius 16, 12 side padding, body/lg -->
+    <style name="People.Field" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">54dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:background">@drawable/people_bg_field</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodyLg</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_tertiary</item>
+        <item name="android:textCursorDrawable">@drawable/people_cursor</item>
+        <item name="android:includeFontPadding">false</item>
+    </style>
+
+    <!-- Radio card: 54 tall, field look, label left, radio right -->
+    <style name="People.RadioCard" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">54dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:background">@drawable/people_bg_field</item>
+        <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+    </style>
+
+    <!-- Button lg: 48 tall pill -->
+    <style name="People.ButtonLg" parent="Tailly.Button">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">48dp</item>
+    </style>
+</resources>

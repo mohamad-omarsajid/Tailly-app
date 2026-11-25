@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Figma tokens the auth screens need that colors.xml doesn't have (yet).
+    Same names as Figma with an auth_ prefix so they don't clash with the shared file.
+-->
+<resources>
+    <color name="auth_action_disabled">#2A2A2E</color>   <!-- action/disabled -->
+    <color name="auth_text_disabled">#6C6C72</color>     <!-- text/disabled -->
+    <color name="auth_status_error">#DC2626</color>      <!-- status/error (PIN dots, error alert border) -->
+    <color name="auth_border_subtle">#161618</color>     <!-- border/subtle (Alert border) -->
+</resources>

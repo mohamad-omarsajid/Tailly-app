@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- _brand/mark (37:27594): four tally days in ink, the closing stroke in sand. From Figma. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path
+        android:fillColor="#FF5D00"
+        android:pathData="M16,0H48A16,16 0,0 1,64 16V48A16,16 0,0 1,48 64H16A16,16 0,0 1,0 48V16A16,16 0,0 1,16 0Z" />
+    <path
+        android:pathData="M19.2,17.6V46.4M27.7333,17.6V46.4M36.2667,17.6V46.4M44.8,17.6V46.4"
+        android:strokeColor="#140A04"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.8" />
+    <path
+        android:pathData="M12.8,40.8L51.2,23.2"
+        android:strokeColor="#EFE6D4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="4.8" />
+</vector>

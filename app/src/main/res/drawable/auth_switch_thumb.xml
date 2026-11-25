@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Switch thumb: 20dp white circle, 2dp from the top of the 24dp track.
+    22dp wide (1dp each side) so SwitchCompat's track is exactly 2 x 22 = 44dp, like Figma.
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:left="1dp" android:top="2dp" android:right="1dp" android:bottom="2dp">
+        <shape android:shape="oval"><solid android:color="@color/text_on_color" /><size android:width="20dp" android:height="20dp" /></shape>
+    </item>
+</layer-list>

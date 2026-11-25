@@ -140,4 +140,26 @@ class DebtMathTest {
         assertEquals(3_000_00L, plan[0].amountPaisa)
         assertEquals(LocalDate.of(2026, 11, 20), plan[0].dueDate)
     }
+
+    // ---------- Re-splitting after an edit ----------
+
+    private fun inst(n: Int, amount: Long, due: LocalDate?) = Installment(id = n.toLong(), debtId = 9, number = n, dueDate = due, amountPaisa = amount)
+
+    @Test
+    fun resplitKeepsCountAndDatesAndTotalIsExact() {
+        val old = listOf(inst(1, 3_333_00, today), inst(2, 3_333_00, today.plusMonths(1)), inst(3, 3_334_00, today.plusMonths(2)))
+        val new = DebtMath.resplit(old, 12_000_00)
+        assertEquals(listOf(4_000_00L, 4_000_00L, 4_000_00L), new.map { it.amountPaisa })
+        assertEquals(old.map { it.dueDate }, new.map { it.dueDate })
+        assertEquals(old.map { it.id }, new.map { it.id })
+    }
+
+    @Test
+    fun resplitOneInstallmentTakesTheWholeAmount() =
+        assertEquals(listOf(7_550L), DebtMath.resplit(listOf(inst(1, 5_000_00, null)), 7_550).map { it.amountPaisa })
+
+    @Test
+    fun resplitRefusesAmountSmallerThanInstallmentCount() {
+        assertThrows(IllegalArgumentException::class.java) { DebtMath.resplit(listOf(inst(1, 100, null), inst(2, 100, null)), 1) }
+    }
 }

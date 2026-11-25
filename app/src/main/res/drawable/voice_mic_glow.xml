@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- _VoiceSheet/MicButton idle glow: drop-shadow 0 0 10 brand 40% around the 72dp button -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="60dp"
+        android:startColor="#66FF5D00"
+        android:centerColor="#66FF5D00"
+        android:endColor="#00FF5D00" />
+</shape>

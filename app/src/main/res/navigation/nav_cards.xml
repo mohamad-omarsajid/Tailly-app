@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Owned by the screen area. Callers open it with Routes (ui/common/Routes.kt). -->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_cards"
+    app:startDestination="@id/cardsFragment">
+
+    <fragment
+        android:id="@+id/cardsFragment"
+        android:name="com.umar.tailly.ui.cards.CardsFragment">
+        <argument android:name="accountId" app:argType="long" android:defaultValue="-1L" />
+    </fragment>
+
+    <!-- Cards · Edit account (Figma 264:12620), opened from the Edit button -->
+    <fragment
+        android:id="@+id/editAccountFragment"
+        android:name="com.umar.tailly.ui.cards.EditAccountFragment">
+        <argument android:name="accountId" app:argType="long" android:defaultValue="-1L" />
+    </fragment>
+</navigation>

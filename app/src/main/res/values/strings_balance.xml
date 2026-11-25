@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Balance check (Figma "9 · Balance check") and Money · Insights strings. -->
+<resources>
+    <!-- ── Balance check ── -->
+    <string name="balance_title">Balance check</string>
+    <!-- "1 of 4 · Meezan Bank" -->
+    <string name="balance_step">%1$d of %2$d · %3$s</string>
+
+    <string name="balance_ask_title_first">What does your bank app show?</string>
+    <string name="balance_ask_title">What does %1$s show?</string>
+    <string name="balance_ask_title_cash">How much cash do you have?</string>
+    <string name="balance_ask_open">Open your %1$s app and compare. Tailly says %2$s.</string>
+    <string name="balance_ask_open_next">Now open your %1$s app and compare. Tailly says %2$s.</string>
+    <string name="balance_ask_cash">Count your cash and compare. Tailly says %1$s.</string>
+    <string name="balance_ask_cash_next">Now count your cash and compare. Tailly says %1$s.</string>
+    <string name="balance_prev_matched">%1$s matched.</string>
+    <string name="balance_prev_fixed">%1$s fixed.</string>
+
+    <string name="balance_it_matches">It matches</string>
+    <string name="balance_its_different">It\'s different</string>
+    <string name="balance_continue">Continue</string>
+    <string name="balance_done">Done</string>
+
+    <!-- Enter what the bank shows (sheet) -->
+    <string name="balance_sheet_title">What does %1$s show?</string>
+    <string name="balance_sheet_title_cash">How much cash is there?</string>
+    <string name="balance_sheet_desc">Type the balance from your bank app.</string>
+    <string name="balance_sheet_desc_cash">Type the cash you counted.</string>
+    <string name="balance_field_account">Account</string>
+    <string name="balance_field_tailly">Tailly says</string>
+    <string name="balance_field_as_of">As of</string>
+    <string name="balance_field_today">Today</string>
+    <string name="balance_field_note">Note</string>
+    <string name="balance_field_add">Add</string>
+    <string name="balance_compare">Compare</string>
+    <string name="balance_helper_tailly">Tailly says %1$s</string>
+    <string name="balance_overdrawn">Overdrawn (minus)</string>
+
+    <!-- Difference -->
+    <string name="balance_less">%1$s less than Tailly</string>
+    <string name="balance_more">%1$s more than Tailly</string>
+    <string name="balance_less_desc">Something wasn\'t logged, or the bank took a fee. Choose how to fix it.</string>
+    <string name="balance_more_desc">Something came in that wasn\'t logged. Choose how to fix it.</string>
+    <string name="balance_compare_tailly">Tailly says</string>
+    <string name="balance_compare_yours">Your app shows</string>
+    <string name="balance_compare_yours_cash">You counted</string>
+    <string name="balance_fix_by">Fix it by</string>
+    <string name="balance_fix_entry">Adding the missing entry</string>
+    <string name="balance_fix_adjust">Recording an adjustment (Not recorded)</string>
+    <!-- %1$s = "−PKR 1,784", %2$s = "Meezan" -->
+    <string name="balance_fix_entry_explain">Adding the entry opens Add entry with %1$s from %2$s ready to go. An adjustment only corrects the balance and shows as Not recorded in Activity.</string>
+    <!-- %1$s = "−PKR 1,784", %2$s = "98,300" -->
+    <string name="balance_fix_adjust_explain">An adjustment of %1$s brings Tailly to %2$s. It shows in Activity as \"Not recorded\", with no category, so your Insights stay honest.</string>
+    <string name="balance_signed_out">−%1$s</string>
+    <string name="balance_signed_in">+%1$s</string>
+
+    <!-- All checked -->
+    <plurals name="balance_all_checked">
+        <item quantity="one">%1$d account checked</item>
+        <item quantity="other">All %1$d accounts checked</item>
+    </plurals>
+    <string name="balance_summary_all_matched">Everything matched.</string>
+    <string name="balance_summary_all_fixed">Everything is fixed now.</string>
+    <!-- "Two matched, two are fixed." -->
+    <string name="balance_summary_mixed">%1$s matched, %2$s.</string>
+    <plurals name="balance_summary_fixed">
+        <item quantity="one">%1$s is fixed</item>
+        <item quantity="other">%1$s are fixed</item>
+    </plurals>
+    <string name="balance_summary_next">Next check: %1$s.</string>
+    <string name="balance_results">Results</string>
+    <string name="balance_result_matched">Matched</string>
+    <string name="balance_result_entry">Missing entry added</string>
+    <string name="balance_result_adjusted">Adjusted %1$s</string>
+    <string name="balance_adjust_failed">Couldn\'t save the adjustment</string>
+
+    <!-- Small numbers as words ("Two matched") -->
+    <string-array name="balance_number_words">
+        <item>zero</item>
+        <item>one</item>
+        <item>two</item>
+        <item>three</item>
+        <item>four</item>
+        <item>five</item>
+        <item>six</item>
+        <item>seven</item>
+        <item>eight</item>
+        <item>nine</item>
+        <item>ten</item>
+    </string-array>
+
+    <!-- ── Settings · Balance check schedule ── -->
+    <string name="balance_how_often">How often</string>
+    <string name="balance_weekly">Weekly</string>
+    <string name="balance_monthly">Monthly</string>
+    <string name="balance_weekly_and_monthly">Weekly and monthly</string>
+    <string name="balance_off">Off</string>
+    <string name="balance_day">Day</string>
+    <string-array name="balance_weekdays">
+        <item>Mon</item>
+        <item>Tue</item>
+        <item>Wed</item>
+        <item>Thu</item>
+        <item>Fri</item>
+        <item>Sat</item>
+        <item>Sun</item>
+    </string-array>
+    <string name="balance_remind">Remind me on check day</string>
+    <!-- "On check day, Home shows a Balance check card. Four accounts take about two minutes." -->
+    <string name="balance_schedule_note">On check day, Home shows a Balance check card. %1$s about %2$s.</string>
+    <string name="balance_schedule_note_none">On check day, Home shows a Balance check card.</string>
+    <plurals name="balance_schedule_accounts">
+        <item quantity="one">%1$s account takes</item>
+        <item quantity="other">%1$s accounts take</item>
+    </plurals>
+    <plurals name="balance_schedule_minutes">
+        <item quantity="one">a minute</item>
+        <item quantity="other">%1$s minutes</item>
+    </plurals>
+
+    <!-- ── Money · Insights ── -->
+    <string name="insights_title">Insights</string>
+    <string name="insights_spending">Spending</string>
+    <string name="insights_income">Income</string>
+    <string name="insights_spent_so_far">Spent in %1$s so far · %2$s</string>
+    <string name="insights_spent">Spent in %1$s · %2$s</string>
+    <plurals name="insights_categories">
+        <item quantity="one">%1$d category</item>
+        <item quantity="other">%1$d categories</item>
+    </plurals>
+    <string name="insights_came_in_so_far">Came in during %1$s so far</string>
+    <string name="insights_came_in">Came in during %1$s</string>
+    <string name="insights_nothing_logged">Nothing logged in %1$s</string>
+    <string name="insights_by_category">By category</string>
+    <string name="insights_by_source">By source</string>
+    <string name="insights_by_person">By person</string>
+    <string name="insights_no_payer">No payer set</string>
+    <string name="insights_other">Other</string>
+    <string name="insights_footer">Tap a row to see its entries in Activity. Bars compare each row with the biggest one.</string>
+    <string name="insights_empty_title">Nothing to show yet</string>
+    <!-- "You started Tailly on 9 November, so earlier months stay empty. Pick November to see your spending." -->
+    <string name="insights_empty_before_start">You started Tailly on %1$s, so earlier months stay empty. Pick %2$s to see your %3$s.</string>
+    <string name="insights_empty_spending">Spending you log in %1$s shows up here.</string>
+    <string name="insights_empty_income">Income you log in %1$s shows up here.</string>
+    <string name="insights_word_spending">spending</string>
+    <string name="insights_word_income">income</string>
+</resources>

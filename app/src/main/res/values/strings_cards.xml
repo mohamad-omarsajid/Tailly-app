@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Cards area: Cards screen, Edit account, Money › Accounts section, Add account sheet. -->
+<resources>
+    <!-- Cards (Figma 162:1732) -->
+    <string name="cards_title">Cards</string>
+    <plurals name="cards_subtitle">
+        <item quantity="one">%1$d account · %2$s</item>
+        <item quantity="other">%1$d accounts · %2$s</item>
+    </plurals>
+    <string name="cards_add_account">Add account</string>
+    <string name="cards_balance_in">Balance in %1$s</string>
+    <string name="cards_pkr">PKR</string>
+    <string name="cards_matched_bank">Matched your bank app %1$s</string>
+    <string name="cards_matched_app">Matched your app %1$s</string>
+    <string name="cards_counted">Counted %1$s</string>
+    <string name="cards_never_checked">Not checked yet</string>
+    <string name="cards_check_now">Check now</string>
+    <string name="cards_out_this_month">Out this month</string>
+    <string name="cards_in_this_month">In this month</string>
+    <string name="cards_add_entry">Add entry</string>
+    <string name="cards_transfer">Transfer</string>
+    <string name="cards_edit">Edit</string>
+    <string name="cards_recent_in">Recent in %1$s</string>
+    <string name="cards_see_all">See all</string>
+    <string name="cards_show_less">Show less</string>
+    <string name="cards_no_entries">Nothing in this account yet.</string>
+    <string name="cards_footnote">You keep these balances up to date. Tailly never connects to a bank.</string>
+    <string name="cards_account_updated">Account updated.</string>
+    <string name="cards_undo">Undo</string>
+
+    <!-- Relative days for "Checked …" -->
+    <string name="cards_last_week">last week</string>
+    <string name="cards_weeks_ago">%1$d weeks ago</string>
+    <string name="cards_on_date">on %1$s</string>
+    <string name="cards_checked">Checked %1$s</string>
+    <string name="cards_below_zero">Below zero · check this account</string>
+
+    <!-- Edit account (Figma 264:12620) -->
+    <string name="cards_edit_account">Edit account</string>
+    <string name="cards_name">Name</string>
+    <string name="cards_icon">Icon</string>
+    <string name="cards_card_colour">Card colour</string>
+    <string name="cards_used_for">Used for</string>
+    <string name="cards_note">Note</string>
+    <string name="cards_save_changes">Save changes</string>
+    <string name="cards_archive_account">Archive account</string>
+    <string name="cards_archive_money_title">%1$s still has money</string>
+    <string name="cards_archive_money_message">Archiving hides its %1$s from your total balance. To keep it counted, move it to another account with a transfer first.</string>
+    <string name="cards_archive_note">It has entries, so it is archived: it leaves Home and the total, and old entries keep it.</string>
+    <string name="cards_delete_account">Delete account</string>
+    <string name="cards_delete_note">It has no entries yet, so it is deleted for good.</string>
+    <string name="cards_colour_purple">Purple</string>
+    <string name="cards_colour_red">Red</string>
+    <string name="cards_colour_orange">Orange</string>
+    <string name="cards_colour_teal">Teal</string>
+    <string name="cards_icon_bank">Bank</string>
+    <string name="cards_icon_wallet">Wallet</string>
+    <string name="cards_icon_phone">Phone</string>
+    <string name="cards_icon_cash">Cash</string>
+    <string name="cards_icon_work">Work</string>
+    <string name="cards_icon_home">Home</string>
+    <string name="cards_icon_more">More icons</string>
+    <string name="cards_icon_choose">Choose an icon</string>
+    <string name="cards_icon_letters">Your own letters (like J for JazzCash)</string>
+    <string name="cards_icon_letters_hint">J or HB</string>
+    <string name="cards_icon_use">Use</string>
+    <string name="cards_icon_all">All icons</string>
+
+    <!-- Money › Accounts (Figma 172:2573) -->
+    <string name="cards_accounts">Accounts</string>
+    <string name="cards_balance_check">Balance check</string>
+    <string name="cards_accounts_footnote">Tap an account to open it in Cards. You keep these balances up to date; Tailly never connects to a bank.</string>
+    <string name="cards_no_accounts">No accounts yet. Add one with +.</string>
+
+    <!-- Add account (Figma 264:12507) -->
+    <string name="cards_add_named">Add %1$s</string>
+    <string name="cards_how_much_today">How much is in it today?</string>
+    <string name="cards_opening_helper">Opening balance · not counted as income</string>
+    <string name="cards_field_add">Add</string>
+    <string name="cards_done">Done</string>
+    <string name="cards_name_hint">e.g. NayaPay</string>
+    <string name="cards_used_for_hint">e.g. Online shopping</string>
+    <string name="cards_note_hint">Anything to remember</string>
+
+    <!-- Provider choice: wallets apart from banks -->
+    <string name="cards_digital_wallets">Digital wallets</string>
+    <string name="cards_banks">Banks</string>
+    <string name="cards_other_bank">Other bank</string>
+
+    <!-- Optional account details -->
+    <string name="cards_details_title">Account details</string>
+    <string name="cards_optional">Optional</string>
+    <string name="cards_mobile_number">Mobile number</string>
+    <string name="cards_account_number">Account number</string>
+    <string name="cards_iban">IBAN</string>
+    <string name="cards_mobile_hint">e.g. 03001234567</string>
+    <string name="cards_account_number_hint">e.g. 0123456789012</string>
+    <string name="cards_iban_hint">e.g. PK36MEZN0001234567890123</string>
+    <string name="cards_details_add_mobile">Add mobile number · Optional</string>
+    <string name="cards_details_add_bank">Add account number or IBAN · Optional</string>
+    <!-- %1$s = "Mobile number", "Account number, IBAN" -->
+    <string name="cards_details_added">%1$s added · Edit</string>
+    <!-- Short labels on the card: "A/C •••• 9012" -->
+    <string name="cards_short_mobile">Mobile</string>
+    <string name="cards_balance_label">Balance</string>
+    <string name="cards_short_account">A/C</string>
+    <string name="cards_show_details">Show account details</string>
+    <string name="cards_hide_details">Hide account details</string>
+    <!-- %1$s = "IBAN" -->
+    <string name="cards_copy_field">Copy %1$s</string>
+    <string name="cards_field_copied">%1$s copied</string>
+    <string name="cards_copy_failed">Couldn\'t copy. Try again.</string>
+</resources>

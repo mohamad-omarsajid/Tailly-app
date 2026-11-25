@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    SETTINGS · SPENDING ROOM (361:22043): 24 between blocks. "Limit" label + No limit / Monthly limit radio cards,
+    the Monthly limit row (money icon, amount), "Hold back unpaid must-pays" switch card, note.
+-->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/scroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_canvas"
+    android:clipToPadding="false"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:id="@+id/content"
+        style="@style/Tailly.Settings.Content"
+        android:paddingBottom="24dp">
+
+        <include
+            android:id="@+id/topBar"
+            layout="@layout/view_screen_top_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <TextView
+            style="@style/Tailly.Settings.GroupTitle"
+            android:layout_marginTop="24dp"
+            android:text="@string/settings_limit" />
+
+        <include
+            android:id="@+id/noLimit"
+            layout="@layout/settings_radio_card"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp" />
+
+        <include
+            android:id="@+id/monthly"
+            layout="@layout/settings_radio_card"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp" />
+
+        <include
+            android:id="@+id/limitRow"
+            layout="@layout/settings_row"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="24dp" />
+
+        <include
+            android:id="@+id/holdBack"
+            layout="@layout/settings_switch_card"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="24dp" />
+
+        <TextView
+            style="@style/Tailly.Settings.Note"
+            android:layout_marginTop="24dp"
+            android:text="@string/settings_spending_note" />
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

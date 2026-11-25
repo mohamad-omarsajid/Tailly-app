@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Owned by the screen area. Callers open it with Routes (ui/common/Routes.kt). -->
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/nav_insights"
+    app:startDestination="@id/insightsFragment">
+
+    <fragment
+        android:id="@+id/insightsFragment"
+        android:name="com.umar.tailly.ui.money.InsightsFragment">
+        <argument android:name="month" app:argType="string" app:nullable="true" android:defaultValue="@null" />
+    </fragment>
+</navigation>

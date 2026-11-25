@@ -5,6 +5,7 @@ import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
@@ -20,7 +21,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         Person::class, Debt::class, Installment::class,
         TaskList::class, Task::class,
     ],
-    version = 1,
+    version = 6,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
@@ -38,6 +39,7 @@ abstract class AppDatabase : RoomDatabase() {
 
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context.applicationContext, AppDatabase::class.java, FILE_NAME)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6)
                 .addCallback(StarterData)
                 .build()
 
@@ -46,6 +48,76 @@ abstract class AppDatabase : RoomDatabase() {
             Room.inMemoryDatabaseBuilder(context.applicationContext, AppDatabase::class.java)
                 .addCallback(StarterData)
                 .build()
+    }
+}
+
+/**
+ * Version 1 → 2 (the Figma redesign): card colour, card number and last balance check on accounts;
+ * amount, account, repeat and direction (moneyIn) on tasks (money tasks and must-pays).
+ * Only ADDS columns, so every existing row is kept. Old accounts become orange cards.
+ */
+val MIGRATION_1_2 = object : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `accounts` ADD COLUMN `colour` TEXT NOT NULL DEFAULT 'ORANGE'")
+        db.execSQL("ALTER TABLE `accounts` ADD COLUMN `numberLabel` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `accounts` ADD COLUMN `lastCheckedOn` INTEGER")
+        db.execSQL("ALTER TABLE `tasks` ADD COLUMN `amountPaisa` INTEGER")
+        db.execSQL("ALTER TABLE `tasks` ADD COLUMN `accountId` INTEGER")
+        db.execSQL("ALTER TABLE `tasks` ADD COLUMN `repeat` TEXT")
+        db.execSQL("ALTER TABLE `tasks` ADD COLUMN `moneyIn` INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+/**
+ * Version 2 → 3 (the rest of the Figma screens): account icon, "used for" and note;
+ * category icon and Quick add flag; archived task lists; category and person on money tasks.
+ * Only ADDS columns. The four default Quick add tiles (Food, Transport, Bills, Shopping) are switched on.
+ */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `accounts` ADD COLUMN `icon` TEXT")
+        db.execSQL("ALTER TABLE `accounts` ADD COLUMN `usedFor` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `accounts` ADD COLUMN `note` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `categories` ADD COLUMN `icon` TEXT")
+        db.execSQL("ALTER TABLE `categories` ADD COLUMN `showInQuickAdd` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("UPDATE `categories` SET `showInQuickAdd` = 1 WHERE `kind` = 'EXPENSE' AND `name` IN ('Food','Transport','Bills','Shopping')")
+        db.execSQL("ALTER TABLE `task_lists` ADD COLUMN `isArchived` INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE `tasks` ADD COLUMN `categoryId` INTEGER")
+        db.execSQL("ALTER TABLE `tasks` ADD COLUMN `personId` INTEGER")
+    }
+}
+
+/**
+ * Version 3 → 4: when a repeating task (a monthly bill) was last ticked, so Home can tell
+ * "paid this month" from "not due until next month". Only ADDS a column.
+ */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `tasks` ADD COLUMN `lastDoneAt` INTEGER")
+    }
+}
+
+/**
+ * Version 4 → 5: the day of month a monthly task is really due, so a bill on the 31st doesn't drift to the
+ * 28th after February. Existing monthly tasks take their current due day. Only ADDS a column.
+ */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `tasks` ADD COLUMN `repeatDay` INTEGER")
+        // dueDate is stored as days since 1970: strftime turns it back into a day of month
+        db.execSQL("UPDATE `tasks` SET `repeatDay` = CAST(strftime('%d', `dueDate` * 86400, 'unixepoch') AS INTEGER) WHERE `repeat` = 'MONTHLY' AND `dueDate` IS NOT NULL")
+    }
+}
+
+/**
+ * Version 5 → 6: optional account details typed when adding an account: a wallet's mobile number,
+ * a bank's account number and IBAN. Only ADDS columns (empty = not given).
+ */
+val MIGRATION_5_6 = object : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE `accounts` ADD COLUMN `mobileNumber` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `accounts` ADD COLUMN `accountNumber` TEXT NOT NULL DEFAULT ''")
+        db.execSQL("ALTER TABLE `accounts` ADD COLUMN `iban` TEXT NOT NULL DEFAULT ''")
     }
 }
 
@@ -63,6 +135,8 @@ private object StarterData : RoomDatabase.Callback() {
         val expense = listOf("Food", "Transport", "Bills", "Shopping", "Health", "Education", "Family", "Other")
         income.forEachIndexed { order, name -> addCategory(db, name, "INCOME", order) }
         expense.forEachIndexed { order, name -> addCategory(db, name, "EXPENSE", order) }
+        // Quick add tiles on Home
+        db.execSQL("UPDATE categories SET showInQuickAdd = 1 WHERE kind = 'EXPENSE' AND name IN ('Food','Transport','Bills','Shopping')")
 
         db.execSQL("INSERT INTO task_lists (name, sortOrder) VALUES ('My tasks', 0)")
     }

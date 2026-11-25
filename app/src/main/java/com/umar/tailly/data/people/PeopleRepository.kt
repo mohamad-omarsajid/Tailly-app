@@ -44,6 +44,17 @@ class PeopleRepository(private val db: AppDatabase) {
 
     suspend fun updatePerson(person: Person) = people.update(person)
 
+    /**
+     * Removes someone with no entries and no debts (and unlinks any money task that named them).
+     * Returns false and changes nothing when they still have history: archive them instead.
+     */
+    suspend fun deletePersonIfUnused(person: Person): Boolean = db.withTransaction {
+        if (people.usageCount(person.id) > 0) return@withTransaction false
+        db.taskDao().clearPerson(person.id)
+        people.delete(person)
+        true
+    }
+
     // ── Debts: reading ──
 
     fun debtsOf(personId: Long, today: LocalDate): Flow<List<DebtSummary>> =
@@ -52,6 +63,13 @@ class PeopleRepository(private val db: AppDatabase) {
     /** Every debt in the app, with paid / overdue worked out. */
     fun allDebts(today: LocalDate): Flow<List<DebtSummary>> =
         debts.observeAll().map { list -> list.map { DebtMath.summarize(it, today) } }
+
+    /** One debt with paid / overdue worked out for [today], or null if it's gone. */
+    suspend fun debt(debtId: Long, today: LocalDate): DebtSummary? =
+        debts.getWithDetails(debtId)?.let { DebtMath.summarize(it, today) }
+
+    /** Someone who isn't archived, or null (same people as [activePeople]). */
+    suspend fun activePerson(personId: Long): Person? = people.get(personId)?.takeIf { !it.isArchived }
 
     fun timelineOf(personId: Long): Flow<List<Entry>> = entries.observeForPerson(personId)
 
@@ -129,6 +147,39 @@ class PeopleRepository(private val db: AppDatabase) {
             if (problems.isNotEmpty()) throw InvalidEntryException(problems)
             entries.insert(repayment)
         }
+
+    /**
+     * A repayment bigger than one loan: it pays [firstDebtId] first, then the person's other open loans
+     * in the same direction, oldest first, one entry per loan, all in one transaction.
+     * Refused (OverpaymentException) when it's more than everything they owe that way.
+     * Returns the new entry ids (for Undo).
+     */
+    suspend fun recordRepaymentAcrossDebts(
+        firstDebtId: Long,
+        amountPaisa: Long,
+        accountId: Long,
+        date: LocalDate,
+        note: String = "",
+    ): List<Long> = db.withTransaction {
+        val first = debts.getWithDetails(firstDebtId) ?: throw IllegalArgumentException("Debt $firstDebtId not found")
+        val others = debts.getForPerson(first.debt.personId)
+            .filter { it.debt.direction == first.debt.direction && it.debt.id != firstDebtId }
+        val order = listOf(first) + others
+        val outstanding = order.map { it to (it.debt.principalPaisa - DebtMath.repaidOf(it)).coerceAtLeast(0) }
+        val total = outstanding.sumOf { it.second }
+        if (amountPaisa > total) throw OverpaymentException(total)
+
+        var left = amountPaisa
+        val ids = mutableListOf<Long>()
+        for ((details, owed) in outstanding) {
+            if (left == 0L) break
+            val part = minOf(left, owed)
+            if (part <= 0) continue
+            ids += recordRepayment(details.debt.id, part, accountId, date, note)
+            left -= part
+        }
+        ids
+    }
 
     /**
      * Deletes a debt and everything linked to it (its installments and every entry for it).

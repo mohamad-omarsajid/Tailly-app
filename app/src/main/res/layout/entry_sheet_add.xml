@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Figma AddEntrySheet (189:5022) content under the SheetHeader. 16 between blocks:
+    Type (segmented 44 + people chips 32, 12 apart) · AmountDisplay · Details · AmountKeypad.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/entryRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <!-- Type -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
+
+        <!-- SegmentedControl: 44 tall, 4 padding, 2 between segments -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_segmented"
+            android:orientation="horizontal"
+            android:padding="4dp">
+
+            <TextView android:id="@+id/segExpense" style="@style/Tailly.Segment" android:text="@string/entry_type_expense" />
+            <TextView android:id="@+id/segIncome" style="@style/Tailly.Segment" android:layout_marginStart="2dp" android:text="@string/entry_type_income" />
+            <TextView android:id="@+id/segTransfer" style="@style/Tailly.Segment" android:layout_marginStart="2dp" android:text="@string/entry_type_transfer" />
+            <TextView android:id="@+id/segPeople" style="@style/Tailly.Segment" android:layout_marginStart="2dp" android:text="@string/entry_type_people" />
+        </LinearLayout>
+
+        <!-- I lent · I borrowed · I got back · I paid back -->
+        <HorizontalScrollView
+            android:id="@+id/peopleTypesScroll"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:layout_marginTop="12dp"
+            android:overScrollMode="never"
+            android:scrollbars="none"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:id="@+id/peopleTypes"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+    </LinearLayout>
+
+    <include
+        android:id="@+id/amount"
+        layout="@layout/view_amount_display"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" />
+
+    <!-- Details: 8 between items -->
+    <LinearLayout
+        android:id="@+id/details"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp">
+
+        <TextView
+            android:id="@+id/detailsLabel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Tailly.BodySm.Medium"
+            android:textColor="@color/text_tertiary"
+            app:lineHeight="17sp" />
+
+        <!-- Account chips (Expense, Income): the card or bank the money comes from / goes into -->
+        <HorizontalScrollView
+            android:id="@+id/categoryScroll"
+            android:layout_width="match_parent"
+            android:layout_height="36dp"
+            android:layout_marginTop="8dp"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/categoryChips"
+                android:layout_width="wrap_content"
+                android:layout_height="36dp"
+                android:orientation="horizontal" />
+        </HorizontalScrollView>
+
+        <!-- Transfer explanation / repayment note -->
+        <TextView
+            android:id="@+id/detailsNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+            android:textColor="@color/text_secondary"
+            android:visibility="gone"
+            app:lineHeight="17sp" />
+
+        <!-- PersonRow (People types) -->
+        <include
+            android:id="@+id/person"
+            layout="@layout/entry_person_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:visibility="gone" />
+
+        <!-- One-time · Installments -->
+        <LinearLayout
+            android:id="@+id/planChips"
+            android:layout_width="match_parent"
+            android:layout_height="32dp"
+            android:layout_marginTop="8dp"
+            android:orientation="horizontal"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/repayNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+            android:textColor="@color/text_secondary"
+            android:visibility="gone"
+            app:lineHeight="17sp" />
+    </LinearLayout>
+
+    <include
+        android:id="@+id/keypad"
+        layout="@layout/view_amount_keypad"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" />
+
+    <!-- Home indicator area (Figma 32): grows with the gesture bar inset in code -->
+    <Space
+        android:id="@+id/bottomSpace"
+        android:layout_width="match_parent"
+        android:layout_height="32dp" />
+</LinearLayout>

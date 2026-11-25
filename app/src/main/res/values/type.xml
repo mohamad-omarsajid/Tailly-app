@@ -1,31 +1,105 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    TYPE SCALE
-    Material 3's default text is large (titles 22sp, body 16sp). That's part of why
-    Google Tasks and Tally feel oversized. We take one step down on the big styles
-    and keep small text readable. Sizes are in "sp", so they still grow if the
-    user increases font size in phone settings (important for accessibility).
+    TEXT STYLES, one per Figma text style (Foundations → Typography).
+    Name pattern: Figma "body/md-medium" → TextAppearance.Tailly.BodyMd.Medium.
+    Sizes are in sp so they grow with the phone's font size setting (Figma has 130% frames for this).
+    Each weight points at its own font file, because Android can't pick a weight
+    out of a family reliably before API 28.
 -->
 <resources>
-    <style name="TextAppearance.Tailly.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
-        <item name="android:textSize">26sp</item>
-    </style>
-    <style name="TextAppearance.Tailly.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
-        <item name="android:textSize">22sp</item>
-    </style>
-    <style name="TextAppearance.Tailly.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
-        <item name="android:textSize">20sp</item>
-    </style>
-    <style name="TextAppearance.Tailly.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:textSize">16sp</item>
-    </style>
-    <style name="TextAppearance.Tailly.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
-        <item name="android:textSize">15sp</item>
-    </style>
-    <style name="TextAppearance.Tailly.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+    <!-- Base: Geist Regular, primary text color -->
+    <style name="TextAppearance.Tailly" parent="TextAppearance.AppCompat">
+        <item name="android:fontFamily">@font/geist_regular</item>
+        <item name="fontFamily">@font/geist_regular</item>
+        <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">14sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:includeFontPadding">false</item>
     </style>
-    <style name="TextAppearance.Tailly.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+
+    <!-- display/balance: Anton 72, line height 1 -->
+    <style name="TextAppearance.Tailly.DisplayBalance">
+        <item name="android:fontFamily">@font/anton_regular</item>
+        <item name="fontFamily">@font/anton_regular</item>
+        <item name="android:textSize">72sp</item>
+        <item name="lineHeight">72sp</item>
+    </style>
+
+    <!-- display/card-name: Geist SemiBold 32, line height 0.85, tracking -2% -->
+    <style name="TextAppearance.Tailly.DisplayCardName">
+        <item name="android:fontFamily">@font/geist_semibold</item>
+        <item name="fontFamily">@font/geist_semibold</item>
+        <item name="android:textSize">32sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="lineHeight">27sp</item>
+    </style>
+
+    <!-- display/xl: Geist SemiBold 56, line height 1.1, tracking -2% (AmountDisplay) -->
+    <style name="TextAppearance.Tailly.DisplayXl">
+        <item name="android:fontFamily">@font/geist_semibold</item>
+        <item name="fontFamily">@font/geist_semibold</item>
+        <item name="android:textSize">56sp</item>
+        <item name="android:letterSpacing">-0.02</item>
+        <item name="lineHeight">62sp</item>
+    </style>
+
+    <!-- heading/h3..h5: Geist Medium, line height 1.2 -->
+    <style name="TextAppearance.Tailly.HeadingH3">
+        <item name="android:fontFamily">@font/geist_medium</item>
+        <item name="fontFamily">@font/geist_medium</item>
+        <item name="android:textSize">24sp</item>
+        <item name="lineHeight">29sp</item>
+    </style>
+    <style name="TextAppearance.Tailly.HeadingH4" parent="TextAppearance.Tailly.HeadingH3">
+        <item name="android:textSize">20sp</item>
+        <item name="lineHeight">24sp</item>
+    </style>
+    <style name="TextAppearance.Tailly.HeadingH5" parent="TextAppearance.Tailly.HeadingH3">
+        <item name="android:textSize">16sp</item>
+        <item name="lineHeight">19sp</item>
+    </style>
+
+    <!-- body: line height 1.4 -->
+    <style name="TextAppearance.Tailly.BodyLg">
+        <item name="android:textSize">16sp</item>
+        <item name="lineHeight">22sp</item>
+    </style>
+    <style name="TextAppearance.Tailly.BodyLg.Medium">
+        <item name="android:fontFamily">@font/geist_medium</item>
+        <item name="fontFamily">@font/geist_medium</item>
+    </style>
+    <style name="TextAppearance.Tailly.BodyMd">
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">20sp</item>
+    </style>
+    <style name="TextAppearance.Tailly.BodyMd.Medium">
+        <item name="android:fontFamily">@font/geist_medium</item>
+        <item name="fontFamily">@font/geist_medium</item>
+    </style>
+    <style name="TextAppearance.Tailly.BodySm">
         <item name="android:textSize">12sp</item>
+        <item name="lineHeight">17sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+    <style name="TextAppearance.Tailly.BodySm.Medium">
+        <item name="android:fontFamily">@font/geist_medium</item>
+        <item name="fontFamily">@font/geist_medium</item>
+    </style>
+
+    <!-- label/md: Geist Regular 12, line height 1.2 -->
+    <style name="TextAppearance.Tailly.LabelMd">
+        <item name="android:textSize">12sp</item>
+        <item name="lineHeight">14sp</item>
+        <item name="android:textColor">@color/text_secondary</item>
+    </style>
+
+    <!-- button/md: Geist Medium 14, line height 1.15 -->
+    <style name="TextAppearance.Tailly.ButtonMd">
+        <item name="android:fontFamily">@font/geist_medium</item>
+        <item name="fontFamily">@font/geist_medium</item>
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">16sp</item>
+        <item name="textAllCaps">false</item>
+        <item name="android:textAllCaps">false</item>
     </style>
 </resources>

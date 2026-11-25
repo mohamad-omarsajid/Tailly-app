@@ -3,7 +3,9 @@ package com.umar.tailly.data
 import com.umar.tailly.data.local.Account
 import com.umar.tailly.data.local.AccountType
 import com.umar.tailly.data.local.Entry
+import com.umar.tailly.data.local.EntrySum
 import com.umar.tailly.data.local.EntryType
+import com.umar.tailly.data.money.AccountBalance
 import com.umar.tailly.data.money.EntryProblem
 import com.umar.tailly.data.money.EntryRules
 import com.umar.tailly.data.money.MoneyMath
@@ -71,9 +73,20 @@ class MoneyMathTest {
         )
         val totals = MoneyMath.totals(entries)
         assertEquals(60_000_00L, totals.incomePaisa)
-        assertEquals(12_000_00L, totals.expensePaisa)
-        assertEquals(3_000_00L, totals.lentPaisa)
-        assertEquals(48_000_00L, totals.netPaisa) // lending is not spending
+        assertEquals(12_000_00L, totals.expensePaisa) // lending is not spending
+    }
+
+    @Test
+    fun balancesFromSumsMatchBalancesFromEntries() {
+        val entries = listOf(
+            entry(EntryType.INCOME, 1_000), entry(EntryType.EXPENSE, 300), entry(EntryType.LENT, 200, account = 2),
+            entry(EntryType.TRANSFER, 4_000, account = 2, to = 1), entry(EntryType.TRANSFER, 50, account = 1, to = 1),
+        )
+        val sums = entries.groupBy { Triple(it.accountId, it.toAccountId, it.type) }
+            .map { (k, list) -> EntrySum(k.first, k.second, k.third, list.sumOf { it.amountPaisa }) }
+        val expected = listOf(cash, bank).map { AccountBalance(it, MoneyMath.balanceOf(it, entries)) }
+        assertEquals(expected, MoneyMath.balances(listOf(cash, bank), entries))
+        assertEquals(expected, MoneyMath.balancesFromSums(listOf(cash, bank), sums))
     }
 
     @Test

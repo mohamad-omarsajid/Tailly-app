@@ -1,58 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    COLOR TOKENS (light mode)
-    Every color the app uses is named by its JOB, not its look: "money_in", not "green".
-    values-night/colors.xml has the same names with dark-mode values,
-    and Android picks the right file automatically.
-    Layouts never use these directly: they use theme attributes (?attr/colorPrimary),
-    except the money colors, which Material has no attribute for.
+    COLOR TOKENS, copied from the Figma file (Foundations → Semantic tokens, Dark).
+    Tailly is dark only, so there is no values-night copy: one set of colors everywhere.
+    Names follow Figma with "/" and "-" turned into "_": bg/brand-subtle → bg_brand_subtle.
+    Layouts use these names directly, so a screen reads like its Figma frame.
 -->
 <resources>
-    <!-- Brand -->
-    <color name="primary">#0F6E63</color>
-    <color name="on_primary">#FFFFFF</color>
-    <color name="primary_container">#A6F2E4</color>
-    <color name="on_primary_container">#00201C</color>
-    <color name="secondary">#4A635F</color>
-    <color name="on_secondary">#FFFFFF</color>
-    <color name="secondary_container">#CCE8E2</color>
-    <color name="on_secondary_container">#05201C</color>
-    <color name="tertiary">#46617A</color>
-    <color name="on_tertiary">#FFFFFF</color>
-    <color name="tertiary_container">#CCE5FF</color>
-    <color name="on_tertiary_container">#001E31</color>
+    <!-- Backgrounds -->
+    <color name="bg_canvas">#0B0B0C</color>         <!-- the screen behind everything -->
+    <color name="bg_surface">#161618</color>        <!-- cards -->
+    <color name="bg_subtle">#1D1D20</color>         <!-- tiles, icon holders, inputs -->
+    <color name="bg_tint">#1D1D20</color>           <!-- count badges -->
+    <color name="bg_brand">#FF5D00</color>          <!-- orange blocks -->
+    <color name="bg_brand_subtle">#471704</color>   <!-- dark orange circle behind icons -->
+    <color name="bg_on_brand_track">#CC4A00</color> <!-- empty days on the orange bar chart -->
+    <color name="bg_highlight">#EFE6D4</color>      <!-- sand card (Must-pays) -->
+    <color name="bg_tint_strong">#2A2A2E</color>    <!-- selected segment -->
 
-    <!-- Surfaces (backgrounds of screens, cards, bars) -->
-    <color name="surface">#F7FAF8</color>
-    <color name="on_surface">#171D1B</color>
-    <color name="surface_variant">#DAE5E1</color>
-    <color name="on_surface_variant">#3F4946</color>
-    <color name="surface_container_lowest">#FFFFFF</color>
-    <color name="surface_container_low">#F1F4F2</color>
-    <color name="surface_container">#EBEFED</color>
-    <color name="surface_container_high">#E5E9E7</color>
-    <color name="surface_container_highest">#E0E3E1</color>
-    <color name="outline">#6F7976</color>
-    <color name="outline_variant">#BEC9C5</color>
+    <!-- Text -->
+    <color name="text_primary">#F5F5F5</color>
+    <color name="text_secondary">#9A9AA0</color>
+    <color name="text_inverse">#161618</color>
+    <color name="text_on_color">#FFFFFF</color>
+    <color name="text_brand">#FF7D38</color>
+    <color name="text_link">#FF7D38</color>
+    <color name="text_on_brand">#140A04</color>
+    <color name="text_on_brand_secondary">#5A2306</color>
+    <color name="text_on_highlight">#140A04</color>
+    <color name="text_on_highlight_secondary">#5C4A2E</color>
+    <color name="text_tertiary">#85858C</color>
 
-    <!-- Inverse (snackbars) -->
-    <color name="inverse_surface">#2B3230</color>
-    <color name="inverse_on_surface">#ECF2EF</color>
-    <color name="inverse_primary">#84D5C7</color>
+    <!-- Borders -->
+    <color name="border_default">#2A2A2E</color>
+    <color name="border_strong">#3A3A3E</color>
+    <color name="border_on_highlight">#D6CBB4</color>
 
-    <!-- Errors -->
-    <color name="error">#BA1A1A</color>
-    <color name="on_error">#FFFFFF</color>
-    <color name="error_container">#FFDAD6</color>
-    <color name="on_error_container">#410002</color>
+    <!-- Actions (buttons) -->
+    <color name="action_primary">#FF5D00</color>
+    <color name="action_secondary">#2A2A2E</color>
 
-    <!-- Money meaning: used for amounts, never for decoration -->
-    <color name="money_in">#1B7A3E</color>   <!-- income, they owe me -->
-    <color name="money_out">#C0352B</color>  <!-- expense, I owe them -->
-    <color name="due_soon">#9A6700</color>   <!-- deadline close -->
+    <!-- Status -->
+    <color name="status_error_text">#FF6B6B</color>
 
-    <color name="white">#FFFFFF</color>
+    <!-- Account card artwork (AccountCard in Figma): base, then a 65% colour layer on top -->
+    <color name="card_base">#292929</color>
+    <color name="card_purple">#A6C700FF</color>
+    <color name="card_red">#A6FF0004</color>
+    <color name="card_orange">#A6F74D18</color>
+    <color name="card_teal">#A663E6C9</color>
 
-    <!-- Launcher icon only: fixed in both light and dark mode -->
-    <color name="icon_background">#0F6E63</color>
+    <!-- Glow behind the top of Home, Money, Tasks and Cards -->
+    <color name="glow_center">#D9FF5D00</color>
+    <color name="glow_mid">#59B3260A</color>
+    <color name="glow_edge">#000B0B0C</color>
+
+    <color name="transparent">#00000000</color>
+
+    <!-- Launcher icon -->
+    <color name="icon_background">#FF5D00</color>
+    <!-- Status and focus tokens (Figma Foundations) -->
 </resources>

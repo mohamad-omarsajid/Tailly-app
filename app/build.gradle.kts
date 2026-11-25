@@ -82,9 +82,14 @@ dependencies {
 
     // Tests that run on the computer (fast, no phone)
     testImplementation(libs.junit)
+    // Real org.json for JVM unit tests (Android ships its own on devices)
+    testImplementation("org.json:json:20240303")
 
     // Tests that run on a phone/emulator (real database)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.androidx.room.testing) // MigrationTestHelper: opens old database versions
+    // room-testing reads schema JSON with kotlinx-serialization 1.8; the app otherwise resolves 1.7.3, so align both
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.8.1")
 }

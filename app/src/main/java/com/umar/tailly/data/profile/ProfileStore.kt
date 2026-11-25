@@ -51,13 +51,107 @@ class ProfileStore(context: Context) {
         val FINGERPRINT = booleanPreferencesKey("fingerprint_enabled")
         val FAILED_ATTEMPTS = intPreferencesKey("failed_attempts")
         val WAIT_UNTIL = longPreferencesKey("wait_until_millis")
+        val SPENDING_LIMIT = longPreferencesKey("spending_limit_paisa")
+        val CHECK_SNOOZED_UNTIL = longPreferencesKey("balance_check_snoozed_until_epoch_day")
     }
 
-    /** The saved profile, or null if nobody has set up the app yet. Updates live when it changes. */
+    // ── App settings (Settings screens). Each has a Flow to read and a suspend fun to change. ──
+
+    private fun <T> flag(key: androidx.datastore.preferences.core.Preferences.Key<T>, default: T): Flow<T> =
+        dataStore.data.map { it[key] ?: default }
+
+    private suspend fun <T> put(key: androidx.datastore.preferences.core.Preferences.Key<T>, value: T?) {
+        dataStore.edit { if (value == null) it.remove(key) else it[key] = value }
+    }
+
+    private object SettingKeys {
+        val CURRENCY = stringPreferencesKey("currency_code")
+        val AMOUNTS_HIDDEN = booleanPreferencesKey("amounts_hidden")
+        val APP_LOCK = booleanPreferencesKey("app_lock_enabled")
+        val HOLD_BACK_MUST_PAYS = booleanPreferencesKey("hold_back_must_pays")
+        val NOTIFY_REMINDERS = booleanPreferencesKey("notify_task_debt_reminders")
+        val NOTIFY_MONEY_TASKS = booleanPreferencesKey("notify_money_task_due")
+        val NOTIFY_BALANCE_CHECK = booleanPreferencesKey("notify_balance_check_day")
+        val NIGHT_REMINDER = booleanPreferencesKey("night_reminder_enabled")
+        val NIGHT_REMINDER_MINUTES = intPreferencesKey("night_reminder_minutes")
+        /** Balance check schedule: 1..28 = that day each month; 0 = off. */
+        val CHECK_DAY = intPreferencesKey("balance_check_day_of_month")
+        val LAST_BACKUP_MILLIS = longPreferencesKey("last_backup_millis")
+        val LAST_BACKUP_PLACE = stringPreferencesKey("last_backup_place")
+        val AVATAR_URI = stringPreferencesKey("avatar_uri")
+    }
+
+    /** "PKR", "USD"... Only the symbol changes; amounts are never converted. */
+    val currency: Flow<String> = flag(SettingKeys.CURRENCY, "PKR")
+    suspend fun setCurrency(code: String) = put(SettingKeys.CURRENCY, code)
+
+    /** Home's eye button. Remembered across launches. */
+    val amountsHidden: Flow<Boolean> = flag(SettingKeys.AMOUNTS_HIDDEN, true)
+    suspend fun setAmountsHidden(hidden: Boolean) = put(SettingKeys.AMOUNTS_HIDDEN, hidden)
+
+    /** App lock (PIN / fingerprint on open). Optional in the redesign. */
+    val appLockEnabled: Flow<Boolean> = dataStore.data.map { it[SettingKeys.APP_LOCK] ?: (it[Keys.PIN_HASH] != null) }
+    suspend fun setAppLockEnabled(on: Boolean) = put(SettingKeys.APP_LOCK, on)
+
+    /** Settings · Spending room: subtract unpaid must-pays from "Left this month". */
+    val holdBackMustPays: Flow<Boolean> = flag(SettingKeys.HOLD_BACK_MUST_PAYS, true)
+    suspend fun setHoldBackMustPays(on: Boolean) = put(SettingKeys.HOLD_BACK_MUST_PAYS, on)
+
+    val notifyReminders: Flow<Boolean> = flag(SettingKeys.NOTIFY_REMINDERS, true)
+    suspend fun setNotifyReminders(on: Boolean) = put(SettingKeys.NOTIFY_REMINDERS, on)
+    val notifyMoneyTasks: Flow<Boolean> = flag(SettingKeys.NOTIFY_MONEY_TASKS, true)
+    suspend fun setNotifyMoneyTasks(on: Boolean) = put(SettingKeys.NOTIFY_MONEY_TASKS, on)
+    val notifyBalanceCheck: Flow<Boolean> = flag(SettingKeys.NOTIFY_BALANCE_CHECK, true)
+    suspend fun setNotifyBalanceCheck(on: Boolean) = put(SettingKeys.NOTIFY_BALANCE_CHECK, on)
+    val nightReminder: Flow<Boolean> = flag(SettingKeys.NIGHT_REMINDER, true)
+    suspend fun setNightReminder(on: Boolean) = put(SettingKeys.NIGHT_REMINDER, on)
+    /** Minutes after midnight; 9:30 PM by default. */
+    val nightReminderMinutes: Flow<Int> = flag(SettingKeys.NIGHT_REMINDER_MINUTES, 21 * 60 + 30)
+    suspend fun setNightReminderMinutes(minutes: Int) = put(SettingKeys.NIGHT_REMINDER_MINUTES, minutes)
+
+    /** Balance check schedule, encoded by ui/balance/BalanceSchedule: 0 = off, 1..7 weekly on that weekday, 11..17 monthly (first such weekday), 21..27 both. Default weekly on Sunday. */
+    val balanceCheckDay: Flow<Int> = flag(SettingKeys.CHECK_DAY, 7)
+    suspend fun setBalanceCheckDay(day: Int) = put(SettingKeys.CHECK_DAY, day)
+
+    val lastBackupMillis: Flow<Long?> = dataStore.data.map { it[SettingKeys.LAST_BACKUP_MILLIS] }
+    val lastBackupPlace: Flow<String?> = dataStore.data.map { it[SettingKeys.LAST_BACKUP_PLACE] }
+    suspend fun setLastBackup(millis: Long, place: String) {
+        dataStore.edit { it[SettingKeys.LAST_BACKUP_MILLIS] = millis; it[SettingKeys.LAST_BACKUP_PLACE] = place }
+    }
+
+    /** Profile photo picked in Edit profile (content:// uri copied to app storage), null = default avatar. */
+    val avatarUri: Flow<String?> = dataStore.data.map { it[SettingKeys.AVATAR_URI] }
+    suspend fun setAvatarUri(uri: String?) = put(SettingKeys.AVATAR_URI, uri)
+
+    suspend fun setName(name: String) = dataStore.edit { it[Keys.NAME] = name.trim() }
+
+    /** "Later" on the Balance check card hides it until the day after this one. */
+    val balanceCheckSnoozedUntil: Flow<java.time.LocalDate?> =
+        dataStore.data.map { saved -> saved[Keys.CHECK_SNOOZED_UNTIL]?.let { java.time.LocalDate.ofEpochDay(it) } }
+
+    suspend fun snoozeBalanceCheck(until: java.time.LocalDate) {
+        dataStore.edit { it[Keys.CHECK_SNOOZED_UNTIL] = until.toEpochDay() }
+    }
+
+    /**
+     * The monthly spending limit behind Home's "Spending room" (Settings · Spending room).
+     * null = no limit set yet.
+     */
+    val spendingLimitPaisa: Flow<Long?> = dataStore.data.map { it[Keys.SPENDING_LIMIT] }
+
+    suspend fun setSpendingLimit(paisa: Long?) {
+        dataStore.edit { saved ->
+            if (paisa == null) saved.remove(Keys.SPENDING_LIMIT) else saved[Keys.SPENDING_LIMIT] = paisa
+        }
+    }
+
+    /**
+     * The saved profile, or null if nobody has set up the app yet. Updates live when it changes.
+     * A profile exists as soon as a name is saved; a PIN is optional (App lock is set up later in Settings).
+     */
     val profile: Flow<Profile?> = dataStore.data.map { saved ->
         val name = saved[Keys.NAME]
-        val hasPin = saved[Keys.PIN_HASH] != null
-        if (name == null || !hasPin) {
+        if (name == null) {
             null
         } else {
             Profile(
@@ -68,9 +162,27 @@ class ProfileStore(context: Context) {
         }
     }
 
+    /** The lock screen shows only when App lock is on AND a PIN exists. */
+    val lockRequired: Flow<Boolean> = dataStore.data.map { saved ->
+        saved[Keys.PIN_HASH] != null && (saved[SettingKeys.APP_LOCK] ?: true)
+    }
+
+    /** First launch: the profile is just a name. App lock stays off until it's set up in Settings. */
+    suspend fun createProfile(name: String) {
+        dataStore.edit { saved ->
+            saved[Keys.NAME] = name.trim()
+            saved[SettingKeys.APP_LOCK] = false
+            saved[Keys.FAILED_ATTEMPTS] = 0
+            saved[Keys.WAIT_UNTIL] = 0L
+        }
+    }
+
+    /** Sets (or replaces) the App lock PIN and clears the wrong-PIN counter. */
+    suspend fun setPin(pin: String) = changePin(pin)
+
     /**
-     * Saves the whole profile in ONE edit. DataStore writes an edit completely or not at all,
-     * so a crash can never leave a profile without a PIN.
+     * Saves a whole profile WITH a PIN in ONE edit (debug DemoData uses this).
+     * DataStore writes an edit completely or not at all.
      */
     suspend fun createProfile(name: String, email: String, pin: String) {
         val salt = PinHasher.newSalt()
@@ -140,6 +252,9 @@ class ProfileStore(context: Context) {
 
     /** When the current wrong-PIN wait ends (0 = no wait). */
     suspend fun waitUntilMillis(): Long = dataStore.data.first()[Keys.WAIT_UNTIL] ?: 0L
+
+    /** Wrong PINs in a row so far ("Wrong PIN 5 times. Try again in 30 seconds."). */
+    suspend fun failedAttempts(): Int = dataStore.data.first()[Keys.FAILED_ATTEMPTS] ?: 0
 
     /** Fingerprint unlock worked: clear the wrong-PIN counter too. */
     suspend fun clearFailedAttempts() {

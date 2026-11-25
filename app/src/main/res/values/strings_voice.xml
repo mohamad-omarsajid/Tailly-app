@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Voice entry, Smart add, home screen widgets and notifications (owned by the Voice area). -->
+<resources>
+    <!-- ── Smart add (typing) ── -->
+    <string name="voice_couldnt_read">Couldn’t read that. Try “Rickshaw 300”.</string>
+
+    <!-- ── VoiceSheet (Figma 124:4687) ── -->
+    <string name="voice_listening">Listening</string>
+    <string name="voice_review_title">Here’s what I got</string>
+    <string name="voice_error_title">Didn’t catch that</string>
+    <string name="voice_error_body">Move closer to the phone and try again, or type it instead.</string>
+    <string name="voice_error_unavailable">Voice entry isn’t available on this phone. Type it instead.</string>
+    <string name="voice_ready_title">Speak an entry or a task</string>
+    <string name="voice_ready_hint">Try “Rickshaw 300 from cash” or “Call Ali tomorrow at 10”.</string>
+    <string name="voice_on_device">On device</string>
+    <string name="voice_online">Online</string>
+    <string name="voice_online_note">This phone recognises speech online with Google. Nothing is saved until you confirm.</string>
+    <string name="voice_will_add">Tailly will add</string>
+    <string name="voice_add_items">Add %1$d</string>
+    <string name="voice_add_one">Add</string>
+    <string name="voice_timer">%1$d:%2$02d</string>
+    <string name="voice_cancel">Cancel</string>
+    <string name="voice_type_instead">Type instead</string>
+    <string name="voice_stop">Stop listening</string>
+    <string name="voice_speak_again">Speak again</string>
+    <string name="voice_meta_task">Task</string>
+    <string name="voice_type_expense">Expense</string>
+    <string name="voice_type_income">Income</string>
+    <string name="voice_type_lent">Lent</string>
+    <string name="voice_type_borrowed">Borrowed</string>
+    <string name="voice_type_got_back">Got back</string>
+    <string name="voice_type_paid_back">Paid back</string>
+    <string name="voice_type_transfer">Transfer</string>
+    <string name="voice_untitled_entry">Entry</string>
+
+    <!-- ── Permission prompts (Figma 12 · Pickers) ── -->
+    <string name="voice_mic_prompt_title">Use the microphone?</string>
+    <string name="voice_mic_prompt_why">Tailly listens only while the mic button is on, to turn “Rickshaw 300” into an entry for you to check. It uses your phone’s on-device speech recognition when it can.</string>
+    <string name="voice_mic_prompt_next">Next, Android asks for permission. You can always type instead.</string>
+    <string name="voice_mic_blocked_title">Microphone is blocked</string>
+    <string name="voice_mic_blocked_why">Android has the microphone turned off for Tailly, so voice entry can’t listen. Quick add and + still work.</string>
+    <string name="voice_mic_blocked_next">Turn it on in Android settings: Tailly, Permissions, Microphone.</string>
+    <string name="voice_not_now">Not now</string>
+    <string name="voice_continue">Continue</string>
+    <string name="voice_open_settings">Open settings</string>
+
+    <string name="notify_prompt_title">Turn on reminders?</string>
+    <string name="notify_prompt_why">Tailly reminds you about bills, installments, the balance check and, if you want, a nightly “anything to log?”. Nothing else.</string>
+    <string name="notify_prompt_next">Next, Android asks for permission. You can change each reminder in Settings.</string>
+    <string name="notify_blocked_title">Reminders are blocked</string>
+    <string name="notify_blocked_why">Android has notifications turned off for Tailly, so no reminder can reach you. Due items still show on Home.</string>
+    <string name="notify_blocked_next">Turn them on in Android settings: Tailly, Notifications.</string>
+
+    <!-- ── Notifications (Figma 301:20257) ── -->
+    <string name="notify_channel_reminders">Task and debt reminders</string>
+    <string name="notify_channel_reminders_desc">Reminders you set on tasks and on money you lent or borrowed.</string>
+    <string name="notify_channel_money">Money task due</string>
+    <string name="notify_channel_money_desc">Bills and payments on the day they’re due.</string>
+    <string name="notify_channel_balance">Balance check day</string>
+    <string name="notify_channel_balance_desc">The day each month to match your balances with your bank apps.</string>
+    <string name="notify_channel_night">Night reminder</string>
+    <string name="notify_channel_night_desc">A nightly nudge to log the day’s spending.</string>
+    <string name="notify_night_title">Anything to log today?</string>
+    <string name="notify_night_text">Tap to open Add entry. Nothing is logged unless you save.</string>
+    <string name="notify_balance_title">Balance check</string>
+    <plurals name="notify_balance_text">
+        <item quantity="one">%1$d account, about %2$d minutes. Compare Tailly with your bank apps.</item>
+        <item quantity="other">%1$d accounts, about %2$d minutes. Compare Tailly with your bank apps.</item>
+    </plurals>
+    <string name="notify_balance_text_one_minute">%1$d account, about 1 minute. Compare Tailly with your bank apps.</string>
+    <string name="notify_money_title">%1$s is due today</string>
+    <string name="notify_money_text">%1$s from %2$s. Tick it in Tailly to log it.</string>
+    <string name="notify_money_text_no_account">%1$s. Tick it in Tailly to log it.</string>
+    <string name="notify_debt_lent_late">%1$s’s installment is %2$s late</string>
+    <string name="notify_debt_borrowed_late">Your installment to %1$s is %2$s late</string>
+    <string name="notify_debt_lent_due">%1$s’s installment is due %2$s</string>
+    <string name="notify_debt_borrowed_due">Your installment to %1$s is due %2$s</string>
+    <string name="notify_debt_was_due">%1$s was due on %2$s.</string>
+    <string name="notify_debt_is_due">%1$s is due on %2$s.</string>
+    <string name="notify_when_today">today</string>
+    <string name="notify_when_tomorrow">tomorrow</string>
+    <string name="notify_when_in_days">in %1$d days</string>
+    <string name="notify_one_day">1 day</string>
+    <string name="notify_days">%1$d days</string>
+    <string name="notify_due_today">Due today</string>
+    <string name="notify_due_today_at">Due today · %1$s</string>
+    <string name="notify_due_tomorrow">Due tomorrow</string>
+    <string name="notify_due_tomorrow_at">Due tomorrow · %1$s</string>
+    <string name="notify_due_on">Due %1$s</string>
+
+    <!-- ── Widgets (Figma 13 · Widgets and notifications) ── -->
+    <string name="widget_balance_name">Balance</string>
+    <string name="widget_balance_desc">Total balance and each account</string>
+    <!-- Widget amount image (screen reader label; Widgets.kt sets the amount itself) -->
+    <string name="widget_balance_total">Total balance</string>
+    <string name="widget_today_name">Today</string>
+    <string name="widget_today_desc">Overdue and due-today tasks</string>
+    <string name="widget_total_balance">Total balance</string>
+    <string name="widget_hidden_small">%1$s&#160;•••</string>
+    <string name="widget_hidden_out">−%1$s&#160;•••</string>
+    <string name="widget_hidden_in">+%1$s&#160;•••</string>
+    <string name="widget_hide_amounts">Hide amounts</string>
+    <string name="widget_show_amounts">Show amounts</string>
+    <string name="widget_today">Today</string>
+    <string name="widget_add_task">Add a task</string>
+    <string name="widget_overdue">Overdue · %1$d</string>
+    <string name="widget_due_today">Due today · %1$d</string>
+    <string name="widget_open_tasks">Open Tasks</string>
+    <string name="widget_nothing_due">Nothing due today</string>
+    <string name="widget_nothing_tomorrow">Nothing tomorrow</string>
+    <plurals name="widget_tomorrow">
+        <item quantity="one">Tomorrow · %1$d task</item>
+        <item quantity="other">Tomorrow · %1$d tasks</item>
+    </plurals>
+    <string name="widget_one_day_late">1 day late</string>
+    <string name="widget_days_late">%1$d days late</string>
+    <string name="widget_monthly">Monthly</string>
+    <string name="widget_weekly">Weekly</string>
+    <string name="widget_locked_label">Locked · tap to unlock</string>
+    <string name="widget_tick">Mark done</string>
+</resources>

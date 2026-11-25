@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Full-page empty list (Figma "Tasks · New list, empty" 248:9996): centred, 48 down from the chips.
+    56 bg/subtle tile (radius 16) with a 28 check-square, heading/h3 title, body/md secondary message,
+    then a 38-tall secondary "Add a task" button. 16 between parts, 24 above the button.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:paddingStart="24dp"
+    android:paddingTop="32dp"
+    android:paddingEnd="24dp"
+    android:paddingBottom="24dp">
+
+    <FrameLayout
+        android:layout_width="56dp"
+        android:layout_height="56dp"
+        android:background="@drawable/tasks_bg_empty_tile">
+
+        <ImageView
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_check_square"
+            app:tint="@color/text_secondary" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/emptyListTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:textAppearance="@style/TextAppearance.Tailly.HeadingH3"
+        app:lineHeight="29sp"
+        tools:text="Nothing in University yet" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:gravity="center"
+        android:text="@string/tasks_empty_list_message"
+        android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+        android:textColor="@color/text_secondary"
+        app:lineHeight="20sp" />
+
+    <TextView
+        android:id="@+id/emptyListAdd"
+        style="@style/Tailly.Button.Secondary"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:minHeight="38dp"
+        android:text="@string/tasks_add_a_task" />
+</LinearLayout>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- _VoiceSheet/MicButton listening glow: drop-shadows 0 0 10 + 0 0 24 brand 40% (stronger) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="60dp"
+        android:startColor="#A3FF5D00"
+        android:centerColor="#A3FF5D00"
+        android:endColor="#00FF5D00" />
+</shape>

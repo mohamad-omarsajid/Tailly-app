@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Tokens the entry area needs that colors.xml / type.xml don't have yet (Figma variables).
+    Should move to the shared files: status/warning-text, status/error, display/md.
+-->
+<resources>
+    <!-- Figma status/warning-text ("Cash will go to −PKR 900") -->
+    <color name="entry_status_warning_text">#FCD34D</color>
+    <!-- Figma status/error (Entry menu "Delete") -->
+    <color name="entry_status_error">#DC2626</color>
+    <!-- Figma border/focus (focused search field) -->
+    <color name="entry_border_focus">#FF7D38</color>
+
+    <!-- Figma display/md: 32 Medium, line 1.2 (Entry detail amount) -->
+    <style name="TextAppearance.Tailly.Entry.DisplayMd" parent="TextAppearance.Tailly">
+        <item name="android:fontFamily">@font/geist_medium</item>
+        <item name="fontFamily">@font/geist_medium</item>
+        <item name="android:textSize">32sp</item>
+        <item name="lineHeight">38sp</item>
+    </style>
+
+    <!-- _DropdownMenu/Item: 8 padding, body/md, radius 8 highlight -->
+    <style name="Tailly.Entry.MenuItem" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:background">@drawable/entry_bg_menu_item</item>
+        <item name="android:textAppearance">@style/TextAppearance.Tailly.BodyMd</item>
+    </style>
+</resources>

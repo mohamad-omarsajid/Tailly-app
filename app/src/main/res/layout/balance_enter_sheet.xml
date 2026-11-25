@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Figma 206:6570 "Balance check · Enter what the bank shows": the sheet content under the
+    SheetHeader (TaillySheet). AmountDisplay, 16, AmountKeypad (Save = "Compare"), 16 to the bottom.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/enterRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="16dp">
+
+    <include
+        android:id="@+id/amount"
+        layout="@layout/view_amount_display" />
+
+    <!-- Overdrawn bank or credit account: flips the typed amount below zero. Hidden for cash. -->
+    <LinearLayout
+        android:id="@+id/overdrawn"
+        style="@style/Tailly.BalanceOption"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:text="@string/balance_overdrawn"
+            android:textAppearance="@style/TextAppearance.Tailly.BodyMd"
+            android:textColor="@color/text_primary" />
+
+        <com.umar.tailly.ui.balance.BalanceSwitch
+            android:id="@+id/overdrawnSwitch"
+            android:layout_width="44dp"
+            android:layout_height="32dp"
+            android:layout_marginStart="8dp"
+            android:importantForAccessibility="no" />
+    </LinearLayout>
+
+    <include
+        android:id="@+id/keypad"
+        layout="@layout/view_amount_keypad"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" />
+</LinearLayout>

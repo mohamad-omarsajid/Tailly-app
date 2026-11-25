@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Back, screen underneath returns: glides in from 12% to the left and fades up. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shareInterpolator="false">
+    <translate
+        android:duration="@integer/motion_medium"
+        android:fromXDelta="-12%"
+        android:interpolator="@android:interpolator/fast_out_slow_in"
+        android:toXDelta="0" />
+    <alpha
+        android:duration="@integer/motion_fade_in"
+        android:fromAlpha="0"
+        android:interpolator="@android:interpolator/linear_out_slow_in"
+        android:startOffset="@integer/motion_fade_out"
+        android:toAlpha="1" />
+</set>

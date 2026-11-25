@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AccountCard colour=red: dark base, arc pattern, then the 65% colour layer (same order as Figma) -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="@color/card_base" /></shape></item>
+    <item android:drawable="@drawable/card_pattern" />
+    <item><shape><solid android:color="@color/card_red" /></shape></item>
+</layer-list>

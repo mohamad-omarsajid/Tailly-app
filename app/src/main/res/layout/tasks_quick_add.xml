@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Quick add task sheet body (Figma 213:7050), under the inset SheetHeader "New task / In Personal".
+    16 side padding, 16 between blocks: Title TextInput · detail chips (scroll sideways) ·
+    actions (Add details, Star, spacer, Save 36) · hint body/sm tertiary.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="16dp"
+    android:paddingBottom="16dp">
+
+    <TextView
+        android:id="@+id/qaTitleLabel"
+        style="@style/Tasks.FieldLabel"
+        android:layout_marginStart="16dp"
+        android:text="@string/tasks_qa_field_title" />
+
+    <EditText
+        android:id="@+id/qaTitle"
+        style="@style/Tasks.Field"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:imeOptions="actionDone"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences"
+        android:maxLines="1"
+        tools:ignore="LabelFor"
+        tools:text="Pay rent" />
+
+    <!-- Description (optional): a few lines about the task, saved as its notes -->
+    <TextView
+        android:id="@+id/qaNotesLabel"
+        style="@style/Tasks.FieldLabel"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:text="@string/tasks_qa_field_description" />
+
+    <EditText
+        android:id="@+id/qaNotes"
+        style="@style/Tasks.Field"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:gravity="top|start"
+        android:hint="@string/tasks_qa_description_hint"
+        android:importantForAutofill="no"
+        android:inputType="textCapSentences|textMultiLine"
+        android:maxLines="4"
+        android:minHeight="48dp"
+        tools:ignore="LabelFor" />
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:clipToPadding="false"
+        android:overScrollMode="never"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/qaDetails"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </HorizontalScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/qaDetailsButton"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/tasks_qa_details"
+            android:padding="10dp"
+            android:src="@drawable/ic_text_align_left"
+            app:tint="@color/text_primary" />
+
+        <ImageView
+            android:id="@+id/qaStar"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="8dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/tasks_qa_star"
+            android:padding="10dp"
+            android:src="@drawable/ic_star"
+            app:tint="@color/text_primary" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/qaSave"
+            style="@style/Tailly.Button.Primary"
+            android:layout_height="wrap_content"
+            android:minWidth="120dp"
+            android:minHeight="36dp"
+            android:text="@string/tasks_qa_save" />
+    </LinearLayout>
+
+    <TextView
+        android:id="@+id/qaHint"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="16dp"
+        android:layout_marginEnd="16dp"
+        android:text="@string/tasks_qa_money_hint"
+        android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+        android:textColor="@color/text_tertiary"
+        app:lineHeight="17sp" />
+</LinearLayout>

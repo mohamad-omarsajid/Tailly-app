@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Radio card (Figma Radio 37:6614, card style): surface, 1dp border/default, radius 16 -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#1AFFFFFF">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/bg_surface" />
+            <stroke android:width="1dp" android:color="@color/border_default" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+</ripple>
