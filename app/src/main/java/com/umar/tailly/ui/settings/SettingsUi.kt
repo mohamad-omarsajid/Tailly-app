@@ -68,10 +68,11 @@ internal object SettingsUi {
         }
 
     /** Opens the PIN setup screen (owned by the auth area). False if it isn't in this build yet. */
-    fun openAppLockSetup(fragment: Fragment, changePin: Boolean = false): Boolean = try {
+    fun openAppLockSetup(fragment: Fragment, changePin: Boolean = false, turnOff: Boolean = false): Boolean = try {
         fragment.startActivity(
             Intent().setClassName(fragment.requireContext(), "com.umar.tailly.ui.auth.AppLockSetupActivity")
-                .putExtra("changePin", changePin), // read as AppLockSetupActivity.EXTRA_CHANGE_PIN
+                .putExtra("changePin", changePin) // read as AppLockSetupActivity.EXTRA_CHANGE_PIN
+                .putExtra("turnOff", turnOff),    // read as AppLockSetupActivity.EXTRA_TURN_OFF
         )
         true
     } catch (e: ActivityNotFoundException) {

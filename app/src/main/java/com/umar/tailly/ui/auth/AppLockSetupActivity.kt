@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.auth
 
+import com.umar.tailly.data.profile.PinCheckResult
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -34,6 +35,9 @@ class AppLockSetupActivity : AppCompatActivity() {
         /** Settings › App lock › Change PIN: only the PIN changes. Sent by SettingsUi.openAppLockSetup. */
         const val EXTRA_CHANGE_PIN = "changePin"
 
+        /** Settings › App lock › switch off: asks for the current PIN, then turns the lock off. */
+        const val EXTRA_TURN_OFF = "turnOff"
+
         /** Opening this screen after Forgot PIN (no back button: the lock screen comes back instead). */
         fun forReset(context: Context): Intent =
             Intent(context, AppLockSetupActivity::class.java).putExtra(EXTRA_IS_RESET, true)
@@ -45,6 +49,16 @@ class AppLockSetupActivity : AppCompatActivity() {
 
     /** Changing an existing PIN (not setting the lock up for the first time). */
     private var isChange = false
+
+    /** Turning the lock off (no new PIN is asked for). */
+    private var isTurnOff = false
+
+    /**
+     * Changing the PIN or turning the lock off starts by asking for the CURRENT PIN.
+     * Without that, anyone holding the unlocked phone for a moment could remove the lock for good.
+     * False = that question is still open. (First-time setup and Forgot PIN have nothing to ask.)
+     */
+    private var provedCurrentPin = true
 
     /** The first PIN typed, waiting to be confirmed. null = we're on the first round. */
     private var firstPin: String? = null
@@ -58,7 +72,11 @@ class AppLockSetupActivity : AppCompatActivity() {
 
         isReset = intent.getBooleanExtra(EXTRA_IS_RESET, false)
         isChange = intent.getBooleanExtra(EXTRA_CHANGE_PIN, false)
+        isTurnOff = intent.getBooleanExtra(EXTRA_TURN_OFF, false)
+        provedCurrentPin = savedInstanceState?.getBoolean("proved_current_pin") ?: !(isChange || isTurnOff)
         firstPin = savedInstanceState?.getString("first_pin")
+        // PINs are typed here: keep this screen out of screenshots and the recent-apps preview
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
 
         binding.topTitle.setText(if (isReset) R.string.auth_reset_top else R.string.auth_app_lock_top)
         binding.topBack.isVisible = !isReset
@@ -77,7 +95,7 @@ class AppLockSetupActivity : AppCompatActivity() {
 
         val canFingerprint = Biometrics.canUseFingerprint(this)
         // Changing the PIN doesn't ask about fingerprint again: that choice is already made in Settings
-        binding.fingerprintRow.isVisible = canFingerprint && !isChange
+        binding.fingerprintRow.isVisible = canFingerprint && !isChange && !isTurnOff
         binding.fingerprintRow.setOnClickListener { binding.fingerprintSwitch.toggle() }
         if (isReset && savedInstanceState == null) {
             lifecycleScope.launch {
@@ -92,9 +110,16 @@ class AppLockSetupActivity : AppCompatActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString("first_pin", firstPin)
+        outState.putBoolean("proved_current_pin", provedCurrentPin)
     }
 
     private fun showRound(mismatch: Boolean = false) {
+        if (!provedCurrentPin) {
+            binding.pinTitle.setText(R.string.auth_pin_current_title)
+            binding.pinBody.setText(if (isTurnOff) R.string.auth_pin_current_body_off else R.string.auth_pin_current_body_change)
+            binding.pinBody.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
+            return
+        }
         val confirming = firstPin != null
         binding.pinTitle.setText(
             when {
@@ -118,6 +143,10 @@ class AppLockSetupActivity : AppCompatActivity() {
     }
 
     private fun onPinEntered(pin: String) {
+        if (!provedCurrentPin) {
+            checkCurrentPin(pin)
+            return
+        }
         val first = firstPin
         when {
             // Round 1 done: remember it and ask again
@@ -134,6 +163,46 @@ class AppLockSetupActivity : AppCompatActivity() {
             // Match: save
             else -> savePin(pin)
         }
+    }
+
+    /**
+     * Step zero for Change PIN and Turn off: is this the current PIN?
+     * It goes through the same check as the lock screen, so wrong tries here count towards the same wait.
+     */
+    private fun checkCurrentPin(pin: String) {
+        pinPad.isEnabled = false
+        lifecycleScope.launch {
+            when (val result = app.profileStore.checkPin(pin)) {
+                is PinCheckResult.Correct -> {
+                    provedCurrentPin = true
+                    if (isTurnOff) {
+                        app.profileStore.setAppLockEnabled(false)
+                        setResult(Activity.RESULT_OK)
+                        finish()
+                    } else {
+                        pinPad.isEnabled = true
+                        pinPad.clear()
+                        showRound()
+                    }
+                }
+                is PinCheckResult.Wrong -> {
+                    pinPad.isEnabled = true
+                    pinPad.showError()
+                    showError(resources.getQuantityString(R.plurals.auth_lock_wrong, result.attemptsLeft, result.attemptsLeft))
+                }
+                is PinCheckResult.MustWait -> {
+                    // Too many wrong tries: the keypad stays off. Leaving and coming back doesn't reset the wait.
+                    pinPad.showError()
+                    pinPad.setLocked(true)
+                    showError(getString(R.string.auth_pin_current_wait))
+                }
+            }
+        }
+    }
+
+    private fun showError(text: CharSequence) {
+        binding.pinBody.text = text
+        binding.pinBody.setTextColor(ContextCompat.getColor(this, R.color.status_error_text))
     }
 
     private fun savePin(pin: String) {

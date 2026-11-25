@@ -1,5 +1,7 @@
 package com.umar.tailly.data.profile
 
+import androidx.datastore.preferences.core.MutablePreferences
+import android.os.SystemClock
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -24,7 +26,8 @@ data class Profile(
 sealed interface PinCheckResult {
     data object Correct : PinCheckResult
     data class Wrong(val attemptsLeft: Int) : PinCheckResult
-    data class MustWait(val untilMillis: Long) : PinCheckResult
+    /** Too many wrong tries: nothing is checked until [remainingMillis] have passed. */
+    data class MustWait(val remainingMillis: Long) : PinCheckResult
 }
 
 // One DataStore file per app, created the first time it's used.
@@ -50,7 +53,10 @@ class ProfileStore(context: Context) {
         val PIN_SALT = stringPreferencesKey("pin_salt")
         val FINGERPRINT = booleanPreferencesKey("fingerprint_enabled")
         val FAILED_ATTEMPTS = intPreferencesKey("failed_attempts")
-        val WAIT_UNTIL = longPreferencesKey("wait_until_millis")
+        // The wrong-PIN wait: how long it is, and when it started on the phone's "time since switched on"
+        // counter (see PinAttemptPolicy.remainingWaitMillis for why not the normal clock).
+        val WAIT_MILLIS = longPreferencesKey("wait_millis")
+        val WAIT_STARTED = longPreferencesKey("wait_started_elapsed")
         val SPENDING_LIMIT = longPreferencesKey("spending_limit_paisa")
         val CHECK_SNOOZED_UNTIL = longPreferencesKey("balance_check_snoozed_until_epoch_day")
     }
@@ -173,7 +179,7 @@ class ProfileStore(context: Context) {
             saved[Keys.NAME] = name.trim()
             saved[SettingKeys.APP_LOCK] = false
             saved[Keys.FAILED_ATTEMPTS] = 0
-            saved[Keys.WAIT_UNTIL] = 0L
+            saved[Keys.WAIT_MILLIS] = 0L
         }
     }
 
@@ -194,7 +200,7 @@ class ProfileStore(context: Context) {
             saved[Keys.PIN_HASH] = hash
             saved[Keys.FINGERPRINT] = false
             saved[Keys.FAILED_ATTEMPTS] = 0
-            saved[Keys.WAIT_UNTIL] = 0L
+            saved[Keys.WAIT_MILLIS] = 0L
         }
     }
 
@@ -206,7 +212,7 @@ class ProfileStore(context: Context) {
             saved[Keys.PIN_SALT] = salt
             saved[Keys.PIN_HASH] = hash
             saved[Keys.FAILED_ATTEMPTS] = 0
-            saved[Keys.WAIT_UNTIL] = 0L
+            saved[Keys.WAIT_MILLIS] = 0L
         }
     }
 
@@ -218,12 +224,12 @@ class ProfileStore(context: Context) {
      * Checks a PIN typed on the lock screen and updates the wrong-try counter.
      * The counter and wait time are SAVED, so closing and reopening the app doesn't reset them.
      */
-    suspend fun checkPin(pin: String, now: Long = System.currentTimeMillis()): PinCheckResult {
+    suspend fun checkPin(pin: String, nowElapsed: Long = SystemClock.elapsedRealtime()): PinCheckResult {
         var result: PinCheckResult = PinCheckResult.Wrong(0)
         dataStore.edit { saved ->
-            val waitUntil = saved[Keys.WAIT_UNTIL] ?: 0L
-            if (now < waitUntil) {
-                result = PinCheckResult.MustWait(waitUntil)
+            val remaining = remainingWait(saved, nowElapsed)
+            if (remaining > 0) {
+                result = PinCheckResult.MustWait(remaining)
                 return@edit
             }
 
@@ -232,7 +238,7 @@ class ProfileStore(context: Context) {
             val isCorrect = salt.isNotEmpty() && hash.isNotEmpty() && PinHasher.verify(pin, salt, hash)
             if (isCorrect) {
                 saved[Keys.FAILED_ATTEMPTS] = 0
-                saved[Keys.WAIT_UNTIL] = 0L
+                saved[Keys.WAIT_MILLIS] = 0L
                 result = PinCheckResult.Correct
                 return@edit
             }
@@ -241,8 +247,9 @@ class ProfileStore(context: Context) {
             val wait = PinAttemptPolicy.waitMillis(failed)
             saved[Keys.FAILED_ATTEMPTS] = failed
             if (wait > 0) {
-                saved[Keys.WAIT_UNTIL] = now + wait
-                result = PinCheckResult.MustWait(now + wait)
+                saved[Keys.WAIT_MILLIS] = wait
+                saved[Keys.WAIT_STARTED] = nowElapsed
+                result = PinCheckResult.MustWait(wait)
             } else {
                 result = PinCheckResult.Wrong(PinAttemptPolicy.attemptsLeft(failed))
             }
@@ -250,8 +257,23 @@ class ProfileStore(context: Context) {
         return result
     }
 
-    /** When the current wrong-PIN wait ends (0 = no wait). */
-    suspend fun waitUntilMillis(): Long = dataStore.data.first()[Keys.WAIT_UNTIL] ?: 0L
+    /** How much of the current wrong-PIN wait is left, in milliseconds (0 = no wait). */
+    suspend fun waitRemainingMillis(nowElapsed: Long = SystemClock.elapsedRealtime()): Long {
+        var remaining = 0L
+        dataStore.edit { saved -> remaining = remainingWait(saved, nowElapsed) }
+        return remaining
+    }
+
+    /**
+     * What is left of the saved wait. If the phone was restarted in the middle of it, the wait starts
+     * again from now, and that new start is saved so the countdown then runs down normally.
+     */
+    private fun remainingWait(saved: MutablePreferences, nowElapsed: Long): Long {
+        val wait = saved[Keys.WAIT_MILLIS] ?: 0L
+        val started = saved[Keys.WAIT_STARTED] ?: 0L
+        if (wait > 0 && nowElapsed < started) saved[Keys.WAIT_STARTED] = nowElapsed
+        return PinAttemptPolicy.remainingWaitMillis(wait, started, nowElapsed)
+    }
 
     /** Wrong PINs in a row so far ("Wrong PIN 5 times. Try again in 30 seconds."). */
     suspend fun failedAttempts(): Int = dataStore.data.first()[Keys.FAILED_ATTEMPTS] ?: 0
@@ -260,7 +282,7 @@ class ProfileStore(context: Context) {
     suspend fun clearFailedAttempts() {
         dataStore.edit { saved ->
             saved[Keys.FAILED_ATTEMPTS] = 0
-            saved[Keys.WAIT_UNTIL] = 0L
+            saved[Keys.WAIT_MILLIS] = 0L
         }
     }
 }

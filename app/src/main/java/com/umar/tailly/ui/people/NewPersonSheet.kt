@@ -52,6 +52,8 @@ class NewPersonSheet : DialogFragment() {
 
     override fun onStart() {
         super.onStart()
+        // Its own window: with App lock on it stays out of screenshots, like the screen behind it
+        com.umar.tailly.ui.common.ScreenPrivacy.match(requireActivity().window, dialog?.window)
         dialog?.window?.let { w ->
             w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
             WindowCompat.setDecorFitsSystemWindows(w, false)

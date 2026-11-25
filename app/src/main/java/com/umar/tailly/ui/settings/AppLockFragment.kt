@@ -12,8 +12,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
- * Settings · App lock (on) (361:22154). Turning it off saves at once; turning it on again goes through
- * PIN setup (auth area). Fingerprint unlock and Change PIN.
+ * Settings · App lock (on) (361:22154). Turning it on goes through PIN setup (auth area).
+ * Turning it off, and Change PIN, ask for the current PIN first. Fingerprint unlock.
  */
 class AppLockFragment : Fragment(R.layout.settings_app_lock) {
 
@@ -30,7 +30,9 @@ class AppLockFragment : Fragment(R.layout.settings_app_lock) {
                 binding.lock.show(false)
                 if (!SettingsUi.openAppLockSetup(this)) settingsSnackbar(getString(R.string.settings_app_lock_unavailable))
             } else {
-                viewLifecycleOwner.lifecycleScope.launch { store.setAppLockEnabled(false) }
+                // Stays on until the current PIN is typed: one tap must not remove the lock
+                binding.lock.show(true)
+                if (!SettingsUi.openAppLockSetup(this, turnOff = true)) settingsSnackbar(getString(R.string.settings_app_lock_unavailable))
             }
         }
         binding.fingerprint.bind(getString(R.string.settings_unlock_fingerprint)) { on ->

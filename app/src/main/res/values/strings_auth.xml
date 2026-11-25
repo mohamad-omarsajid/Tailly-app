@@ -108,6 +108,10 @@
     <!-- App lock setup (194:6562, 253:11394) and Forgot PIN reset (281:16668, 281:16731) -->
     <string name="auth_app_lock_top">App lock</string>
     <string name="auth_reset_top">Reset PIN</string>
+    <string name="auth_pin_current_title">Enter your current PIN</string>
+    <string name="auth_pin_current_body_change">Confirm it\'s you before choosing a new PIN.</string>
+    <string name="auth_pin_current_body_off">Confirm it\'s you before turning App lock off.</string>
+    <string name="auth_pin_current_wait">Too many wrong tries. Wait a while, then try again.</string>
     <string name="auth_pin_create_title">Create a 4-digit PIN</string>
     <string name="auth_pin_create_body">You\'ll enter it when Tailly opens. If you forget it, your phone\'s own screen lock lets you set a new one. No data is lost.</string>
     <string name="auth_pin_again_title">Type the PIN again</string>

@@ -100,4 +100,28 @@ class SecurityRulesTest {
         assertFalse(InputRules.isValidPin("123"))
         assertFalse(InputRules.isValidPin("12a4"))
     }
+
+    // ---------- The wrong-PIN wait can't be skipped ----------
+
+    private val minute = 60_000L
+
+    @Test
+    fun theWaitRunsDownAsTimePasses() {
+        // 15 minute wait that started when the phone had been on for 100 minutes
+        assertEquals(15 * minute, PinAttemptPolicy.remainingWaitMillis(15 * minute, startedElapsed = 100 * minute, nowElapsed = 100 * minute))
+        assertEquals(5 * minute, PinAttemptPolicy.remainingWaitMillis(15 * minute, startedElapsed = 100 * minute, nowElapsed = 110 * minute))
+        assertEquals(0L, PinAttemptPolicy.remainingWaitMillis(15 * minute, startedElapsed = 100 * minute, nowElapsed = 115 * minute))
+        assertEquals(0L, PinAttemptPolicy.remainingWaitMillis(15 * minute, startedElapsed = 100 * minute, nowElapsed = 999 * minute))
+    }
+
+    @Test
+    fun restartingThePhoneStartsTheWaitAgain() {
+        // After a restart the "time since switched on" counter is back near zero: less than when the wait began
+        assertEquals(15 * minute, PinAttemptPolicy.remainingWaitMillis(15 * minute, startedElapsed = 100 * minute, nowElapsed = 1 * minute))
+    }
+
+    @Test
+    fun noWaitMeansNoWait() {
+        assertEquals(0L, PinAttemptPolicy.remainingWaitMillis(0, startedElapsed = 100 * minute, nowElapsed = 1 * minute))
+    }
 }
