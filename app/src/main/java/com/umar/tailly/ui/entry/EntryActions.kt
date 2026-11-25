@@ -109,7 +109,7 @@ object EntryActions {
                 }
             }
             EntryUi.snackbar(activity, activity.getString(R.string.entry_deleted), anchor) {
-                activity.lifecycleScope.launch { runCatching { undo() } }
+                EntryUi.runUndo(activity, undo)
             }
         }
     }

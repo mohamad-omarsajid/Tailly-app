@@ -1,5 +1,10 @@
 package com.umar.tailly.ui.entry
 
+import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
+import com.umar.tailly.data.people.OverpaymentException
+import com.umar.tailly.data.money.InvalidEntryException
+import com.umar.tailly.data.money.EntryProblem
 import android.content.Context
 import android.view.Gravity
 import android.view.View
@@ -131,6 +136,42 @@ internal object EntryUi {
                 else -> R.string.entry_settled
             },
         )
+    }
+
+    /**
+     * Why a save was refused, in words for the person using the app.
+     * The exception's own message is for developers ("Only 500000 paisa is still owed") and is never shown.
+     */
+    fun errorText(ctx: Context, error: Throwable): String = when (error) {
+        is OverpaymentException -> ctx.getString(R.string.entry_helper_too_much, MoneyFormat.money(error.outstandingPaisa))
+        is InvalidEntryException -> ctx.getString(
+            when (error.problems.firstOrNull()) {
+                EntryProblem.AMOUNT_NOT_POSITIVE -> R.string.entry_error_amount
+                EntryProblem.AMOUNT_TOO_LARGE -> R.string.entry_helper_too_large
+                EntryProblem.CATEGORY_MISSING -> R.string.entry_error_category
+                EntryProblem.PERSON_MISSING -> R.string.entry_error_person
+                EntryProblem.DEBT_MISSING -> R.string.entry_error_debt
+                EntryProblem.TRANSFER_TARGET_INVALID -> R.string.entry_error_transfer
+                null -> R.string.entry_error_generic
+            },
+        )
+        else -> ctx.getString(R.string.entry_error_generic)
+    }
+
+    /**
+     * Runs an Undo. If it fails, says so: a silent failure would leave the user believing
+     * the entry was taken back when it wasn't.
+     */
+    fun runUndo(activity: FragmentActivity, undo: suspend () -> Unit) {
+        activity.lifecycleScope.launch {
+            try {
+                undo()
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e // the screen is closing: not an error to report
+            } catch (e: Exception) {
+                snackbar(activity, activity.getString(R.string.entry_undo_failed), onUndo = null)
+            }
+        }
     }
 
     /**

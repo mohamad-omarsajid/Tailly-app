@@ -104,7 +104,13 @@
     <string name="entry_saved">%1$s saved.</string>
     <string name="entry_changes_saved">Changes saved.</string>
     <string name="entry_deleted">Entry deleted.</string>
-    <string name="entry_not_saved">Couldn\'t save: %1$s</string>
+    <string name="entry_error_generic">Couldn\'t save that. Nothing was changed.</string>
+    <string name="entry_error_amount">Type an amount above zero.</string>
+    <string name="entry_error_category">Pick a category first.</string>
+    <string name="entry_error_person">Pick a person first.</string>
+    <string name="entry_error_debt">Pick the loan this repayment is for.</string>
+    <string name="entry_error_transfer">Pick a different account to move the money to.</string>
+    <string name="entry_undo_failed">Couldn\'t undo that. Open the entry and change it by hand.</string>
 
     <!-- Entry detail -->
     <string name="entry_detail_title">Entry</string>
