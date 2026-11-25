@@ -87,6 +87,9 @@ class ProfileStore(context: Context) {
         val CHECK_DAY = intPreferencesKey("balance_check_day_of_month")
         val LAST_BACKUP_MILLIS = longPreferencesKey("last_backup_millis")
         val LAST_BACKUP_PLACE = stringPreferencesKey("last_backup_place")
+        val BACKUP_FOLDER = stringPreferencesKey("backup_folder_uri")
+        val AUTO_BACKUP = booleanPreferencesKey("auto_backup_enabled")
+        val LAST_AUTO_BACKUP_DAY = longPreferencesKey("last_auto_backup_day")
         val AVATAR_URI = stringPreferencesKey("avatar_uri")
     }
 
@@ -130,6 +133,18 @@ class ProfileStore(context: Context) {
 
     val lastBackupMillis: Flow<Long?> = dataStore.data.map { it[SettingKeys.LAST_BACKUP_MILLIS] }
     val lastBackupPlace: Flow<String?> = dataStore.data.map { it[SettingKeys.LAST_BACKUP_PLACE] }
+    /** The folder daily backups are saved in (a tree Uri as text), or null until the user picks one. */
+    val backupFolder: Flow<String?> = dataStore.data.map { it[SettingKeys.BACKUP_FOLDER] }
+    suspend fun setBackupFolder(uri: String?) = put(SettingKeys.BACKUP_FOLDER, uri)
+
+    /** "Back up every day". On by default; it only does anything once a folder is picked. */
+    val autoBackup: Flow<Boolean> = flag(SettingKeys.AUTO_BACKUP, true)
+    suspend fun setAutoBackup(on: Boolean) = put(SettingKeys.AUTO_BACKUP, on)
+
+    /** The day of the last automatic backup (days since 1970), so it runs once a day and no more. */
+    val lastAutoBackupDay: Flow<Long?> = dataStore.data.map { it[SettingKeys.LAST_AUTO_BACKUP_DAY] }
+    suspend fun setLastAutoBackupDay(epochDay: Long) = put(SettingKeys.LAST_AUTO_BACKUP_DAY, epochDay)
+
     suspend fun setLastBackup(millis: Long, place: String) {
         dataStore.edit { it[SettingKeys.LAST_BACKUP_MILLIS] = millis; it[SettingKeys.LAST_BACKUP_PLACE] = place }
     }

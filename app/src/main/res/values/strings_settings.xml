@@ -101,12 +101,19 @@
     <!-- Backup and restore -->
     <string name="settings_backup">Backup</string>
     <string name="settings_last_backup">Last backup</string>
-    <string name="settings_saved_to">Saved to</string>
+    <string name="settings_saved_to">Backup folder</string>
+    <string name="settings_choose_folder">Choose a folder</string>
+    <string name="settings_backup_daily">Back up every day</string>
+    <string name="settings_save_copy">Save a copy somewhere else</string>
+    <string name="settings_pick_folder_title">Where should backups be kept?</string>
+    <string name="settings_pick_folder_body">Pick a folder once. Tailly then saves a backup there every day by itself and keeps the last %1$d. Nothing is sent anywhere: the folder is on your phone.</string>
+    <string name="settings_pick_folder_action">Choose a folder</string>
+    <string name="settings_folder_lost">Tailly can no longer save in that folder. Choose it again.</string>
     <string name="settings_never">Never</string>
     <string name="settings_today_at">Today, %1$s</string>
     <string name="settings_back_up_now">Back up now</string>
     <string name="settings_try_again">Try again</string>
-    <string name="settings_backup_note">Saves one file with everything: entries, accounts, people and tasks. Pick any folder, including Google Drive.</string>
+    <string name="settings_backup_note">One file with everything: entries, accounts, people and tasks. With a folder chosen, Tailly saves a new one every day (around 2 AM, or the next time you open the app) and keeps the last 7.</string>
     <string name="settings_restore">Restore</string>
     <string name="settings_restore_confirm_title">Restore this backup?</string>
     <string name="settings_restore_confirm_body">Everything on this phone is replaced with %1$s. A copy of your current data is saved first.</string>

@@ -317,6 +317,8 @@ class ReminderBootReceiver : BroadcastReceiver() {
             try {
                 runCatching { Reminders.rescheduleAll(context) }
                 runCatching { Widgets.update(context) }
+                // Alarms are forgotten on a restart: set the daily backup alarm again too
+                runCatching { BackupAlarm.schedule(context) }
             } finally { pending.finish() }
         }
     }

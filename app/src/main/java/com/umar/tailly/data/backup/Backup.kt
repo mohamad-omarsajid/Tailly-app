@@ -227,6 +227,9 @@ object Backup {
         return true
     }
 
+    /** Everything on the phone right now, as the text of a backup file (AutoBackup writes it into the folder). */
+    internal suspend fun snapshotText(context: Context): String = snapshot(context).toString()
+
     /** Everything on the phone right now, as the backup JSON. */
     private suspend fun snapshot(context: Context): JSONObject =
         BackupJson.toJson(currentData(context), dbVersion = DB_VERSION, createdAt = System.currentTimeMillis())

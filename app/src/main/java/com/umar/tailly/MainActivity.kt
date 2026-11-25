@@ -130,6 +130,12 @@ class MainActivity : AppCompatActivity() {
         // Keep home-screen widgets and scheduled reminders in step with whatever changed
         com.umar.tailly.widget.Widgets.refresh(this)
         com.umar.tailly.notify.Reminders.rescheduleAllAsync(this)
+        // Leaving the app is a good moment for today's automatic backup, if it hasn't happened yet.
+        // App-wide scope: it finishes even though this screen is going away.
+        val appContext = applicationContext
+        androidx.lifecycle.ProcessLifecycleOwner.get().lifecycleScope.launch {
+            runCatching { com.umar.tailly.data.backup.AutoBackup.runIfDue(appContext) }
+        }
     }
 
     /** Opened from a widget or a reminder: go where it points (after the lock, never around it). */
@@ -245,6 +251,7 @@ class MainActivity : AppCompatActivity() {
         // App start: bring the home-screen widgets and the reminder alarms up to date (cheap, one-shot)
         com.umar.tailly.widget.Widgets.refresh(applicationContext)
         com.umar.tailly.notify.Reminders.rescheduleAllAsync(applicationContext)
+        com.umar.tailly.notify.BackupAlarm.schedule(applicationContext)
 
         // The round mic beside the tabs: listens right where you are (Home, Money or Tasks); what it heard
         // opens its sheets on that same screen

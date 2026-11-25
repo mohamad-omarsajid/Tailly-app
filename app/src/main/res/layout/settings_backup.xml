@@ -41,6 +41,14 @@
             android:layout_width="match_parent"
             android:layout_height="48dp" />
 
+        <!-- Once a folder is picked, Tailly saves there by itself every day -->
+        <include
+            android:id="@+id/daily"
+            layout="@layout/settings_switch_card"
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp" />
+
         <include
             android:id="@+id/error"
             layout="@layout/settings_alert"
@@ -59,6 +67,12 @@
             style="@style/Tailly.Settings.Note"
             android:layout_marginTop="16dp"
             android:text="@string/settings_backup_note" />
+
+        <TextView
+            android:id="@+id/saveCopy"
+            style="@style/Tailly.Settings.Button.Secondary"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_save_copy" />
 
         <TextView
             style="@style/Tailly.Settings.GroupTitle"
