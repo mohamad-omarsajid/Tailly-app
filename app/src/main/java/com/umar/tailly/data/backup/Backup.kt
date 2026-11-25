@@ -9,6 +9,7 @@ import com.umar.tailly.data.local.AccountColour
 import com.umar.tailly.data.local.AccountType
 import com.umar.tailly.data.local.AppDatabase
 import com.umar.tailly.data.local.Category
+import com.umar.tailly.data.local.DB_VERSION
 import com.umar.tailly.data.local.CategoryKind
 import com.umar.tailly.data.local.Debt
 import com.umar.tailly.data.local.DebtDirection
@@ -22,6 +23,7 @@ import com.umar.tailly.data.local.Task
 import com.umar.tailly.data.local.TaskList
 import com.umar.tailly.data.profile.ProfileStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -42,10 +44,11 @@ sealed interface RestoreResult {
  * One file with everything: entries, accounts, people, debts, tasks, categories and settings.
  * The API is FIXED (first launch and settings both call it). Owned by the Settings area, which implements it.
  *
- * The file is JSON: { "format": "tailly-backup", "version": 1, "dbVersion": 5, "createdAt": ..., "settings": {...},
+ * The file is JSON: { "format": "tailly-backup", "version": 1, "dbVersion": 6, "createdAt": ..., "settings": {...},
  * "accounts": [...], "categories": [...], "people": [...], "debts": [...], "installments": [...],
  * "entries": [...], "taskLists": [...], "tasks": [...] }. Row IDs are kept, so links between rows survive.
- * Missing keys get defaults, so files from older versions still load.
+ * A missing COLUMN gets its default, so files from older versions still load.
+ * A missing accounts list, or a file with no rows at all, is refused: restoring it would only wipe the phone.
  */
 object Backup {
 
@@ -59,7 +62,7 @@ object Backup {
     fun suggestedCsvName(): String = "Tailly entries ${LocalDate.now()}.csv"
 
     /** Writes a backup to [uri] (from ACTION_CREATE_DOCUMENT). Returns true when saved. */
-    suspend fun write(context: Context, uri: Uri): Boolean = withContext(Dispatchers.IO) {
+    suspend fun write(context: Context, uri: Uri): Boolean = withContext(Dispatchers.IO + NonCancellable) {
         try {
             val text = snapshot(context).toString()
             writeText(context, uri, text)
@@ -68,46 +71,95 @@ object Backup {
         }
     }
 
+    /** Biggest file restore will read. A real backup is far smaller; a video picked by mistake is not. */
+    private const val MAX_BACKUP_BYTES = 50L * 1024 * 1024
+
     /** Replaces this phone's data with the backup at [uri] (from ACTION_OPEN_DOCUMENT). */
     suspend fun restore(context: Context, uri: Uri): RestoreResult = withContext(Dispatchers.IO) {
-        // 1. Read and check the whole file before touching anything.
+        // Read the whole file before touching anything.
         val text = try {
-            context.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
+            context.contentResolver.openInputStream(uri)?.use { readLimited(it) }
         } catch (e: Exception) {
             null
-        } ?: return@withContext RestoreResult.Failed("Couldn't read the file")
+        } ?: return@withContext RestoreResult.Failed("The file couldn't be read, or it is too large to be a backup.")
+        restoreText(context, text)
+    }
 
-        val data = when (val parsed = BackupJson.parse(text)) {
-            is BackupJson.Parsed.Ok -> parsed.data
-            BackupJson.Parsed.NotTailly -> return@withContext RestoreResult.NotATaillyBackup
-            is BackupJson.Parsed.TooNew -> return@withContext RestoreResult.Failed("Made by a newer version of Tailly")
-        }
+    /**
+     * The copy Tailly saved just before the last restore, or null when there has never been one.
+     * It lives in the app's own storage; [restoreSafetyCopy] is how the user gets it back.
+     */
+    fun lastSafetyCopy(context: Context): File? =
+        safetyDir(context).listFiles()?.maxByOrNull { it.lastModified() }
 
-        // 2. Safety copy of what's on the phone now. No copy, no restore.
-        try {
-            val dir = File(context.filesDir, "backups").apply { mkdirs() }
-            File(dir, "before-restore-${System.currentTimeMillis()}.tailly").writeText(snapshot(context).toString())
-            // Keep the five newest safety copies
-            dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(5)?.forEach { it.delete() }
+    /** Undoes the last restore: puts back the data that was on the phone before it. */
+    suspend fun restoreSafetyCopy(context: Context): RestoreResult = withContext(Dispatchers.IO) {
+        val file = lastSafetyCopy(context)
+            ?: return@withContext RestoreResult.Failed("There is no earlier copy to go back to.")
+        val text = try {
+            file.readText()
         } catch (e: Exception) {
-            return@withContext RestoreResult.Failed("Couldn't save a copy of the current data")
+            return@withContext RestoreResult.Failed("The earlier copy couldn't be read.")
+        }
+        restoreText(context, text)
+    }
+
+    /**
+     * The restore itself. NonCancellable: once it starts it always finishes, even if the screen that
+     * asked for it is rotated or closed, so the phone is never left half restored.
+     */
+    private suspend fun restoreText(context: Context, text: String): RestoreResult =
+        withContext(Dispatchers.IO + NonCancellable) {
+            // 1. Check the file. Nothing on the phone has been touched yet.
+            val data = when (val parsed = BackupJson.parse(text)) {
+                is BackupJson.Parsed.Ok -> parsed.data
+                BackupJson.Parsed.NotTailly -> return@withContext RestoreResult.NotATaillyBackup
+                BackupJson.Parsed.Empty -> return@withContext RestoreResult.Failed("This backup has nothing in it.")
+                is BackupJson.Parsed.TooNew ->
+                    return@withContext RestoreResult.Failed("It was made by a newer version of Tailly. Update the app first.")
+            }
+
+            // 2. Safety copy of what's on the phone now. No copy, no restore.
+            try {
+                val dir = safetyDir(context).apply { mkdirs() }
+                File(dir, "before-restore-${System.currentTimeMillis()}.tailly").writeText(snapshot(context).toString())
+                // Keep the five newest safety copies
+                dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(5)?.forEach { it.delete() }
+            } catch (e: Exception) {
+                return@withContext RestoreResult.Failed("A copy of your current data couldn't be saved, so nothing was changed.")
+            }
+
+            // 3. Replace everything in one transaction: all or nothing.
+            val db = context.app.database
+            try {
+                db.withTransaction { replaceAll(db, data) }
+            } catch (e: Exception) {
+                // The transaction rolled back: the phone still has exactly what it had before.
+                return@withContext RestoreResult.Failed("Something in the file doesn't fit together, so nothing was changed.")
+            }
+
+            // 4. Settings last (DataStore, not part of the database transaction).
+            try {
+                applySettings(context.app.profileStore, data.settings)
+            } catch (_: Exception) {
+                // Data is restored; a setting that didn't apply keeps its current value.
+            }
+            RestoreResult.Restored
         }
 
-        // 3. Replace everything in one transaction: all or nothing.
-        val db = context.app.database
-        try {
-            db.withTransaction { replaceAll(db, data) }
-        } catch (e: Exception) {
-            return@withContext RestoreResult.Failed(e.message ?: "Restore failed")
-        }
+    private fun safetyDir(context: Context) = File(context.filesDir, "backups")
 
-        // 4. Settings last (DataStore, not part of the database transaction).
-        try {
-            applySettings(context.app.profileStore, data.settings)
-        } catch (_: Exception) {
-            // Data is restored; a setting that didn't apply keeps its current value.
+    /** Reads a stream as text, or returns null as soon as it is bigger than [MAX_BACKUP_BYTES]. */
+    private fun readLimited(stream: java.io.InputStream): String? {
+        val out = java.io.ByteArrayOutputStream()
+        val chunk = ByteArray(64 * 1024)
+        while (true) {
+            val read = stream.read(chunk)
+            if (read < 0) break
+            out.write(chunk, 0, read)
+            if (out.size() > MAX_BACKUP_BYTES) return null
         }
-        RestoreResult.Restored
+        return out.toString(Charsets.UTF_8.name())
     }
 
     /** Figma "Export CSV": every entry as a CSV for Excel / Google Sheets. Returns true when saved. */
@@ -186,7 +238,6 @@ object Backup {
         return BackupJson.toJson(data, dbVersion = DB_VERSION, createdAt = System.currentTimeMillis())
     }
 
-    private const val DB_VERSION = 6
 
     private suspend fun replaceAll(db: AppDatabase, data: BackupData) {
         val sql = db.openHelper.writableDatabase
@@ -261,7 +312,12 @@ data class BackupData(
     val entries: List<Entry>,
     val taskLists: List<TaskList>,
     val tasks: List<Task>,
-)
+) {
+    /** No rows in any table. */
+    val isEmpty: Boolean
+        get() = accounts.isEmpty() && categories.isEmpty() && people.isEmpty() && debts.isEmpty() &&
+            installments.isEmpty() && entries.isEmpty() && taskLists.isEmpty() && tasks.isEmpty()
+}
 
 /** JSON <-> rows. No Android context needed. */
 object BackupJson {
@@ -269,6 +325,8 @@ object BackupJson {
     sealed interface Parsed {
         data class Ok(val data: BackupData) : Parsed
         data object NotTailly : Parsed
+        /** A Tailly file with no accounts list or no rows at all: restoring it would only delete everything. */
+        data object Empty : Parsed
         data class TooNew(val version: Int) : Parsed
     }
 
@@ -298,8 +356,13 @@ object BackupJson {
         if (root.optString("format") != Backup.FORMAT) return Parsed.NotTailly
         val version = root.optInt("version", 1)
         if (version > Backup.VERSION) return Parsed.TooNew(version)
+        // Made with a newer database design than this app knows: it may hold columns we would silently drop
+        val dbVersion = root.optInt("dbVersion", 1)
+        if (dbVersion > DB_VERSION) return Parsed.TooNew(dbVersion)
+        // Every real backup has an accounts list. Without it, restore would delete everything and add nothing.
+        if (root.optJSONArray("accounts") == null) return Parsed.Empty
         return try {
-            Parsed.Ok(
+            val data =
                 BackupData(
                     settings = readSettings(root.optJSONObject("settings") ?: JSONObject()),
                     accounts = root.list("accounts", ::readAccount),
@@ -310,8 +373,8 @@ object BackupJson {
                     entries = root.list("entries", ::readEntry),
                     taskLists = root.list("taskLists", ::readTaskList),
                     tasks = root.list("tasks", ::readTask),
-                ),
-            )
+                )
+            if (data.isEmpty) Parsed.Empty else Parsed.Ok(data)
         } catch (e: Exception) {
             // Right format name but broken rows: still not something we can restore
             Parsed.NotTailly
