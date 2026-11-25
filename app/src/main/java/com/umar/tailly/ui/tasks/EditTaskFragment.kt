@@ -86,7 +86,7 @@ class EditTaskFragment : Fragment(R.layout.tasks_edit_task) {
         val taskId = requireArguments().getLong("taskId", -1L)
         val app = requireContext().app
         viewLifecycleOwner.lifecycleScope.launch {
-            val t = app.database.taskDao().get(taskId)
+            val t = app.taskRepository.get(taskId)
             if (t == null) { findNavController().navigateUp(); return@launch }
             original = t
             if (draft == null) {
@@ -208,10 +208,10 @@ class EditTaskFragment : Fragment(R.layout.tasks_edit_task) {
         // Names need the database
         val app = ctx.app
         viewLifecycleOwner.lifecycleScope.launch {
-            val list = app.database.taskDao().observeAllLists().first().firstOrNull { it.id == t.listId }
-            val category = t.categoryId?.let { app.database.categoryDao().get(it) }
-            val account = t.accountId?.let { app.database.accountDao().get(it) }
-            val person = t.personId?.let { app.database.personDao().get(it) }
+            val list = app.taskRepository.allLists.first().firstOrNull { it.id == t.listId }
+            val category = t.categoryId?.let { app.moneyRepository.category(it) }
+            val account = t.accountId?.let { app.moneyRepository.account(it) }
+            val person = t.personId?.let { app.peopleRepository.person(it) }
             val binding = _b ?: return@launch
             binding.rowList.rowValue.text = list?.name ?: none
             binding.rowCategory.rowValue.text = category?.name ?: none
@@ -267,13 +267,9 @@ class EditTaskFragment : Fragment(R.layout.tasks_edit_task) {
         }
         val saved = t.copy(title = title, notes = b.editNotes.text.toString().trim().take(200))
         val app = requireContext().app
-        val moved = original?.listId != saved.listId
         viewLifecycleOwner.lifecycleScope.launch {
+            // Moving it to another list takes its subtasks along (the repository does both together)
             app.taskRepository.updateTask(saved)
-            if (moved) {
-                val subs = app.taskRepository.allTasks.first().filter { it.parentId == saved.id }
-                if (subs.isNotEmpty()) app.database.taskDao().updateAll(subs.map { it.copy(listId = saved.listId) })
-            }
             findNavController().navigateUp()
         }
     }
@@ -285,14 +281,10 @@ class EditTaskFragment : Fragment(R.layout.tasks_edit_task) {
         val activity = requireActivity()
         val message = getString(R.string.tasks_deleted, t.title)
         viewLifecycleOwner.lifecycleScope.launch {
-            val subs = app.taskRepository.allTasks.first().filter { it.parentId == t.id }
+            val subs = app.taskRepository.subtasksOf(t.id)
             app.taskRepository.deleteTask(t)
             findNavController().navigateUp()
-            TaskSnack.show(activity, message) {
-                val dao = app.database.taskDao()
-                dao.insert(t)
-                subs.forEach { dao.insert(it) }
-            }
+            TaskSnack.show(activity, message) { app.taskRepository.restoreDeleted(t, subs) }
         }
     }
 }

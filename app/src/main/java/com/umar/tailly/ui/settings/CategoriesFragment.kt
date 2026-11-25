@@ -6,7 +6,6 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
-import androidx.core.content.ContextCompat
 import androidx.core.os.bundleOf
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -64,9 +63,9 @@ class CategoriesFragment : Fragment(R.layout.settings_categories) {
         setUpList(binding.quickList, quick)
         setUpList(binding.moreList, more)
 
-        val dao = requireContext().app.database.categoryDao()
+        val repo = requireContext().app.moneyRepository
         collectWhileStarted(kind) { showSegments(it) }
-        collectWhileStarted(kind.flatMapLatest { dao.observe(it) }) { list ->
+        collectWhileStarted(kind.flatMapLatest { repo.categories(it) }) { list ->
             quick.submit(list.filter { it.showInQuickAdd })
             more.submit(list.filterNot { it.showInQuickAdd })
             binding.quickCard.isVisible = quick.items.isNotEmpty()
@@ -114,23 +113,21 @@ class CategoriesFragment : Fragment(R.layout.settings_categories) {
     /** Quick ones first, then More, each in the order on screen. */
     private fun saveOrder() {
         val ordered = quick.items + more.items
-        val dao = requireContext().app.database.categoryDao()
-        viewLifecycleOwner.lifecycleScope.launch {
-            ordered.forEachIndexed { index, c -> if (c.sortOrder != index) dao.update(c.copy(sortOrder = index)) }
-        }
+        val repo = requireContext().app.moneyRepository
+        viewLifecycleOwner.lifecycleScope.launch { repo.saveCategoryOrder(ordered) }
     }
 
     private fun setQuick(category: Category, on: Boolean) {
-        val dao = requireContext().app.database.categoryDao()
+        val repo = requireContext().app.moneyRepository
         viewLifecycleOwner.lifecycleScope.launch {
             // Home has room for  spending tiles (plus "More"): a 5th would be on but never shown
-            val quickNow = dao.observe(category.kind).first().count { it.showInQuickAdd && it.id != category.id }
+            val quickNow = repo.categories(category.kind).first().count { it.showInQuickAdd && it.id != category.id }
             if (on && category.kind == CategoryKind.EXPENSE && quickNow >= QUICK_LIMIT) {
                 quick.notifyDataSetChanged(); more.notifyDataSetChanged() // flip the switch back
                 settingsSnackbar(getString(R.string.settings_quick_full, QUICK_LIMIT))
                 return@launch
             }
-            dao.update(category.copy(showInQuickAdd = on))
+            repo.updateCategory(category.copy(showInQuickAdd = on))
         }
     }
 

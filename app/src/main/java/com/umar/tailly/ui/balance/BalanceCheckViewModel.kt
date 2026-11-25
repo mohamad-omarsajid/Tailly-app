@@ -8,7 +8,6 @@ import com.umar.tailly.data.local.Entry
 import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.data.money.AccountBalance
 import com.umar.tailly.data.money.EntryRules
-import com.umar.tailly.data.money.InvalidEntryException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -69,6 +68,9 @@ class BalanceCheckViewModel(private val app: TaillyApp, private val startAccount
     )
 
     private val state = MutableStateFlow(State())
+
+    /** An adjustment is being saved: a second tap must not save another one. */
+    private var adjusting = false
 
     val ui: StateFlow<BalanceCheckUi?> = combine(
         state,
@@ -170,16 +172,21 @@ class BalanceCheckViewModel(private val app: TaillyApp, private val startAccount
             accountId = account.id,
         )
         if (EntryRules.check(entry).isNotEmpty()) { onFailed(); return }
-        confirm(CheckOutcome.Adjusted(diff))
+        if (adjusting) return
+        adjusting = true
+        // The saved adjustment makes the balances agree. That must not also count as "the missing entry was added".
+        state.update { it.copy(awaitingEntry = false) }
         viewModelScope.launch {
-            try {
+            // Save first. Only an adjustment that really saved may mark this account as checked.
+            val saved = try {
                 app.moneyRepository.addEntry(entry)
-            } catch (e: InvalidEntryException) {
-                onFailed()
-            } catch (e: IllegalArgumentException) {
-                // MoneyRepository.addEntry only takes INCOME / EXPENSE / TRANSFER today; adjustments go straight in
-                app.database.entryDao().insert(entry)
+                true
+            } catch (e: Exception) {
+                false
+            } finally {
+                adjusting = false
             }
+            if (saved) confirm(CheckOutcome.Adjusted(diff)) else onFailed()
         }
     }
 
@@ -202,9 +209,6 @@ class BalanceCheckViewModel(private val app: TaillyApp, private val startAccount
                 awaitingEntry = false,
             )
         }
-        viewModelScope.launch {
-            val dao = app.database.accountDao()
-            dao.get(id)?.let { dao.update(it.copy(lastCheckedOn = LocalDate.now())) }
-        }
+        viewModelScope.launch { app.moneyRepository.markAccountChecked(id, LocalDate.now()) }
     }
 }

@@ -99,7 +99,7 @@ class NewPersonSheet : DialogFragment() {
         val nav = findNavController()
         val fromSheet = nav.previousBackStackEntry?.destination is FloatingWindow
         lifecycleScope.launch {
-            val id = OpeningBalances(app.database).addPerson(r.name, r.phone, r.opening, r.amountPaisa)
+            val id = app.peopleRepository.addPersonWithOpening(r.name, r.phone, r.opening, r.amountPaisa)
             if (fromSheet) {
                 nav.previousBackStackEntry?.savedStateHandle?.set("newPersonId", id)
                 nav.navigateUp()

@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
-import androidx.room.withTransaction
 
 /** An account typed on "Your accounts", not saved until "Start using Tailly". */
 data class AccountDraft(
@@ -110,42 +109,19 @@ class SetupViewModel : ViewModel() {
         app.profileStore.createProfile(name)
     }
 
+    /** Turns the drafts into account rows and lets the repository save them (it reuses the starter rows). */
     private suspend fun saveAccounts(app: TaillyApp) {
-        val db = app.database
-        val dao = db.accountDao()
-        db.withTransaction {
-            // Only the database's untouched starting rows ("Cash", "Bank": no money, no entries) may be reused or removed
-            val starters = dao.getActive()
-                .filter { it.name in STARTER_NAMES && it.id !in savedIds.values && it.openingBalancePaisa == 0L && dao.entryCount(it.id) == 0 }
-                .toMutableList()
-            val colours = AccountColour.entries
-            _drafts.value.forEachIndexed { index, draft ->
-                val colour = colours[(index + 2) % colours.size] // ORANGE first, then TEAL, PURPLE, RED
-                val fields = { a: Account ->
-                    a.copy(
-                        name = draft.name, type = draft.type, openingBalancePaisa = draft.openingPaisa, icon = draft.icon,
-                        usedFor = draft.usedFor, note = draft.note, colour = colour,
-                        mobileNumber = draft.mobileNumber, accountNumber = draft.accountNumber, iban = draft.iban,
-                    )
-                }
-                val already = savedIds[index]?.let { dao.get(it) }
-                val reuse = already ?: starters.firstOrNull { it.type == draft.type }?.also { starters.remove(it) }
-                if (reuse != null) {
-                    dao.update(fields(reuse))
-                    savedIds[index] = reuse.id
-                } else {
-                    savedIds[index] = dao.insert(fields(Account(name = draft.name, type = draft.type)))
-                }
-            }
-            // The starting rows the user didn't use go away (money tasks can't point at them yet, but unlink anyway).
-            // Only the accounts the user added are left. With none added, one Cash account stays, since every
-            // entry needs an account to come from.
-            val unused = if (_drafts.value.isNotEmpty()) starters else starters.filter { it.type != AccountType.CASH }
-            unused.forEach { db.taskDao().clearAccount(it.id); dao.delete(it) }
+        val colours = AccountColour.entries
+        val wanted = _drafts.value.mapIndexed { index, draft ->
+            Account(
+                name = draft.name, type = draft.type, openingBalancePaisa = draft.openingPaisa, icon = draft.icon,
+                usedFor = draft.usedFor, note = draft.note,
+                colour = colours[(index + 2) % colours.size], // ORANGE first, then TEAL, PURPLE, RED
+                mobileNumber = draft.mobileNumber, accountNumber = draft.accountNumber, iban = draft.iban,
+            )
         }
-    }
-
-    private companion object {
-        val STARTER_NAMES = setOf("Cash", "Bank")
+        val ids = app.moneyRepository.saveSetupAccounts(wanted, savedIds)
+        savedIds.clear()
+        savedIds.putAll(ids)
     }
 }

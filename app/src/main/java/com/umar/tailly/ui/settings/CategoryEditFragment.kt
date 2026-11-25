@@ -59,10 +59,10 @@ class CategoryEditFragment : Fragment(R.layout.settings_category_edit) {
             drawIcons()
         } else {
             viewLifecycleOwner.lifecycleScope.launch {
-                val dao = requireContext().app.database.categoryDao()
-                val c = dao.get(categoryId) ?: run { findNavController().navigateUp(); return@launch }
+                val repo = requireContext().app.moneyRepository
+                val c = repo.category(categoryId) ?: run { findNavController().navigateUp(); return@launch }
                 category = c
-                entryCount = dao.entryCount(c.id)
+                entryCount = repo.entryCountOfCategory(c.id)
                 if (savedInstanceState == null) {
                     binding.nameField.setText(c.name)
                     binding.quickSwitch.show(c.showInQuickAdd)
@@ -136,24 +136,24 @@ class CategoryEditFragment : Fragment(R.layout.settings_category_edit) {
             return
         }
         val quick = binding.quickSwitch.switchToggle.isChecked
-        val dao = requireContext().app.database.categoryDao()
+        val repo = requireContext().app.moneyRepository
         viewLifecycleOwner.lifecycleScope.launch {
             val existing = category
-            val clash = dao.findByName(name, existing?.kind ?: kind)
+            val clash = repo.findCategory(name, existing?.kind ?: kind)
             if (clash != null && clash.id != existing?.id && !clash.isArchived) {
                 settingsSnackbar(getString(R.string.settings_name_taken))
                 return@launch
             }
             val k = existing?.kind ?: kind
-            val othersQuick = dao.observe(k).first().count { it.showInQuickAdd && it.id != existing?.id }
+            val othersQuick = repo.categories(k).first().count { it.showInQuickAdd && it.id != existing?.id }
             if (quick && k == CategoryKind.EXPENSE && othersQuick >= QUICK_LIMIT && existing?.showInQuickAdd != true) {
                 settingsSnackbar(getString(R.string.settings_quick_full, QUICK_LIMIT))
                 return@launch
             }
             if (existing == null) {
-                dao.insert(Category(name = name, kind = kind, sortOrder = Int.MAX_VALUE / 2, icon = selectedIcon, showInQuickAdd = quick))
+                repo.addCategory(Category(name = name, kind = kind, sortOrder = Int.MAX_VALUE / 2, icon = selectedIcon, showInQuickAdd = quick))
             } else {
-                dao.update(existing.copy(name = name, icon = selectedIcon, showInQuickAdd = quick))
+                repo.updateCategory(existing.copy(name = name, icon = selectedIcon, showInQuickAdd = quick))
             }
             findNavController().navigateUp()
         }
@@ -162,10 +162,9 @@ class CategoryEditFragment : Fragment(R.layout.settings_category_edit) {
     private fun archiveOrDelete() {
         val c = category ?: return
         val app = requireContext().app
-        val dao = app.database.categoryDao()
         viewLifecycleOwner.lifecycleScope.launch {
             // Counted again inside the delete: an entry may have been added since the screen opened
-            if (!app.moneyRepository.deleteCategoryIfUnused(c)) dao.update(c.copy(isArchived = true, showInQuickAdd = false))
+            if (!app.moneyRepository.deleteCategoryIfUnused(c)) app.moneyRepository.updateCategory(c.copy(isArchived = true, showInQuickAdd = false))
             findNavController().navigateUp()
         }
     }

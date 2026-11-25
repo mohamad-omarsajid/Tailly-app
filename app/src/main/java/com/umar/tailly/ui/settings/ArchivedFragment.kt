@@ -31,11 +31,11 @@ class ArchivedFragment : Fragment(R.layout.settings_archived) {
         val people = inflater.settingsRow(binding.rows, R.drawable.ic_users, getString(R.string.settings_people)) { open(ArchivedGroup.PEOPLE) }
         val lists = inflater.settingsRow(binding.rows, R.drawable.ic_list_checks, getString(R.string.settings_lists)) { open(ArchivedGroup.LISTS) }
 
-        val db = requireContext().app.database
-        collectWhileStarted(db.accountDao().observeAll().map { l -> l.count { it.isArchived } }) { accounts.setValue(it.toString()) }
-        collectWhileStarted(db.categoryDao().observeAll().map { l -> l.count { it.isArchived } }) { categories.setValue(it.toString()) }
-        collectWhileStarted(db.personDao().observeAll().map { l -> l.count { it.isArchived } }) { people.setValue(it.toString()) }
-        collectWhileStarted(db.taskDao().observeAllLists().map { l -> l.count { it.isArchived } }) { lists.setValue(it.toString()) }
+        val app = requireContext().app
+        collectWhileStarted(app.moneyRepository.allAccounts.map { l -> l.count { it.isArchived } }) { accounts.setValue(it.toString()) }
+        collectWhileStarted(app.moneyRepository.allCategories.map { l -> l.count { it.isArchived } }) { categories.setValue(it.toString()) }
+        collectWhileStarted(app.peopleRepository.allPeople.map { l -> l.count { it.isArchived } }) { people.setValue(it.toString()) }
+        collectWhileStarted(app.taskRepository.allLists.map { l -> l.count { it.isArchived } }) { lists.setValue(it.toString()) }
     }
 }
 

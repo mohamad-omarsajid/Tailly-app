@@ -76,10 +76,10 @@ class EntryDetailFragment : Fragment(R.layout.entry_fragment_detail) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 combine(
-                    app.database.entryDao().observe(entryId),
+                    app.moneyRepository.observeEntry(entryId),
                     app.moneyRepository.allCategories,
-                    app.database.accountDao().observeAll(),
-                    app.database.personDao().observeAll(),
+                    app.moneyRepository.allAccounts,
+                    app.peopleRepository.allPeople,
                 ) { e, cats, accounts, people ->
                     Shown(e, cats.associateBy { it.id }, accounts.associateBy { it.id }, people.associateBy { it.id })
                 }.collect { s -> if (s.entry != null) show(s) else if (!deleting) entry = null }

@@ -186,7 +186,7 @@ object Reminders {
                 if (money && task.dueDate == today) {
                     // "Internet bill is due today · PKR 3,200 from JazzCash. Tick it in Tailly to log it."
                     val amount = MoneyFormat.money(task.amountPaisa!!, hidden)
-                    val account = task.accountId?.let { id -> app.database.accountDao().get(id)?.takeIf { !it.isArchived } }
+                    val account = task.accountId?.let { id -> app.moneyRepository.account(id)?.takeIf { !it.isArchived } }
                     val text = if (account != null) ctx.getString(R.string.notify_money_text, amount, AccountCards.shortName(account.name))
                     else ctx.getString(R.string.notify_money_text_no_account, amount)
                     base(ctx, CHANNEL_MONEY)

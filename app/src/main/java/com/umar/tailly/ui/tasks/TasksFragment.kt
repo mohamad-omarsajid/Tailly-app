@@ -166,8 +166,8 @@ class TasksFragment : Fragment(R.layout.fragment_tasks) {
         order.add(j, order.removeAt(i))
         val changed = order.mapIndexedNotNull { index, t -> if (t.sortOrder != index) t.copy(sortOrder = index) else null }
         if (changed.isEmpty()) return
-        val dao = requireContext().app.database.taskDao()
-        viewLifecycleOwner.lifecycleScope.launch { dao.updateAll(changed) }
+        val repo = requireContext().app.taskRepository
+        viewLifecycleOwner.lifecycleScope.launch { repo.saveOrder(changed) }
     }
 
     /**
@@ -234,9 +234,9 @@ class TasksFragment : Fragment(R.layout.fragment_tasks) {
                 0 -> TaskPickers.textInput(this, getString(R.string.tasks_rename_list), getString(R.string.tasks_list_name), list.name,
                     getString(R.string.tasks_qa_save)) { name -> updateList(list.copy(name = name)) }
                 1 -> {
-                    val dao = requireContext().app.database.taskDao()
+                    val repo = requireContext().app.taskRepository
                     updateList(list.copy(isArchived = true))
-                    TaskSnack.show(requireActivity(), getString(R.string.tasks_list_archived, list.name)) { dao.updateList(list) }
+                    TaskSnack.show(requireActivity(), getString(R.string.tasks_list_archived, list.name)) { repo.updateList(list) }
                 }
                 2 -> confirmDelete(list)
             }
@@ -244,8 +244,8 @@ class TasksFragment : Fragment(R.layout.fragment_tasks) {
     }
 
     private fun updateList(list: TaskList) {
-        val dao = requireContext().app.database.taskDao()
-        viewLifecycleOwner.lifecycleScope.launch { dao.updateList(list) }
+        val repo = requireContext().app.taskRepository
+        viewLifecycleOwner.lifecycleScope.launch { repo.updateList(list) }
     }
 
     private fun confirmDelete(list: TaskList) {
@@ -259,7 +259,7 @@ class TasksFragment : Fragment(R.layout.fragment_tasks) {
                 val activity = requireActivity()
                 viewLifecycleOwner.lifecycleScope.launch {
                     if (current?.selected == list.id) viewModel.select(TasksUi.STARRED)
-                    app.database.taskDao().deleteList(list)
+                    app.taskRepository.deleteList(list)
                     TaskSnack.show(activity, getString(R.string.tasks_list_deleted, list.name))
                 }
             }

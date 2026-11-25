@@ -12,7 +12,6 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.fragment.findNavController
-import androidx.room.withTransaction
 import com.umar.tailly.R
 import com.umar.tailly.app
 import com.umar.tailly.data.local.Entry
@@ -98,23 +97,15 @@ object EntryActions {
      */
     private fun delete(activity: FragmentActivity, entry: Entry, anchor: View? = null) {
         val app = activity.app
-        val db = app.database
         activity.lifecycleScope.launch {
             val undo: suspend () -> Unit = when {
                 (entry.type == EntryType.LENT || entry.type == EntryType.BORROWED) && entry.debtId != null -> {
-                    val details = db.debtDao().getWithDetails(entry.debtId) ?: return@launch
-                    app.peopleRepository.deleteDebt(entry.debtId)
-                    suspend {
-                        db.withTransaction {
-                            db.debtDao().insertDebt(details.debt)
-                            db.debtDao().insertInstallments(details.installments)
-                            details.entries.sortedBy { it.id }.forEach { db.entryDao().insert(it) }
-                        }
-                    }
+                    val details = app.peopleRepository.deleteDebtForUndo(entry.debtId) ?: return@launch
+                    suspend { app.peopleRepository.restoreDebt(details) }
                 }
                 else -> {
                     app.moneyRepository.deleteEntry(entry)
-                    suspend { db.entryDao().insert(entry) } // same id, so links (Entry detail) still work
+                    suspend { app.moneyRepository.restoreEntry(entry) } // same id, so links (Entry detail) still work
                 }
             }
             EntryUi.snackbar(activity, activity.getString(R.string.entry_deleted), anchor) {

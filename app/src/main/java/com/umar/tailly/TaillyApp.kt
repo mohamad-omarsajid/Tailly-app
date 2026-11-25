@@ -1,5 +1,6 @@
 package com.umar.tailly
 
+import com.umar.tailly.data.EntrySaver
 import android.app.Application
 import android.content.Context
 import com.umar.tailly.data.local.AppDatabase
@@ -32,10 +33,17 @@ class TaillyApp : Application() {
     lateinit var profileStore: ProfileStore
         private set
 
+    /**
+     * The database. Screens never use it directly: they go through the repositories below, which are
+     * the only code allowed to read and write tables. (ArchitectureTest fails the build if a screen does.)
+     */
     val database: AppDatabase by lazy { AppDatabase.create(this) }
     val moneyRepository: MoneyRepository by lazy { MoneyRepository(database) }
     val peopleRepository: PeopleRepository by lazy { PeopleRepository(database) }
     val taskRepository: TaskRepository by lazy { TaskRepository(database) }
+
+    /** Saves a new entry of any type (it needs all three repositories, so it gets all three). */
+    val entrySaver: EntrySaver by lazy { EntrySaver(database, moneyRepository, peopleRepository, taskRepository) }
 
     /** Lives as long as the app: keeps MoneyFormat.currency in step with Settings › Currency. */
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

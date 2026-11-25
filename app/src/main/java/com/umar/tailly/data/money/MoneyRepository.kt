@@ -52,6 +52,9 @@ class MoneyRepository(private val db: AppDatabase) {
     /** One account, or null if it's gone. */
     suspend fun account(id: Long): Account? = accounts.get(id)
 
+    /** How many entries use this account, as source or destination (it can only be deleted at 0). */
+    suspend fun entryCountOfAccount(id: Long): Int = accounts.entryCount(id)
+
     /** One category, or null if it's gone. */
     suspend fun category(id: Long): Category? = categories.get(id)
 

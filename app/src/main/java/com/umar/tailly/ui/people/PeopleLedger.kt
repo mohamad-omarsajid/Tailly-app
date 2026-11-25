@@ -16,7 +16,7 @@ import java.time.temporal.ChronoUnit
  * Everything the People screens work out about one person, from their debts.
  *
  * Opening balance ("Before Tailly"): a debt with NO lending/borrowing entry. It changes what the person owes
- * but never touched an account (see [OpeningBalances]).
+ * but never touched an account (see PeopleRepository.setOpeningBalance).
  */
 class PersonLedger(val person: Person, val debts: List<DebtSummary>, val today: LocalDate) {
 

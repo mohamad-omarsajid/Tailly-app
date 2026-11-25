@@ -36,7 +36,7 @@ class EditPersonFragment : Fragment(R.layout.people_form) {
         val personId = requireArguments().getLong("personId", -1L)
         val app = requireContext().app
         viewLifecycleOwner.lifecycleScope.launch {
-            val p = app.database.personDao().get(personId) ?: run { findNavController().navigateUp(); return@launch }
+            val p = app.peopleRepository.person(personId) ?: run { findNavController().navigateUp(); return@launch }
             val debts = app.peopleRepository.debtsOf(personId, LocalDate.now()).first()
             person = p
             opening = debts.firstOrNull { PersonLedger.isOpening(it) }
@@ -68,7 +68,7 @@ class EditPersonFragment : Fragment(R.layout.people_form) {
         val nav = findNavController()
         lifecycleScope.launch {
             app.peopleRepository.updatePerson(p.copy(name = r.name, phone = r.phone))
-            OpeningBalances(app.database).set(p.id, opening?.details?.debt?.id, opening?.repaidPaisa ?: 0L, r.opening, r.amountPaisa)
+            app.peopleRepository.setOpeningBalance(p.id, opening?.details?.debt?.id, opening?.repaidPaisa ?: 0L, r.opening, r.amountPaisa)
             nav.navigateUp()
         }
     }

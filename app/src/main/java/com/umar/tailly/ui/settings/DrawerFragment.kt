@@ -157,14 +157,13 @@ class DrawerFragment : DialogFragment() {
     private fun observe() {
         val app = requireContext().app
         val store = app.profileStore
-        val db = app.database
         val on = getString(R.string.settings_on)
         val off = getString(R.string.settings_off)
 
         collectWhileStarted(store.profile) { binding.profileName.text = it?.name.orEmpty() }
         collectWhileStarted(kotlinx.coroutines.flow.combine(store.avatarUri, store.profile) { uri, p -> uri to p?.name.orEmpty() }) { (uri, name) -> showAvatar(uri, name) }
-        collectWhileStarted(db.accountDao().observeActive()) { accountsRow.setValue(it.size.toString()) }
-        collectWhileStarted(db.categoryDao().observeAll().map { all -> all.count { !it.isArchived } }) { categoriesRow.setValue(it.toString()) }
+        collectWhileStarted(app.moneyRepository.activeAccounts) { accountsRow.setValue(it.size.toString()) }
+        collectWhileStarted(app.moneyRepository.allCategories.map { all -> all.count { !it.isArchived } }) { categoriesRow.setValue(it.toString()) }
         collectWhileStarted(store.currency) { currencyRow.setValue(it) }
         // "Hide amounts" (Home's eye button) hides the limit too: "PKR ••••"
         collectWhileStarted(combine(store.currency, store.spendingLimitPaisa, store.amountsHidden) { c, limit, hidden -> Triple(c, limit, hidden) }) { (c, limit, hidden) ->
@@ -189,7 +188,7 @@ class DrawerFragment : DialogFragment() {
         collectWhileStarted(store.appLockEnabled) { lockRow.setValue(if (it) on else off) }
         collectWhileStarted(store.amountsHidden) { hideRow.setValue(if (it) on else off) }
         val archived = combine(
-            db.accountDao().observeAll(), db.categoryDao().observeAll(), db.personDao().observeAll(), db.taskDao().observeAllLists(),
+            app.moneyRepository.allAccounts, app.moneyRepository.allCategories, app.peopleRepository.allPeople, app.taskRepository.allLists,
         ) { a, c, p, l -> a.count { it.isArchived } + c.count { it.isArchived } + p.count { it.isArchived } + l.count { it.isArchived } }
         collectWhileStarted(archived) { archivedRow.setValue(it.toString()) }
     }

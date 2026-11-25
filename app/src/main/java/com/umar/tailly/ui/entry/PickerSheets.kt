@@ -160,13 +160,7 @@ class CategoryPickerSheet : EntryPickerSheet() {
         val pick = onPick
         sheet.onDone = { name ->
             if (name.isNotBlank()) requireActivity().lifecycleScope.launch {
-                val dao = app.database.categoryDao()
-                val existing = dao.findByName(name.trim(), kind)
-                val id = existing?.id ?: run {
-                    val order = (app.moneyRepository.categories(kind).first().maxOfOrNull { it.sortOrder } ?: 0) + 1
-                    dao.insert(Category(name = name.trim(), kind = kind, sortOrder = order))
-                }
-                pick?.invoke(id)
+                pick?.invoke(app.moneyRepository.findOrAddCategory(name, kind))
             }
             dismiss()
         }

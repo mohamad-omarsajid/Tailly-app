@@ -85,7 +85,7 @@ class InsightsViewModel(app: TaillyApp, firstMonth: YearMonth) : ViewModel() {
         // Tagged with its month: right after a month change the old month's list can still be the latest
         month.flatMapLatest { m -> repo.entriesIn(m).map { m to it } },
         repo.allCategories,
-        app.database.personDao().observeAll(),
+        app.peopleRepository.allPeople,
         repo.firstEntryDate,
     ) { (m, inc, hidden, currency), (entriesMonth, entries), categories, people, startedOn ->
         val catNames = categories.associate { it.id to it.name }
