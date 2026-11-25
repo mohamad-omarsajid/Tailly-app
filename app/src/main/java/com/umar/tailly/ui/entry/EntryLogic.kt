@@ -45,6 +45,8 @@ sealed class Helper {
     data class TooMuchTotal(val outstandingPaisa: Long) : Helper()
     /** More than the app allows (EntryRules.MAX_AMOUNT_PAISA): almost surely an extra zero. */
     data object TooLarge : Helper()
+    /** Editing a loan or debt: its amount can't change, so a different amount is refused (warning colour). */
+    data object AmountLocked : Helper()
 }
 
 /** Plain rules for the Add entry sheet, kept apart so unit tests can check them. */
