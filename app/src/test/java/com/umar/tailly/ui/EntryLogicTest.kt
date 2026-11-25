@@ -55,22 +55,21 @@ class EntryLogicTest {
     @Test
     fun expenseHelperShowsWhatIsLeft() {
         // Figma: 450 from Cash 4,100 → "PKR 3,650 left after this"
-        assertEquals(Helper.LeftAfter("Cash", 3_650_00), EntryLogic.helper(EntryType.EXPENSE, 450_00, "Cash", 4_100_00, false, null))
+        assertEquals(Helper.LeftAfter("Cash", 3_650_00), EntryLogic.helper(EntryType.EXPENSE, 450_00, "Cash", 4_100_00, false))
     }
 
     @Test
     fun expenseBelowZeroWarns() {
         // Figma "Takes Cash below zero": 5,000 from 4,100 → −900
-        assertEquals(Helper.BelowZero("Cash", -900_00), EntryLogic.helper(EntryType.EXPENSE, 5_000_00, "Cash", 4_100_00, false, null))
+        assertEquals(Helper.BelowZero("Cash", -900_00), EntryLogic.helper(EntryType.EXPENSE, 5_000_00, "Cash", 4_100_00, false))
     }
 
     @Test
     fun noAmountAndEditAndBalanceCheck() {
-        assertEquals(Helper.NoAmount, EntryLogic.helper(EntryType.EXPENSE, null, "Cash", 4_100_00, false, null))
-        assertEquals(Helper.Editing("Lunch with friends", "Cash"), EntryLogic.helper(EntryType.EXPENSE, 450_00, "Cash", 4_100_00, false, "Lunch with friends"))
-        assertEquals(Helper.MatchesBank("Meezan Bank", 98_300_00), EntryLogic.helper(EntryType.EXPENSE, 1_784_00, "Meezan Bank", 100_084_00, true, null))
-        assertEquals(Helper.IncomeAfter("Meezan Bank", 125_084_00), EntryLogic.helper(EntryType.INCOME, 25_000_00, "Meezan Bank", 100_084_00, false, null))
-        assertEquals(Helper.TransferHas("JazzCash", 12_250_00), EntryLogic.helper(EntryType.TRANSFER, 2_000_00, "JazzCash", 12_250_00, false, null))
+        assertEquals(Helper.NoAmount, EntryLogic.helper(EntryType.EXPENSE, null, "Cash", 4_100_00, false))
+        assertEquals(Helper.MatchesBank("Meezan Bank", 98_300_00), EntryLogic.helper(EntryType.EXPENSE, 1_784_00, "Meezan Bank", 100_084_00, true))
+        assertEquals(Helper.IncomeAfter("Meezan Bank", 125_084_00), EntryLogic.helper(EntryType.INCOME, 25_000_00, "Meezan Bank", 100_084_00, false))
+        assertEquals(Helper.TransferHas("JazzCash", 12_250_00), EntryLogic.helper(EntryType.TRANSFER, 2_000_00, "JazzCash", 12_250_00, false))
     }
 
     @Test

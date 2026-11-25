@@ -112,9 +112,17 @@ object DebtMath {
      */
     private fun split(total: Long, count: Int): Pair<Long, Long> {
         require(total >= count) { "Amount is too small to split into $count installments" }
-        val unit = if (total % 100 == 0L && total / 100 >= count) 100L else 1L
-        val regular = (total / unit / count) * unit
+        val regular = regularInstallment(total, count)
         return regular to total - regular * (count - 1)
+    }
+
+    /**
+     * The size of every installment except the last, for [total] split [count] ways.
+     * The Add entry sheet shows this while typing, so it is the same number that gets saved.
+     */
+    fun regularInstallment(total: Long, count: Int): Long {
+        val unit = if (total % 100 == 0L && total / 100 >= count) 100L else 1L
+        return (total / unit / count) * unit
     }
 
     /**

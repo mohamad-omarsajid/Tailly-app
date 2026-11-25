@@ -507,6 +507,7 @@ class AddEntrySheet : TaillySheet() {
             return getString(R.string.entry_helper_amount_locked) to true
         }
         val helper: Helper? = when {
+            amount == null && pad?.isTooLarge == true -> Helper.TooLarge
             amount == null -> Helper.NoAmount
             e != null && e.type.isRepayment && amount > editLimit(e) -> Helper.TooMuch(editLimit(e))
             e != null -> Helper.Editing(e.title.ifBlank { titleFallback() }, account)
@@ -521,8 +522,8 @@ class AddEntrySheet : TaillySheet() {
                     else -> EntryLogic.personHelper(type, account, balance, amount, Names.firstWord(person.name), DebtMath.netWithPerson(personDebts()))
                 }
             }
-            type == EntryType.TRANSFER -> EntryLogic.helper(type, amount, account, balance, false, null)
-            else -> EntryLogic.helper(type, amount, account, balance, fromBalanceCheck, null)
+            type == EntryType.TRANSFER -> EntryLogic.helper(type, amount, account, balance, false)
+            else -> EntryLogic.helper(type, amount, account, balance, fromBalanceCheck)
         }
         return format(helper)
     }
@@ -530,7 +531,7 @@ class AddEntrySheet : TaillySheet() {
     private fun format(h: Helper?): Pair<String?, Boolean> = when (h) {
         null -> null to false
         Helper.NoAmount -> getString(R.string.entry_helper_no_amount) to false
-        Helper.AmountLocked -> getString(R.string.entry_helper_amount_locked) to true
+        Helper.TooLarge -> getString(R.string.entry_helper_too_large) to true
         is Helper.Editing -> getString(R.string.entry_helper_editing, h.title, h.account) to false
         is Helper.BelowZero -> getString(R.string.entry_helper_below_zero, h.account, MoneyFormat.signedMoney(h.balanceAfter)) to true
         is Helper.MatchesBank -> getString(R.string.entry_helper_matches_bank, h.account, MoneyFormat.money(h.balanceAfter)) to false

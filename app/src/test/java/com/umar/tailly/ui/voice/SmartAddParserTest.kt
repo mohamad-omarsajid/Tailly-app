@@ -155,4 +155,24 @@ class SmartAddParserTest {
         assertEquals("Pay rent 5000", t.title)
         assertEquals(today.plusDays(1), t.due)
     }
+
+    // ---------- Numbers that are not amounts ----------
+
+    @Test
+    fun `a huge number never becomes a wrong amount`() {
+        // Used to wrap around into a small or negative amount
+        val items = SmartAddParser.parse("999999999999999999999 rupees", today)
+        assertTrue("$items", items.none { it is SmartItem.Money })
+    }
+
+    @Test
+    fun `a phone number in a task is not an expense`() {
+        val items = SmartAddParser.parse("Call Ali 03001234567", today)
+        assertTrue("$items", items.none { it is SmartItem.Money })
+    }
+
+    @Test
+    fun `the biggest amount allowed still reads as money`() {
+        assertEquals(10_000_000_000L, money("rent 100000000").amountPaisa)
+    }
 }

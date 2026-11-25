@@ -67,6 +67,7 @@
 
     <!-- Helper line under the amount -->
     <string name="entry_helper_no_amount">Type an amount to save</string>
+    <string name="entry_helper_too_large">That is more than Tailly can save. Check for an extra zero.</string>
     <string name="entry_helper_left">From %1$s &#183; %2$s left after this</string>
     <string name="entry_helper_income">Into %1$s &#183; %2$s after this</string>
     <string name="entry_helper_transfer">%1$s has %2$s</string>

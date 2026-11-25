@@ -33,6 +33,9 @@ class AmountKeypad(
 
     val paisa: Long? get() = expression.resultPaisa()?.let { if (negative) -it else it }
 
+    /** What's typed is over the app's limit: the screen should say so (see AmountExpression.isTooLarge). */
+    val isTooLarge: Boolean get() = expression.isTooLarge
+
     /**
      * Opt-in (balance check only): the typed amount is below zero, so [paisa] and onChange get the
      * negated value and the display shows a minus. Off by default; other keypads never set it.
