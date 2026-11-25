@@ -9,7 +9,6 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.lifecycleScope
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavOptions
@@ -212,6 +211,10 @@ class MainActivity : AppCompatActivity() {
 
         binding.smartAdd.root.visibility = View.GONE
         SmartAdd.attach(binding.smartAdd) { navHost.childFragmentManager.primaryNavigationFragment }
+
+        // App start: bring the home-screen widgets and the reminder alarms up to date (cheap, one-shot)
+        com.umar.tailly.widget.Widgets.refresh(applicationContext)
+        com.umar.tailly.notify.Reminders.rescheduleAllAsync(applicationContext)
 
         // The round mic beside the tabs: listens right where you are (Home, Money or Tasks); what it heard
         // opens its sheets on that same screen

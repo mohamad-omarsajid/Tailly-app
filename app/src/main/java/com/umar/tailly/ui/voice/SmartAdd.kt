@@ -1,35 +1,20 @@
 package com.umar.tailly.ui.voice
 
-import com.umar.tailly.ui.common.dpF
 import android.content.Context
-import android.view.KeyEvent
-import android.view.View
-import android.view.WindowManager
-import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
-import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.NavController
 import androidx.navigation.fragment.NavHostFragment
-import com.google.android.material.snackbar.Snackbar
 import com.umar.tailly.R
 import com.umar.tailly.app
 import com.umar.tailly.data.local.AccountType
 import com.umar.tailly.data.local.CategoryKind
 import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.databinding.ViewSmartAddBoxBinding
-import com.umar.tailly.notify.Reminders
 import com.umar.tailly.ui.common.Routes
-import com.umar.tailly.ui.common.hideKeyboard
-import com.umar.tailly.widget.Widgets
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.lang.ref.WeakReference
-import java.time.LocalDate
 
 /**
  * Home's SmartAddBox: type or speak "Rickshaw 300" (→ Add entry, pre-filled) or "Call Ali tomorrow"
@@ -51,101 +36,14 @@ object SmartAdd {
 
     private class Pending(val item: SmartItem, val fromVoice: Boolean)
 
-    /** [host] returns the fragment on screen (Home), used to open sheets with Routes. */
+    /**
+     * Remembers the bar at the bottom of the main screen and how to find the fragment on screen.
+     * Both are only used to open queued sheets one after another (see [open]).
+     * The typing box itself was removed from Home; voice is the way in.
+     */
     fun attach(box: ViewSmartAddBoxBinding, host: () -> Fragment?) {
         boxRef = WeakReference(box)
         hostRef = host
-        val field = box.smartAddField
-
-        box.smartAddMic.setOnClickListener { host()?.let { VoicePermission.openVoice(it) } }
-
-        field.setOnEditorActionListener { _, actionId, event ->
-            val enter = event?.keyCode == KeyEvent.KEYCODE_ENTER && event.action == KeyEvent.ACTION_DOWN
-            if (actionId == EditorInfo.IME_ACTION_GO || actionId == EditorInfo.IME_ACTION_DONE || enter) {
-                submit(field.text?.toString().orEmpty())
-                true
-            } else false
-        }
-
-        // While typing, Android's keyboard must report its height to us (adjustResize), so the box can
-        // sit 12dp above it with the tab bar hidden (Figma "Home · Smart add, typing (keyboard up)").
-        field.setOnFocusChangeListener { _, focused ->
-            if (!focused) liftAboveKeyboard(box, 0, 0)
-        }
-        var wasImeUp = false
-        ViewCompat.setOnApplyWindowInsetsListener(box.root) { _, insets ->
-            val ime = insets.getInsets(WindowInsetsCompat.Type.ime()).bottom
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
-            val imeUp = insets.isVisible(WindowInsetsCompat.Type.ime()) && ime > bars
-            if (imeUp && field.hasFocus()) {
-                liftAboveKeyboard(box, ime, bars)
-            } else {
-                liftAboveKeyboard(box, 0, 0)
-                // Keyboard closed (Back): stop typing. Only on a real up → down change, never while it opens.
-                if (wasImeUp && !imeUp && field.hasFocus()) field.clearFocus()
-            }
-            wasImeUp = imeUp
-            insets
-        }
-
-        // App start: bring the home screen widgets and reminder alarms up to date (cheap, one-shot).
-        // The lead may move these two calls elsewhere (e.g. TaillyApp.onCreate / MainActivity.onStop).
-        val context = box.root.context.applicationContext
-        Widgets.refresh(context)
-        Reminders.rescheduleAllAsync(context)
-    }
-
-    /** The tab bar hides and the box rides 12dp above the keyboard; ime = 0 puts everything back. */
-    private fun liftAboveKeyboard(box: ViewSmartAddBoxBinding, ime: Int, bars: Int) {
-        // The whole row: the tabs pill and the mic button beside it
-        val nav = (box.root.parent as? View)?.findViewById<View>(R.id.navRow)
-        if (ime == 0) {
-            nav?.isVisible = true
-            (box.root.parent as? View ?: box.root).translationY = 0f
-            return
-        }
-        nav?.isVisible = false
-        // Box bottom sits (bars + 10dp margin) above the screen bottom; Figma wants (ime + 12dp).
-        // Move the whole bottom bar: moving only the box takes it outside its parent, which clips it
-        (box.root.parent as? View ?: box.root).translationY = (bars + box.root.dpF(10f)) - (ime + box.root.dpF(12f))
-    }
-
-    /** Called by VoiceSheet's "Type instead": focus the box with what was heard. */
-    fun focusTyping(text: String?) {
-        val box = boxRef?.get() ?: return
-        val field = box.smartAddField
-        if (!text.isNullOrBlank()) {
-            field.setText(text)
-            field.setSelection(field.text.length)
-        }
-        // Wait for the voice sheet's window to go, so the keyboard opens for Home's window
-        field.postDelayed({
-            field.requestFocus()
-            val imm = field.context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            imm.showSoftInput(field, InputMethodManager.SHOW_IMPLICIT)
-        }, 250)
-    }
-
-    private fun submit(text: String) {
-        val box = boxRef?.get() ?: return
-        val host = hostRef?.invoke() ?: return
-        if (text.isBlank()) { box.smartAddField.hideKeyboard(); return }
-        val items = SmartAddParser.parse(text, LocalDate.now())
-        if (items.isEmpty()) {
-            couldntRead(host, box.root)
-            return
-        }
-        box.smartAddField.hideKeyboard()
-        box.smartAddField.text = null
-        open(host, items, fromVoice = false)
-    }
-
-    /** Figma "Smart add couldn't read it (snackbar)": sits just above the SmartAddBox. */
-    private fun couldntRead(host: Fragment, anchor: View) {
-        val parent = host.view ?: anchor
-        Snackbar.make(parent, R.string.voice_couldnt_read, Snackbar.LENGTH_LONG)
-            .setAnchorView(anchor)
-            .show()
     }
 
     /**

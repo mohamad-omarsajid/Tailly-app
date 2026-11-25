@@ -288,11 +288,6 @@ class DrawerFragment : DialogFragment() {
     } catch (e: Exception) {
         ""
     }
-
-    private fun ordinal(day: Int): String {
-        val suffix = if (day in 11..13) "th" else when (day % 10) { 1 -> "st"; 2 -> "nd"; 3 -> "rd"; else -> "th" }
-        return "$day$suffix"
-    }
 }
 
 /** "Auto · Full", "Auto · Light" (low-end phone found), "Full", "Light", "Off". */

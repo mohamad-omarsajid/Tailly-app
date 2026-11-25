@@ -142,11 +142,6 @@ class AddEntrySheet : TaillySheet() {
                 else -> R.string.entry_new
             },
         )
-        // Kit workaround: view_amount_keypad.xml has mis-encoded − × ÷ labels.
-        b.keypad.opMinus.text = "−"
-        b.keypad.opTimes.text = "×"
-        b.keypad.opDivide.text = "÷"
-
         restore(savedInstanceState)
         val startAmount = savedInstanceState?.getLong(S_AMOUNT, 0L)?.takeIf { it > 0 } ?: argLong("amountPaisa")
         pad = AmountKeypad(b.keypad, b.amount, startAmount) { if (pad != null) render() }
@@ -324,7 +319,8 @@ class AddEntrySheet : TaillySheet() {
                 b.detailsNote.setText(R.string.entry_transfer_note)
             }
             else -> {
-                val person = people().firstOrNull { it.id == personId }
+                // this.people: the list of people. A local Boolean called "people" (is this a People entry?) hides it here.
+                val person = this.people.firstOrNull { it.id == personId }
                 val theirs = personDebts()
                 // Editing a repayment that settled its loan: talk about what they still owe overall, not "Nothing owed"
                 val focus = if (type.isRepayment) {
@@ -345,7 +341,6 @@ class AddEntrySheet : TaillySheet() {
         }
     }
 
-    private fun people() = people
 
     /**
      * The cards and banks, as chips, in the same order as Home's card stack: tap the one the money comes

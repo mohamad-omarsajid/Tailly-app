@@ -36,8 +36,6 @@ import kotlin.math.abs
 /** Small view helpers shared by the Add entry sheet, Entry detail and the money pickers. */
 internal object EntryUi {
 
-    /** Kept only for EntryDetailFragment; everything else calls ui.common's Context.dp. */
-    fun dp(ctx: Context, v: Int): Int = ctx.dp(v)
 
     /** Kept only for EntryDetailFragment; everything else calls [DateText.dayLabel]. */
     fun day(ctx: Context, date: LocalDate, today: LocalDate = LocalDate.now()): String = DateText.dayLabel(ctx, date, today)

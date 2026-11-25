@@ -17,19 +17,10 @@ import com.umar.tailly.R
  */
 object Avatars {
 
-    fun initials(name: String): String {
-        val parts = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        return when {
-            parts.isEmpty() -> "?"
-            parts.size == 1 -> parts[0].take(2).uppercase()
-            else -> (parts[0].take(1) + parts[1].take(1)).uppercase()
-        }
-    }
-
     /** A round [sizeDp] badge with the initials of [name]. */
     fun forName(ctx: Context, name: String, sizeDp: Int = 48): Drawable {
         val px = (sizeDp * ctx.resources.displayMetrics.density).toInt().coerceAtLeast(1)
-        val key = Key(initials(name), px, ContextCompat.getColor(ctx, R.color.bg_brand_subtle), ContextCompat.getColor(ctx, R.color.text_brand))
+        val key = Key(Names.initials(name), px, ContextCompat.getColor(ctx, R.color.bg_brand_subtle), ContextCompat.getColor(ctx, R.color.text_brand))
         // Same badge as last time (the profile re-emits often): reuse its bitmap. A new Drawable each call,
         // since two views can't share one Drawable's bounds.
         val bmp = synchronized(this) { last?.takeIf { it.first == key }?.second }

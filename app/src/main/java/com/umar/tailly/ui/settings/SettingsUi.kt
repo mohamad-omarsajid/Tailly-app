@@ -57,7 +57,7 @@ internal object SettingsUi {
     fun openAppLockSetup(fragment: Fragment, changePin: Boolean = false): Boolean = try {
         fragment.startActivity(
             Intent().setClassName(fragment.requireContext(), "com.umar.tailly.ui.auth.AppLockSetupActivity")
-                .putExtra("changePin", changePin),
+                .putExtra("changePin", changePin), // read as AppLockSetupActivity.EXTRA_CHANGE_PIN
         )
         true
     } catch (e: ActivityNotFoundException) {
