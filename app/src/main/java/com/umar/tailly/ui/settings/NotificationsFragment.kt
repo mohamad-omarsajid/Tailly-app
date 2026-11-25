@@ -10,6 +10,7 @@ import com.google.android.material.timepicker.TimeFormat
 import com.umar.tailly.R
 import com.umar.tailly.app
 import com.umar.tailly.databinding.SettingsNotificationsBinding
+import com.umar.tailly.notify.NotifyPermission
 import com.umar.tailly.ui.common.DateText
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -31,10 +32,13 @@ class NotificationsFragment : Fragment(R.layout.settings_notifications) {
         binding.topBar.settings(this, getString(R.string.settings_notifications))
 
         fun launch(block: suspend () -> Unit) { viewLifecycleOwner.lifecycleScope.launch { block() } }
-        binding.reminders.bind(getString(R.string.settings_task_debt_reminders)) { launch { store.setNotifyReminders(it) } }
-        binding.moneyTasks.bind(getString(R.string.settings_money_task_due)) { launch { store.setNotifyMoneyTasks(it) } }
-        binding.balanceCheck.bind(getString(R.string.settings_balance_check_day)) { launch { store.setNotifyBalanceCheck(it) } }
-        binding.night.bind(getString(R.string.settings_night_reminder)) { launch { store.setNightReminder(it) } }
+        // A switch that is ON does nothing if Android isn't allowed to show notifications,
+        // so turning one on also asks for that permission (it only asks when it's missing).
+        fun askIfOn(on: Boolean) { if (on) NotifyPermission.request(this) }
+        binding.reminders.bind(getString(R.string.settings_task_debt_reminders)) { askIfOn(it); launch { store.setNotifyReminders(it) } }
+        binding.moneyTasks.bind(getString(R.string.settings_money_task_due)) { askIfOn(it); launch { store.setNotifyMoneyTasks(it) } }
+        binding.balanceCheck.bind(getString(R.string.settings_balance_check_day)) { askIfOn(it); launch { store.setNotifyBalanceCheck(it) } }
+        binding.night.bind(getString(R.string.settings_night_reminder)) { askIfOn(it); launch { store.setNightReminder(it) } }
         binding.timeRow.bind(R.drawable.ic_clock, getString(R.string.settings_time)) { pickTime() }
         binding.preview.info(getString(R.string.settings_night_preview_title), getString(R.string.settings_night_preview_body))
 
@@ -43,6 +47,14 @@ class NotificationsFragment : Fragment(R.layout.settings_notifications) {
         collectWhileStarted(store.notifyBalanceCheck) { binding.balanceCheck.show(it) }
         collectWhileStarted(store.nightReminder) { binding.night.show(it) }
         collectWhileStarted(store.nightReminderMinutes) { binding.timeRow.setValue(DateText.time(it)) }
+
+        // The switches start ON. If Android is still blocking notifications, say so as soon as this
+        // screen opens (once, not again after a rotation), instead of showing switches that do nothing.
+        if (savedInstanceState == null) launch {
+            val anyOn = store.notifyReminders.first() || store.notifyMoneyTasks.first() ||
+                store.notifyBalanceCheck.first() || store.nightReminder.first()
+            if (anyOn) NotifyPermission.request(this)
+        }
     }
 
     override fun onDestroyView() {

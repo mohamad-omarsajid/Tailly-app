@@ -9,6 +9,12 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
+ * The database version. ONE number, used by Room below and written into every backup file,
+ * so a backup always says which database design it was made with.
+ */
+const val DB_VERSION = 6
+
+/**
  * The database itself: lists every table and DAO.
  *
  * VERSION: bump it whenever a table changes, and add a Migration that converts old data.
@@ -21,7 +27,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         Person::class, Debt::class, Installment::class,
         TaskList::class, Task::class,
     ],
-    version = 6,
+    version = DB_VERSION,
     exportSchema = true,
 )
 @TypeConverters(Converters::class)

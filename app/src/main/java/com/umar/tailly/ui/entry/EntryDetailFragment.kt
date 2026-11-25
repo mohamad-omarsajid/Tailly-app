@@ -65,16 +65,9 @@ class EntryDetailFragment : Fragment(R.layout.entry_fragment_detail) {
         b.addAgain.setOnClickListener { entry?.let { EntryActions.addAgain(this, it) } }
         b.delete.setOnClickListener {
             val e = entry ?: return@setOnClickListener
-            val isLoan = (e.type == EntryType.LENT || e.type == EntryType.BORROWED) && e.debtId != null
             // Ask first: one mis-tap shouldn't lose an entry (Undo still follows on the screen underneath)
-            com.umar.tailly.ui.pickers.TaskPickers.confirm(
-                this,
-                getString(R.string.entry_delete_confirm_title),
-                getString(if (isLoan) R.string.entry_delete_confirm_loan else R.string.entry_delete_confirm_message),
-                getString(R.string.entry_delete),
-            ) {
+            EntryActions.confirmDelete(this, e) {
                 deleting = true
-                EntryActions.delete(requireActivity(), e)
                 findNavController().navigateUp()
             }
         }

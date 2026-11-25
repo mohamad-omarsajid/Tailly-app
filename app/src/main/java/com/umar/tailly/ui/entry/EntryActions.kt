@@ -27,7 +27,7 @@ import kotlinx.coroutines.launch
  * - [showLongPress]: Figma "Home · Long-press an entry" (241:8068): a small menu (Add again · Edit · Delete).
  * - [edit]: the Add entry sheet in edit mode (241:7913).
  * - [addAgain]: the Add entry sheet pre-filled with the same type, category, account, amount and name, dated today.
- * - [delete]: deletes with the Figma "Entry deleted.  Undo" snackbar (241:8798).
+ * - [confirmDelete]: asks first, then deletes with the Figma "Entry deleted.  Undo" snackbar (241:8798).
  */
 object EntryActions {
 
@@ -46,7 +46,7 @@ object EntryActions {
         }
         menu.menuAddAgain.setOnClickListener { popup.dismiss(); addAgain(fragment, entry) }
         menu.menuEdit.setOnClickListener { popup.dismiss(); edit(fragment, entry.id) }
-        menu.menuDelete.setOnClickListener { popup.dismiss(); delete(fragment.requireActivity(), entry) }
+        menu.menuDelete.setOnClickListener { popup.dismiss(); confirmDelete(fragment, entry) }
         anchor.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
         // Figma: the menu's right edge lines up with the row's, its top 24dp into the row.
         popup.showAsDropDown(anchor, 0, -anchor.height + ctx.dp(24), Gravity.END)
@@ -73,10 +73,30 @@ object EntryActions {
     }
 
     /**
+     * Asks "Delete this entry?" and deletes only on yes. EVERY Delete button goes through here, so no
+     * path can skip the question. A loan gets a stronger warning: its plan and repayments go with it.
+     * [onConfirmed] runs just before the delete, e.g. to close the screen that showed the entry.
+     */
+    fun confirmDelete(fragment: Fragment, entry: Entry, onConfirmed: () -> Unit = {}) {
+        val activity = fragment.requireActivity()
+        val isLoan = (entry.type == EntryType.LENT || entry.type == EntryType.BORROWED) && entry.debtId != null
+        com.umar.tailly.ui.pickers.TaskPickers.confirm(
+            fragment,
+            fragment.getString(R.string.entry_delete_confirm_title),
+            fragment.getString(if (isLoan) R.string.entry_delete_confirm_loan else R.string.entry_delete_confirm_message),
+            fragment.getString(R.string.entry_delete),
+        ) {
+            onConfirmed()
+            delete(activity, entry)
+        }
+    }
+
+    /**
      * Deletes [entry] and shows "Entry deleted.  Undo" on the screen underneath.
+     * Screens call [confirmDelete], not this: it deletes straight away.
      * Lending / borrowing entries ARE the debt, so the whole debt goes (installments and repayments too) and Undo puts it all back.
      */
-    fun delete(activity: FragmentActivity, entry: Entry, anchor: View? = null) {
+    private fun delete(activity: FragmentActivity, entry: Entry, anchor: View? = null) {
         val app = activity.app
         val db = app.database
         activity.lifecycleScope.launch {

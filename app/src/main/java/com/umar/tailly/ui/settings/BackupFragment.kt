@@ -29,6 +29,8 @@ class BackupFragment : Fragment(R.layout.settings_backup) {
     private var _binding: SettingsBackupBinding? = null
     private val binding get() = _binding!!
     private var failed = false
+    /** A restore is running: a second tap must not start another one. */
+    private var restoring = false
 
     private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
         if (uri != null) backUp(uri)
@@ -62,7 +64,9 @@ class BackupFragment : Fragment(R.layout.settings_backup) {
         binding.backUpNow.setOnClickListener { startBackup() }
         binding.restore.setOnClickListener { openBackup.launch(arrayOf("*/*")) }
         binding.exportCsv.setOnClickListener { createCsv.launch(Backup.suggestedCsvName()) }
+        binding.undoRestore.bind(R.drawable.ic_clock_counter_clockwise, getString(R.string.settings_before_last_restore)) { askUndoRestore() }
         showFailed()
+        showSafetyCopy()
 
         val store = requireContext().app.profileStore
         collectWhileStarted(combine(store.lastBackupMillis, store.lastBackupPlace) { m, p -> m to p }) { (millis, place) ->
@@ -112,8 +116,44 @@ class BackupFragment : Fragment(R.layout.settings_backup) {
 
     private fun restore(uri: Uri) {
         val ctx = requireContext().applicationContext
+        runRestore { Backup.restore(ctx, uri) }
+    }
+
+    /**
+     * The row under "Restore from a file". It only appears once there is a copy to go back to,
+     * and shows when that copy was saved.
+     */
+    private fun showSafetyCopy() {
+        val copy = Backup.lastSafetyCopy(requireContext())
+        binding.undoRestore.root.isVisible = copy != null
+        if (copy != null) binding.undoRestore.setValue(whenText(copy.lastModified()))
+    }
+
+    private fun askUndoRestore() {
+        val copy = Backup.lastSafetyCopy(requireContext()) ?: return
+        val ctx = requireContext().applicationContext
+        com.umar.tailly.ui.pickers.TaskPickers.confirm(
+            this,
+            getString(R.string.settings_undo_restore_title),
+            getString(R.string.settings_undo_restore_body, whenText(copy.lastModified())),
+            getString(R.string.settings_undo_restore_action),
+        ) { runRestore { Backup.restoreSafetyCopy(ctx) } }
+    }
+
+    /** Runs one restore at a time and reports how it went. The buttons are off while it works. */
+    private fun runRestore(work: suspend () -> RestoreResult) {
+        if (restoring) return
+        restoring = true
+        setRestoreButtons(enabled = false)
         viewLifecycleOwner.lifecycleScope.launch {
-            val result = Backup.restore(ctx, uri)
+            val result = try {
+                work()
+            } finally {
+                restoring = false
+            }
+            if (_binding == null) return@launch
+            setRestoreButtons(enabled = true)
+            showSafetyCopy()
             settingsSnackbar(
                 getString(
                     when (result) {
@@ -124,6 +164,12 @@ class BackupFragment : Fragment(R.layout.settings_backup) {
                 ),
             )
         }
+    }
+
+    private fun setRestoreButtons(enabled: Boolean) {
+        binding.restore.isEnabled = enabled
+        binding.undoRestore.root.isEnabled = enabled
+        binding.backUpNow.isEnabled = enabled
     }
 
     private fun exportCsv(uri: Uri) {
