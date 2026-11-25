@@ -192,14 +192,14 @@ object Reminders {
                     base(ctx, CHANNEL_MONEY)
                         .setContentTitle(ctx.getString(R.string.notify_money_title, task.title))
                         .setContentText(text)
-                        .setContentIntent(TaillyLaunch.pending(ctx, TaillyLaunch.Open.LOG_MONEY_TASK, task.id, requestCode = p.key.hashCode()))
+                        .setContentIntent(TaillyLaunch.pending(ctx, TaillyLaunch.Open.LOG_MONEY_TASK, task.id, requestCode = p.key.hashCode(), dueDay = today.toEpochDay()))
                         .setPublicVersion(base(ctx, CHANNEL_MONEY).setContentTitle(ctx.getString(R.string.notify_money_title, task.title)).build())
                 } else {
                     val open = if (money) TaillyLaunch.Open.LOG_MONEY_TASK else TaillyLaunch.Open.EDIT_TASK
                     base(ctx, if (money) CHANNEL_MONEY else CHANNEL_REMINDERS)
                         .setContentTitle(task.title)
                         .setContentText(dueText(ctx, task, today))
-                        .setContentIntent(TaillyLaunch.pending(ctx, open, task.id, requestCode = p.key.hashCode()))
+                        .setContentIntent(TaillyLaunch.pending(ctx, open, task.id, requestCode = p.key.hashCode(), dueDay = task.dueDate?.toEpochDay() ?: -1L))
                 }
             }
 

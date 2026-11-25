@@ -129,13 +129,13 @@ class MainActivity : AppCompatActivity() {
 
     /** Opened from a widget or a reminder: go where it points (after the lock, never around it). */
     private fun handleLaunch() {
-        val (open, id) = TaillyLaunch.consume(intent) ?: return
+        val (open, id, dueDay) = TaillyLaunch.consume(intent) ?: return
         when (open) {
             TaillyLaunch.Open.HOME -> findViewById<View>(R.id.tabHome)?.performClick()
             TaillyLaunch.Open.TASKS -> findViewById<View>(R.id.tabTasks)?.performClick()
             else -> binding.root.post {
                 val navHost = supportFragmentManager.findFragmentById(R.id.navHost) as NavHostFragment
-                navHost.childFragmentManager.primaryNavigationFragment?.let { TaillyLaunch.route(it, open, id) }
+                navHost.childFragmentManager.primaryNavigationFragment?.let { TaillyLaunch.route(it, open, id, dueDay) }
             }
         }
     }

@@ -57,8 +57,15 @@ class LogMoneyTaskSheet : TaillySheet() {
         val app = requireContext().app
         viewLifecycleOwner.lifecycleScope.launch {
             val t = app.taskRepository.get(taskId)
-            // Gone, or already ticked (an old notification can still open this sheet): nothing to log
-            if (t == null || t.completedAt != null) { dismiss(); return@launch }
+            // An old notification can still open this sheet after the bill was paid. Paid means: finished,
+            // or (a repeating bill) already moved on from the due date that notification was about.
+            val askedFor = requireArguments().getLong("dueDay", -1L)
+            val movedOn = askedFor >= 0 && t?.dueDate?.toEpochDay() != askedFor
+            if (t == null || t.completedAt != null || movedOn) {
+                if (t != null) TaskSnack.show(requireActivity(), getString(R.string.tasks_already_logged, t.title))
+                dismiss()
+                return@launch
+            }
             task = t
             if (savedInstanceState == null) {
                 b.logAmount.setText(t.amountPaisa?.let { MoneyFormat.amount(it) }.orEmpty())

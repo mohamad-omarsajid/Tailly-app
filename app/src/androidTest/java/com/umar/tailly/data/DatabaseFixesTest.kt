@@ -373,4 +373,63 @@ class DatabaseFixesTest {
         val newId = money.findOrAddCategory("Pets", CategoryKind.EXPENSE)
         assertEquals("Pets", money.category(newId)!!.name)
     }
+
+    // ---------- Undo puts everything back ----------
+
+    @Test
+    fun deletingALoanAndUndoingBringsBackTheDebtItsPlanAndEveryEntry() = runTest {
+        val ali = people.addPerson("Ali")
+        val debtId = people.createDebt(ali, DebtDirection.LENT, cashId, today,
+            DebtMath.planInstallments(9_000_00, 3, today.plusMonths(1), Frequency.MONTHLY), frequency = Frequency.MONTHLY)
+        people.recordRepayment(debtId, 2_000_00, cashId, today)
+
+        val removed = people.deleteDebtForUndo(debtId)!!
+        assertTrue(db.debtDao().getForPerson(ali).isEmpty())
+        assertTrue(db.entryDao().observeAll().first().isEmpty())
+
+        people.restoreDebt(removed)
+        val back = db.debtDao().getWithDetails(debtId)!!
+        assertEquals(3, back.installments.size)
+        assertEquals(2, back.entries.size) // the loan and the repayment
+        assertEquals(2_000_00L, DebtMath.repaidOf(back))
+    }
+
+    @Test
+    fun deletingATaskAndUndoingBringsBackItsSubtasks() = runTest {
+        val parentId = tasks.addTask(Task(listId = listId(), title = "Trip"))
+        tasks.addTask(Task(listId = listId(), title = "Book tickets", parentId = parentId))
+        val parent = db.taskDao().get(parentId)!!
+        val subs = tasks.subtasksOf(parentId)
+        assertEquals(1, subs.size)
+
+        tasks.deleteTask(parent)
+        assertTrue(tasks.allTasks.first().isEmpty()) // the subtask went with it
+
+        tasks.restoreDeleted(parent, subs)
+        assertEquals(listOf("Book tickets", "Trip"), tasks.allTasks.first().map { it.title }.sorted())
+        assertEquals(parentId, tasks.subtasksOf(parentId).single().parentId)
+    }
+
+    @Test
+    fun movingATaskToAnotherListTakesItsSubtasksAlong() = runTest {
+        val work = tasks.addList("Work")
+        val parentId = tasks.addTask(Task(listId = listId(), title = "Report"))
+        tasks.addTask(Task(listId = listId(), title = "Collect numbers", parentId = parentId))
+
+        tasks.updateTask(db.taskDao().get(parentId)!!.copy(listId = work))
+
+        assertEquals(work, db.taskDao().get(parentId)!!.listId)
+        assertEquals(work, tasks.subtasksOf(parentId).single().listId)
+    }
+
+    @Test
+    fun archivingAnAccountUnlinksTheBillsPaidFromIt() = runTest {
+        val bankId = db.accountDao().getActive().first { it.type == AccountType.BANK }.id
+        val billId = tasks.addTask(Task(listId = listId(), title = "Internet", dueDate = today, amountPaisa = 3_200_00, accountId = bankId))
+
+        money.archiveAccount(money.account(bankId)!!)
+
+        assertTrue(money.account(bankId)!!.isArchived)
+        assertNull(db.taskDao().get(billId)!!.accountId) // it falls back to the first account when logged
+    }
 }

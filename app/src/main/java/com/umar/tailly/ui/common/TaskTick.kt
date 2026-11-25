@@ -24,7 +24,7 @@ object TaskTick {
             }
             // A money task (bill, allowance, invoice): Figma "Log money task" asks how it was paid first.
             if (task.amountPaisa != null) {
-                Routes.logMoneyTask(fragment, task.id)
+                Routes.logMoneyTask(fragment, task.id, task.dueDate?.toEpochDay() ?: -1L)
                 return@launch
             }
             val before = repo.tick(task)

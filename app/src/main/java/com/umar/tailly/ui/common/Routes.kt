@@ -99,7 +99,9 @@ object Routes {
     fun quickAddTask(from: Fragment, listId: Long = -1L, title: String? = null, due: LocalDate? = null) =
         from.go(R.id.nav_quick_add_task, bundleOf("listId" to listId, "title" to title, "dueEpochDay" to (due?.toEpochDay() ?: -1L)), animate = false)
     fun editTask(from: Fragment, taskId: Long) = from.go(R.id.nav_edit_task, bundleOf("taskId" to taskId))
-    fun logMoneyTask(from: Fragment, taskId: Long) = from.go(R.id.nav_log_money_task, bundleOf("taskId" to taskId), animate = false)
+    /** [dueDay]: the due date (epoch day) the caller was showing for this bill, or -1. An old one is refused. */
+    fun logMoneyTask(from: Fragment, taskId: Long, dueDay: Long = -1L) =
+        from.go(R.id.nav_log_money_task, bundleOf("taskId" to taskId, "dueDay" to dueDay), animate = false)
 
     // ── Voice ──
     fun voice(from: Fragment) = from.go(R.id.nav_voice, animate = false)
