@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.entry
 
+import com.umar.tailly.ui.common.dp
 import android.os.Bundle
 import android.view.View
 import androidx.core.view.ViewCompat
@@ -47,8 +48,8 @@ class EntryDetailFragment : Fragment(R.layout.entry_fragment_detail) {
 
         ViewCompat.setOnApplyWindowInsetsListener(b.scroll) { _, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            b.content.updatePadding(top = bars.top + EntryUi.dp(requireContext(), 20))
-            b.bottomSpace.updateLayoutParams { height = maxOf(EntryUi.dp(requireContext(), 32), bars.bottom + EntryUi.dp(requireContext(), 8)) }
+            b.content.updatePadding(top = bars.top + requireContext().dp(20))
+            b.bottomSpace.updateLayoutParams { height = maxOf(requireContext().dp(32), bars.bottom + requireContext().dp(8)) }
             insets
         }
         b.scroll.driveStatusScrim()

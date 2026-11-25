@@ -19,12 +19,9 @@
     <string name="entry_type_adjustment">Balance fix</string>
 
     <!-- Details block -->
-    <string name="entry_category">Category</string>
-    <string name="entry_source">Source</string>
     <!-- Chips above the keypad: which card or bank the money comes from / goes into -->
     <string name="entry_from_account">Paid from</string>
     <string name="entry_into_account">Received into</string>
-    <string name="entry_more">More</string>
     <string name="entry_transfer_label">Transfer</string>
     <string name="entry_transfer_note">Moves money between your own accounts. It doesn\'t count as money in or out.</string>
     <string name="entry_one_time">One-time</string>
@@ -67,6 +64,7 @@
 
     <!-- Helper line under the amount -->
     <string name="entry_helper_no_amount">Type an amount to save</string>
+    <string name="entry_helper_too_large">That is more than Tailly can save. Check for an extra zero.</string>
     <string name="entry_helper_left">From %1$s &#183; %2$s left after this</string>
     <string name="entry_helper_income">Into %1$s &#183; %2$s after this</string>
     <string name="entry_helper_transfer">%1$s has %2$s</string>
@@ -103,7 +101,13 @@
     <string name="entry_saved">%1$s saved.</string>
     <string name="entry_changes_saved">Changes saved.</string>
     <string name="entry_deleted">Entry deleted.</string>
-    <string name="entry_not_saved">Couldn\'t save: %1$s</string>
+    <string name="entry_error_generic">Couldn\'t save that. Nothing was changed.</string>
+    <string name="entry_error_amount">Type an amount above zero.</string>
+    <string name="entry_error_category">Pick a category first.</string>
+    <string name="entry_error_person">Pick a person first.</string>
+    <string name="entry_error_debt">Pick the loan this repayment is for.</string>
+    <string name="entry_error_transfer">Pick a different account to move the money to.</string>
+    <string name="entry_undo_failed">Couldn\'t undo that. Open the entry and change it by hand.</string>
 
     <!-- Entry detail -->
     <string name="entry_detail_title">Entry</string>

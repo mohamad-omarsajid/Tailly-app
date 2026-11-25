@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.tasks
 
+import com.umar.tailly.ui.common.TaillySnackbar
 import android.app.Activity
 import android.content.Context
 import androidx.fragment.app.FragmentActivity
@@ -53,6 +54,6 @@ internal object TaskSnack {
     fun show(activity: Activity, message: String, undo: (suspend () -> Unit)? = null) {
         val host = activity as? FragmentActivity ?: return
         val onUndo: (() -> Unit)? = if (undo == null) null else fun() { host.lifecycleScope.launch { undo() } }
-        EntryUi.snackbar(host, message, onUndo = onUndo)
+        TaillySnackbar.show(host, message, onUndo = onUndo)
     }
 }

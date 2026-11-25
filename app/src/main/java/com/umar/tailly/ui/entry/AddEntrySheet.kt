@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.entry
 
+import com.umar.tailly.ui.common.TaillySnackbar
 import com.umar.tailly.data.NewEntry
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -142,11 +143,6 @@ class AddEntrySheet : TaillySheet() {
                 else -> R.string.entry_new
             },
         )
-        // Kit workaround: view_amount_keypad.xml has mis-encoded − × ÷ labels.
-        b.keypad.opMinus.text = "−"
-        b.keypad.opTimes.text = "×"
-        b.keypad.opDivide.text = "÷"
-
         restore(savedInstanceState)
         val startAmount = savedInstanceState?.getLong(S_AMOUNT, 0L)?.takeIf { it > 0 } ?: argLong("amountPaisa")
         pad = AmountKeypad(b.keypad, b.amount, startAmount) { if (pad != null) render() }
@@ -324,7 +320,8 @@ class AddEntrySheet : TaillySheet() {
                 b.detailsNote.setText(R.string.entry_transfer_note)
             }
             else -> {
-                val person = people().firstOrNull { it.id == personId }
+                // this.people: the list of people. A local Boolean called "people" (is this a People entry?) hides it here.
+                val person = this.people.firstOrNull { it.id == personId }
                 val theirs = personDebts()
                 // Editing a repayment that settled its loan: talk about what they still owe overall, not "Nothing owed"
                 val focus = if (type.isRepayment) {
@@ -345,7 +342,6 @@ class AddEntrySheet : TaillySheet() {
         }
     }
 
-    private fun people() = people
 
     /**
      * The cards and banks, as chips, in the same order as Home's card stack: tap the one the money comes
@@ -507,6 +503,7 @@ class AddEntrySheet : TaillySheet() {
             return getString(R.string.entry_helper_amount_locked) to true
         }
         val helper: Helper? = when {
+            amount == null && pad?.isTooLarge == true -> Helper.TooLarge
             amount == null -> Helper.NoAmount
             e != null && e.type.isRepayment && amount > editLimit(e) -> Helper.TooMuch(editLimit(e))
             e != null -> Helper.Editing(e.title.ifBlank { titleFallback() }, account)
@@ -521,8 +518,8 @@ class AddEntrySheet : TaillySheet() {
                     else -> EntryLogic.personHelper(type, account, balance, amount, Names.firstWord(person.name), DebtMath.netWithPerson(personDebts()))
                 }
             }
-            type == EntryType.TRANSFER -> EntryLogic.helper(type, amount, account, balance, false, null)
-            else -> EntryLogic.helper(type, amount, account, balance, fromBalanceCheck, null)
+            type == EntryType.TRANSFER -> EntryLogic.helper(type, amount, account, balance, false)
+            else -> EntryLogic.helper(type, amount, account, balance, fromBalanceCheck)
         }
         return format(helper)
     }
@@ -530,7 +527,7 @@ class AddEntrySheet : TaillySheet() {
     private fun format(h: Helper?): Pair<String?, Boolean> = when (h) {
         null -> null to false
         Helper.NoAmount -> getString(R.string.entry_helper_no_amount) to false
-        Helper.AmountLocked -> getString(R.string.entry_helper_amount_locked) to true
+        Helper.TooLarge -> getString(R.string.entry_helper_too_large) to true
         is Helper.Editing -> getString(R.string.entry_helper_editing, h.title, h.account) to false
         is Helper.BelowZero -> getString(R.string.entry_helper_below_zero, h.account, MoneyFormat.signedMoney(h.balanceAfter)) to true
         is Helper.MatchesBank -> getString(R.string.entry_helper_matches_bank, h.account, MoneyFormat.money(h.balanceAfter)) to false
@@ -647,8 +644,8 @@ class AddEntrySheet : TaillySheet() {
                     )
                     app.moneyRepository.updateEntry(updated)
                     val anchor = activity.findViewById<View>(R.id.entryDetailActions)?.takeIf { it.isShown }
-                    EntryUi.snackbar(activity, activity.getString(R.string.entry_changes_saved), anchor) {
-                        activity.lifecycleScope.launch { runCatching { app.moneyRepository.updateEntry(e) } }
+                    TaillySnackbar.show(activity, activity.getString(R.string.entry_changes_saved), anchor) {
+                        TaillySnackbar.runUndo(activity) { app.moneyRepository.updateEntry(e) }
                     }
                     return@launch
                 }
@@ -666,11 +663,13 @@ class AddEntrySheet : TaillySheet() {
                 )
                 // Opened from a person's screen: PersonFragment shows its own "Loan to X saved." snackbar.
                 if (openedFromPerson && EntryLogic.isPeople(type)) return@launch
-                EntryUi.snackbar(activity, activity.getString(R.string.entry_saved, savedName)) {
-                    activity.lifecycleScope.launch { undo() }
+                TaillySnackbar.show(activity, activity.getString(R.string.entry_saved, savedName)) {
+                    TaillySnackbar.runUndo(activity, undo)
                 }
+            } catch (ex: kotlinx.coroutines.CancellationException) {
+                throw ex // the screen is closing: nothing to tell the user
             } catch (ex: Exception) {
-                EntryUi.snackbar(activity, activity.getString(R.string.entry_not_saved, ex.message ?: ""), onUndo = null)
+                TaillySnackbar.show(activity, EntryUi.errorText(activity, ex), onUndo = null)
             }
         }
         dismissAllowingStateLoss()

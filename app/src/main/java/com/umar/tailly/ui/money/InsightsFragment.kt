@@ -1,9 +1,9 @@
 package com.umar.tailly.ui.money
 
+import com.umar.tailly.ui.common.CategoryBar
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.ViewCompat
@@ -251,7 +251,7 @@ class InsightsFragment : Fragment(R.layout.insights_fragment) {
             val label = row.label ?: getString(
                 if (group.title == R.string.insights_by_person) R.string.insights_no_payer else R.string.insights_other,
             )
-            card.addView(bar(label, row.paisa, hidden, row.paisa.toFloat() / biggest, if (i == 0) dp(12) else dp(14)).apply {
+            card.addView(CategoryBar.make(ctx, label, row.paisa, hidden, row.paisa.toFloat() / biggest, if (i == 0) dp(12) else dp(14)).apply {
                 // "Tap a row to see its entries in Activity": category rows open Activity filtered to it
                 if (group.title != R.string.insights_by_person && row.id != null && row.label != null) setOnClickListener {
                     MoneyFilterRequest.categoryId = row.id
@@ -263,38 +263,5 @@ class InsightsFragment : Fragment(R.layout.insights_fragment) {
     }
 
     /** CategoryBar (171:4173): "Food   PKR 6,200" over a 6dp sand bar, 6 apart. Fill = exact ratio to the biggest. */
-    private fun bar(name: String, paisa: Long, hidden: Boolean, fraction: Float, gapAbove: Int): View {
-        val ctx = requireContext()
-        val row = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                .apply { topMargin = gapAbove }
-        }
-        val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        top.addView(TextView(ctx).apply {
-            setTextAppearance(R.style.TextAppearance_Tailly_BodyMd)
-            includeFontPadding = false
-            androidx.core.widget.TextViewCompat.setLineHeight(this, dp(20))
-            maxLines = 1
-            ellipsize = android.text.TextUtils.TruncateAt.END
-            text = name
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(8) })
-        top.addView(TextView(ctx).apply {
-            setTextAppearance(R.style.TextAppearance_Tailly_BodyMd_Medium)
-            includeFontPadding = false
-            androidx.core.widget.TextViewCompat.setLineHeight(this, dp(20))
-            maxLines = 1
-            text = MoneyFormat.money(paisa, hidden)
-        })
-        row.addView(top)
-        val track = FrameLayout(ctx).apply { setBackgroundResource(R.drawable.bg_track) }
-        row.addView(track, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6)).apply { topMargin = dp(6) })
-        track.post {
-            val fill = View(ctx).apply { setBackgroundResource(R.drawable.bg_track_fill_highlight) }
-            track.addView(fill, FrameLayout.LayoutParams((track.width * fraction).roundToInt().coerceAtLeast(dp(6)), dp(6)))
-        }
-        return row
-    }
-
     private fun dp(v: Int) = (v * resources.displayMetrics.density).roundToInt()
 }

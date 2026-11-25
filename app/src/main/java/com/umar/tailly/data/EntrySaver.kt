@@ -110,9 +110,12 @@ class EntrySaver(
         val undoTick = tickBill(new.taskId)
 
         val undo: suspend () -> Unit = {
-            // Each half is taken back on its own: a failure in one must not block the other
-            runCatching { undoEntry() }
-            runCatching { undoTick?.invoke() }
+            // Each half is taken back on its own: a failure in one must not block the other.
+            // If either failed, the caller hears about it and can tell the user.
+            val entry = runCatching { undoEntry() }
+            val tick = runCatching { undoTick?.invoke() }
+            entry.exceptionOrNull()?.let { throw it }
+            tick.exceptionOrNull()?.let { throw it }
         }
         undo
     }

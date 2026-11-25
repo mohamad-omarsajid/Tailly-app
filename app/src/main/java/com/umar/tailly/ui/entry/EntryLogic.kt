@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.entry
 
+import com.umar.tailly.data.people.DebtMath
 import com.umar.tailly.data.local.DebtDirection
 import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.data.local.Frequency
@@ -42,8 +43,8 @@ sealed class Helper {
     data class TooMuch(val outstandingPaisa: Long) : Helper()
     /** A repayment more than everything they owe across all their loans. */
     data class TooMuchTotal(val outstandingPaisa: Long) : Helper()
-    /** Lent / borrowed amount can't change in edit mode (the debt's plan depends on it). */
-    data object AmountLocked : Helper()
+    /** More than the app allows (EntryRules.MAX_AMOUNT_PAISA): almost surely an extra zero. */
+    data object TooLarge : Helper()
 }
 
 /** Plain rules for the Add entry sheet, kept apart so unit tests can check them. */
@@ -104,10 +105,8 @@ object EntryLogic {
         account: String,
         balance: Long?,
         fromBalanceCheck: Boolean,
-        editingTitle: String?,
     ): Helper? {
         if (amount == null) return Helper.NoAmount
-        if (editingTitle != null) return Helper.Editing(editingTitle, account)
         if (balance == null) return null
         val after = balanceAfter(type, balance, amount)
         if (moneyOut(type) && after < 0) return Helper.BelowZero(account, after)
@@ -137,12 +136,8 @@ object EntryLogic {
 
     val PLAN_OPTIONS = listOf(2, 3, 4, 6)
 
-    /** Each installment as DebtMath splits it (whole rupees when it can). */
-    fun eachInstallment(totalPaisa: Long, count: Int): Long {
-        val wholeRupees = totalPaisa % 100 == 0L && totalPaisa / 100 >= count
-        val unit = if (wholeRupees) 100L else 1L
-        return (totalPaisa / unit / count) * unit
-    }
+    /** Each installment, exactly as it will be saved (DebtMath does the split; the last one takes the rest). */
+    fun eachInstallment(totalPaisa: Long, count: Int): Long = DebtMath.regularInstallment(totalPaisa, count)
 
     // ── Person row ("Next due 15 Nov · 2 of 5 paid") ──
 

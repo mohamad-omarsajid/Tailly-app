@@ -33,20 +33,10 @@
         <item quantity="other">Across %d accounts</item>
     </plurals>
     <string name="home_last_checked">last checked %1$s</string>
-    <string name="home_today">Today</string>
     <string name="home_add_task">Add a task</string>
-    <string name="home_overdue_group">Overdue · %1$d</string>
-    <string name="home_due_today_group">Due today · %1$d</string>
-    <string name="home_no_date_group">No date · %1$d</string>
-    <string name="home_open_tasks">Open Tasks</string>
     <string name="home_tasks_title">Tasks</string>
     <string name="home_see_all_tasks">See all tasks</string>
     <plurals name="home_open_count"><item quantity="one">%1$d open</item><item quantity="other">%1$d open</item></plurals>
-    <plurals name="home_tomorrow_tasks">
-        <item quantity="one">Tomorrow · %d task</item>
-        <item quantity="other">Tomorrow · %d tasks</item>
-    </plurals>
-    <string name="home_nothing_tomorrow">Nothing tomorrow</string>
     <string name="home_balance_check">Balance check</string>
     <plurals name="home_balance_check_meta">
         <item quantity="one">%d account · 1 min</item>
@@ -100,9 +90,7 @@
     <string name="days_late">%1$d days late</string>
     <string name="one_day_late">1 day late</string>
     <string name="checked_on">Checked %1$s</string>
-    <string name="repeat_monthly">Monthly</string>
     <string name="repeat_daily">Daily</string>
-    <string name="repeat_weekly">Weekly</string>
     <string name="repeat_yearly">Yearly</string>
     <string name="transfer_arrow">%1$s → %2$s</string>
 

@@ -257,15 +257,9 @@ class DrawerFragment : DialogFragment() {
     private fun export(uri: Uri) {
         val ctx = requireContext().applicationContext
         viewLifecycleOwner.lifecycleScope.launch {
-            val ok = Backup.exportCsv(ctx, uri)
+            val message = SettingsUi.exportCsv(ctx, uri)
             if (!isAdded || _binding == null) return@launch
-            if (ok) {
-                val count = Backup.entryCount(ctx)
-                val place = Backup.placeName(ctx, uri) ?: getString(R.string.settings_place_folder)
-                snackbar(getString(R.string.settings_exported, count, place))
-            } else {
-                snackbar(getString(R.string.settings_export_failed))
-            }
+            snackbar(message)
         }
     }
 
@@ -287,11 +281,6 @@ class DrawerFragment : DialogFragment() {
         requireContext().packageManager.getPackageInfo(requireContext().packageName, 0).versionName ?: ""
     } catch (e: Exception) {
         ""
-    }
-
-    private fun ordinal(day: Int): String {
-        val suffix = if (day in 11..13) "th" else when (day % 10) { 1 -> "st"; 2 -> "nd"; 3 -> "rd"; else -> "th" }
-        return "$day$suffix"
     }
 }
 

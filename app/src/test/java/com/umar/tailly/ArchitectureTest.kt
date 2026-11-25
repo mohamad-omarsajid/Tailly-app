@@ -46,4 +46,20 @@ class ArchitectureTest {
             offenders.isEmpty(),
         )
     }
+
+    /**
+     * The other direction: the data layer (tables, repositories, money rules) must not know screens exist.
+     * Then the rules can be tested, and reused by a widget or a reminder, without any screen at all.
+     */
+    @Test
+    fun theDataLayerNeverDependsOnScreens() {
+        val offenders = listOf("data", "security")
+            .flatMap { File(sources, it).walkTopDown().filter { f -> f.extension == "kt" }.toList() }
+            .flatMap { file ->
+                file.readLines().mapIndexedNotNull { index, line ->
+                    if (Regex("""^import com\.umar\.tailly\.(ui|notify|widget)\.""").containsMatchIn(line)) "${file.relativeTo(sources)}:${index + 1}  ${line.trim()}" else null
+                }
+            }
+        assertTrue("The data layer imports screen code:\n" + offenders.joinToString("\n"), offenders.isEmpty())
+    }
 }

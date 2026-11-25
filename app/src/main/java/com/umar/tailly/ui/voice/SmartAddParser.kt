@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.voice
 
+import com.umar.tailly.data.money.EntryRules
 import com.umar.tailly.data.local.EntryType
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -254,8 +255,12 @@ object SmartAddParser {
                 if (mult != null) { value = value.multiply(mult.toBigDecimal()); nextTok.used = true }
             }
             toks.forEach { if (!it.used && it.low in CURRENCY) it.used = true }
-            val paisa = value.multiply(100.toBigDecimal()).toLong()
-            return if (paisa > 0) paisa else null
+            // Anything over the app's limit is not an amount: a phone number, an ID, a mis-heard figure.
+            // (Checked as BigDecimal, before turning it into a Long, so a huge number can't wrap around.)
+            val paisa = value.multiply(100.toBigDecimal())
+            if (paisa > EntryRules.MAX_AMOUNT_PAISA.toBigDecimal()) return null
+            val whole = paisa.setScale(0, java.math.RoundingMode.HALF_UP).toLong()
+            return if (whole > 0) whole else null
         }
         return null
     }

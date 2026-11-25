@@ -5,7 +5,6 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import androidx.core.view.doOnPreDraw
@@ -117,7 +116,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         // The heading and "See all tasks" open the Tasks tab: every task, ever
         val openTasks = View.OnClickListener { requireActivity().findViewById<View>(R.id.tabTasks)?.performClick() }
         binding.todayTitle.setOnClickListener(openTasks)
-        binding.todayFooter.setOnClickListener(openTasks)
         binding.spendingAdd.setOnClickListener { Routes.addEntry(this) }
         binding.balanceCheckStart.setOnClickListener { Routes.balanceCheck(this) }
         binding.avatar.setOnClickListener { Routes.drawer(this) }
@@ -359,17 +357,6 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
     private fun blockMoney(amount: String, @ColorRes currencyColor: Int): CharSequence =
         requireContext().moneyWithCurrency(amount, 12, currencyColor, R.font.geist_medium)
-
-    private fun groupLabel(text: String, @ColorRes colorRes: Int): View =
-        TextView(requireContext()).apply {
-            setTextAppearance(R.style.TextAppearance_Tailly_BodySm_Medium)
-            setTextColor(color(colorRes))
-            this.text = text
-        }
-
-    private fun gap(heightDp: Int): View = View(requireContext()).apply {
-        layoutParams = ViewGroup.LayoutParams(1, dp(heightDp))
-    }
 
     /** Spending room bars: 36dp tall area, tallest day = 34dp, days still to come = 4dp track. */
     private fun drawDayBars(days: List<Long?>) {

@@ -2,7 +2,6 @@
 <!-- Voice entry, Smart add, home screen widgets and notifications (owned by the Voice area). -->
 <resources>
     <!-- ── Smart add (typing) ── -->
-    <string name="voice_couldnt_read">Couldn’t read that. Try “Rickshaw 300”.</string>
 
     <!-- ── VoiceSheet (Figma 124:4687) ── -->
     <string name="voice_listening">Listening</string>

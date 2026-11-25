@@ -14,7 +14,6 @@ object MoneyFormat {
 
     private val symbols = DecimalFormatSymbols(Locale.US)
     private val whole = DecimalFormat("#,##0", symbols)
-    private val withPaisa = DecimalFormat("#,##0.00", symbols)
 
     /** The code before every amount when nothing has been chosen yet. */
     const val DEFAULT_CURRENCY = "PKR"
@@ -34,7 +33,9 @@ object MoneyFormat {
     fun amount(paisa: Long): String {
         val sign = if (paisa < 0) "−" else ""
         val p = abs(paisa)
-        val text = if (p % 100 == 0L) whole.format(p / 100) else withPaisa.format(p / 100.0)
+        // Rupees and paisa are formatted as two whole numbers: 15050 → "150" + "." + "50"
+        val rupees = whole.format(p / 100)
+        val text = if (p % 100 == 0L) rupees else rupees + "." + (p % 100).toString().padStart(2, '0')
         return sign + text
     }
 

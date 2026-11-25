@@ -31,6 +31,9 @@ class AppLockSetupActivity : AppCompatActivity() {
     companion object {
         private const val EXTRA_IS_RESET = "is_reset"
 
+        /** Settings › App lock › Change PIN: only the PIN changes. Sent by SettingsUi.openAppLockSetup. */
+        const val EXTRA_CHANGE_PIN = "changePin"
+
         /** Opening this screen after Forgot PIN (no back button: the lock screen comes back instead). */
         fun forReset(context: Context): Intent =
             Intent(context, AppLockSetupActivity::class.java).putExtra(EXTRA_IS_RESET, true)
@@ -39,6 +42,9 @@ class AppLockSetupActivity : AppCompatActivity() {
     private lateinit var binding: ActivityCreatePinBinding
     private lateinit var pinPad: PinPad
     private var isReset = false
+
+    /** Changing an existing PIN (not setting the lock up for the first time). */
+    private var isChange = false
 
     /** The first PIN typed, waiting to be confirmed. null = we're on the first round. */
     private var firstPin: String? = null
@@ -51,6 +57,7 @@ class AppLockSetupActivity : AppCompatActivity() {
         binding.root.applyAuthInsets(gapAboveBottomDp = 24)
 
         isReset = intent.getBooleanExtra(EXTRA_IS_RESET, false)
+        isChange = intent.getBooleanExtra(EXTRA_CHANGE_PIN, false)
         firstPin = savedInstanceState?.getString("first_pin")
 
         binding.topTitle.setText(if (isReset) R.string.auth_reset_top else R.string.auth_app_lock_top)
@@ -69,7 +76,8 @@ class AppLockSetupActivity : AppCompatActivity() {
         }
 
         val canFingerprint = Biometrics.canUseFingerprint(this)
-        binding.fingerprintRow.isVisible = canFingerprint
+        // Changing the PIN doesn't ask about fingerprint again: that choice is already made in Settings
+        binding.fingerprintRow.isVisible = canFingerprint && !isChange
         binding.fingerprintRow.setOnClickListener { binding.fingerprintSwitch.toggle() }
         if (isReset && savedInstanceState == null) {
             lifecycleScope.launch {
@@ -136,7 +144,8 @@ class AppLockSetupActivity : AppCompatActivity() {
             val store = app.profileStore
             store.setPin(pin)
             store.setAppLockEnabled(true)
-            store.setFingerprintEnabled(fingerprint)
+            // A new PIN must not quietly switch fingerprint unlock off: only first-time setup sets it
+            if (!isChange) store.setFingerprintEnabled(fingerprint)
             // Just proved who you are: don't ask again until the next time away
             AppLock.unlock()
             setResult(Activity.RESULT_OK)

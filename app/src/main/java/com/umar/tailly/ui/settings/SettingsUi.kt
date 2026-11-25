@@ -1,5 +1,7 @@
 package com.umar.tailly.ui.settings
 
+import com.umar.tailly.data.backup.Backup
+import com.umar.tailly.ui.common.forCategory
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -38,7 +40,7 @@ internal object SettingsUi {
 
     /** A category's icon: the saved name (ic_<name>), else by its name like everywhere else. */
     @DrawableRes
-    fun categoryIcon(context: Context, category: Category): Int = iconByName(context, category.icon) ?: Icons.forCategory(category.name)
+    fun categoryIcon(context: Context, category: Category): Int = Icons.forCategory(context, category)
 
     @DrawableRes
     fun iconByName(context: Context, name: String?): Int? {
@@ -53,11 +55,23 @@ internal object SettingsUi {
         "car", "fork_knife", "lightbulb", "shopping_bag", "briefcase",
     )
 
+    /**
+     * Export CSV: writes every entry to [uri] and returns the sentence to show the user,
+     * "Exported 312 entries to Downloads." or why it didn't work. The drawer and the Backup screen both call this.
+     */
+    suspend fun exportCsv(context: Context, uri: android.net.Uri): String =
+        if (Backup.exportCsv(context, uri)) {
+            val place = Backup.placeName(context, uri) ?: context.getString(R.string.settings_place_folder)
+            context.getString(R.string.settings_exported, Backup.entryCount(context), place)
+        } else {
+            context.getString(R.string.settings_export_failed)
+        }
+
     /** Opens the PIN setup screen (owned by the auth area). False if it isn't in this build yet. */
     fun openAppLockSetup(fragment: Fragment, changePin: Boolean = false): Boolean = try {
         fragment.startActivity(
             Intent().setClassName(fragment.requireContext(), "com.umar.tailly.ui.auth.AppLockSetupActivity")
-                .putExtra("changePin", changePin),
+                .putExtra("changePin", changePin), // read as AppLockSetupActivity.EXTRA_CHANGE_PIN
         )
         true
     } catch (e: ActivityNotFoundException) {

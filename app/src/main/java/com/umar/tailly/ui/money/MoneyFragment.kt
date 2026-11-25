@@ -1,9 +1,9 @@
 package com.umar.tailly.ui.money
 
+import com.umar.tailly.ui.common.CategoryBar
 import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.view.ViewCompat
@@ -33,7 +33,6 @@ import com.umar.tailly.ui.common.moneyWithCurrency
 import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlin.math.roundToInt
 
 /** Money tab, Activity section (Figma "Money · Activity"). Accounts and People sections come next. */
 class MoneyFragment : Fragment(R.layout.fragment_money) {
@@ -178,7 +177,7 @@ class MoneyFragment : Fragment(R.layout.fragment_money) {
         binding.topSpendingLabel.isVisible = hasSpending
         top.isVisible = hasSpending
         val max = ui.topSpending.maxOfOrNull { it.second }?.takeIf { it > 0 } ?: 1L
-        ui.topSpending.forEachIndexed { i, (name, paisa) -> top.addView(categoryRow(name, paisa, ui.hidden, paisa.toFloat() / max, i > 0).apply {
+        ui.topSpending.forEachIndexed { i, (name, paisa) -> top.addView(CategoryBar.make(requireContext(), name, paisa, ui.hidden, paisa.toFloat() / max, if (i > 0) dp(12) else 0).apply {
             setOnClickListener { viewModel.filterBy(ui.topSpendingIds.getOrNull(i)) }
         }) }
 
@@ -215,33 +214,6 @@ class MoneyFragment : Fragment(R.layout.fragment_money) {
         binding.emptyMonth.isVisible = empty
         // First data on this screen: its sections rise in one after another (once)
         if (!entered) { entered = true; binding.activityPane.staggerIn() }
-    }
-
-    /** "Food   PKR 6,200" over a 6dp sand bar. */
-    private fun categoryRow(name: String, paisa: Long, hidden: Boolean, fraction: Float, gapAbove: Boolean): View {
-        val ctx = requireContext()
-        val row = LinearLayout(ctx).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                .apply { if (gapAbove) topMargin = dp(12) }
-        }
-        val top = LinearLayout(ctx).apply { orientation = LinearLayout.HORIZONTAL }
-        top.addView(TextView(ctx).apply {
-            setTextAppearance(R.style.TextAppearance_Tailly_BodyMd)
-            text = name
-        }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
-        top.addView(TextView(ctx).apply {
-            setTextAppearance(R.style.TextAppearance_Tailly_BodyMd_Medium)
-            text = MoneyFormat.money(paisa, hidden)
-        })
-        row.addView(top)
-        val track = FrameLayout(ctx).apply { setBackgroundResource(R.drawable.bg_track) }
-        row.addView(track, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(6)).apply { topMargin = dp(6) })
-        track.post {
-            val fill = View(ctx).apply { setBackgroundResource(R.drawable.bg_track_fill_highlight) }
-            track.addView(fill, FrameLayout.LayoutParams((track.width * fraction).roundToInt().coerceAtLeast(dp(6)), dp(6)))
-        }
-        return row
     }
 
     /** The white "Freelance  ×" chip; tapping it shows every entry again. */

@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.entry
 
+import com.umar.tailly.ui.common.TaillySnackbar
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
@@ -108,8 +109,8 @@ object EntryActions {
                     suspend { app.moneyRepository.restoreEntry(entry) } // same id, so links (Entry detail) still work
                 }
             }
-            EntryUi.snackbar(activity, activity.getString(R.string.entry_deleted), anchor) {
-                activity.lifecycleScope.launch { runCatching { undo() } }
+            TaillySnackbar.show(activity, activity.getString(R.string.entry_deleted), anchor) {
+                TaillySnackbar.runUndo(activity, undo)
             }
         }
     }

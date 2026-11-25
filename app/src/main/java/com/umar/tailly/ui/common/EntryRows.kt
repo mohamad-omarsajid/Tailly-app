@@ -41,7 +41,7 @@ object EntryRows {
         val to = entry.toAccountId?.let { names.accounts[it] }?.let { AccountCards.shortName(it.name) }.orEmpty()
         val person = entry.personId?.let { names.people[it] }
 
-        row.entryIcon.setImageResource(Icons.forEntry(entry.type, category?.name))
+        row.entryIcon.setImageResource(Icons.forEntry(ctx, entry.type, category))
         row.entryTitle.text = entry.title.ifBlank {
             category?.name ?: person?.name ?: when (entry.type) {
                 EntryType.ADJUSTMENT_IN, EntryType.ADJUSTMENT_OUT -> ctx.getString(R.string.entry_adjustment)
