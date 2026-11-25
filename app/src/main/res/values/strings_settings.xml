@@ -96,7 +96,11 @@
     <string name="settings_backup_failed_title">Backup didn\'t save</string>
     <string name="settings_backup_failed_body">The file couldn\'t be written. Free some space or choose another folder.</string>
     <string name="settings_backup_saved">Backup saved to %1$s.</string>
-    <string name="settings_restored">Restored. Your old data was backed up first.</string>
+    <string name="settings_restored">Restored. Your earlier data is kept here, under Restore.</string>
+    <string name="settings_before_last_restore">Data from before the last restore</string>
+    <string name="settings_undo_restore_title">Go back to the earlier data?</string>
+    <string name="settings_undo_restore_body">Everything on this phone is replaced with the copy Tailly saved on %1$s, just before your last restore. A copy of your current data is saved first.</string>
+    <string name="settings_undo_restore_action">Go back</string>
     <string name="settings_not_a_backup">That file isn\'t a Tailly backup.</string>
     <string name="settings_restore_failed">Restore didn\'t finish. Your data wasn\'t changed.</string>
     <string name="settings_place_folder">your folder</string>

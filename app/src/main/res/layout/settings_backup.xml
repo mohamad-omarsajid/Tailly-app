@@ -78,6 +78,15 @@
             android:layout_marginTop="16dp"
             android:text="@string/settings_restore_from_file" />
 
+        <!-- Only shown once a restore has happened: goes back to the data from before it -->
+        <include
+            android:id="@+id/undoRestore"
+            layout="@layout/settings_row"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="16dp"
+            android:visibility="gone" />
+
         <TextView
             style="@style/Tailly.Settings.GroupTitle"
             android:layout_marginTop="16dp"
