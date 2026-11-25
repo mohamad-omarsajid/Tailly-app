@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.umar.tailly.data.local.AppDatabase
 import com.umar.tailly.data.local.Debt
 import com.umar.tailly.data.local.DebtDirection
+import com.umar.tailly.data.local.DebtWithDetails
 import com.umar.tailly.data.local.Entry
 import com.umar.tailly.data.local.EntryType
 import com.umar.tailly.data.local.Frequency
@@ -36,6 +37,18 @@ class PeopleRepository(private val db: AppDatabase) {
     // ── People ──
 
     val activePeople: Flow<List<Person>> = people.observeActive()
+
+    /** Everyone, archived people too (old entries still need their names). */
+    val allPeople: Flow<List<Person>> = people.observeAll()
+
+    /** One person, or null if they're gone. */
+    suspend fun person(id: Long): Person? = people.get(id)
+
+    /** One person, kept up to date (null once they're deleted). */
+    fun observePerson(id: Long): Flow<Person?> = people.observeAll().map { all -> all.firstOrNull { it.id == id } }
+
+    /** Hides or brings back a person. Their entries and debts stay as they are. */
+    suspend fun setArchived(person: Person, archived: Boolean) = people.update(person.copy(isArchived = archived))
 
     suspend fun addPerson(name: String, phone: String = "", note: String = ""): Long {
         require(name.isNotBlank()) { "Name is required" }
@@ -189,5 +202,79 @@ class PeopleRepository(private val db: AppDatabase) {
         val details = debts.getWithDetails(debtId) ?: return@withTransaction
         details.entries.forEach { entries.delete(it) }
         debts.deleteDebt(details.debt) // installments go with it (CASCADE)
+    }
+
+    /**
+     * Deletes a debt and hands back everything it had, so Undo can call [restoreDebt] with it.
+     * null when the debt is already gone.
+     */
+    suspend fun deleteDebtForUndo(debtId: Long): DebtWithDetails? = db.withTransaction {
+        val details = debts.getWithDetails(debtId) ?: return@withTransaction null
+        deleteDebt(debtId)
+        details
+    }
+
+    /** Undo for [deleteDebtForUndo]: the debt, its plan and every entry go back with their old ids. */
+    suspend fun restoreDebt(details: DebtWithDetails) = db.withTransaction {
+        debts.insertDebt(details.debt)
+        debts.insertInstallments(details.installments)
+        details.entries.sortedBy { it.id }.forEach { entries.insert(it) }
+    }
+
+    /** Undo for a repayment that was split across loans: removes all its entries, or none. */
+    suspend fun deleteRepayments(entryIds: List<Long>) = db.withTransaction {
+        entryIds.forEach { id -> entries.get(id)?.let { entries.delete(it) } }
+    }
+
+    /** Undo for one saved entry on a person's screen. */
+    suspend fun deleteEntry(entry: Entry) = entries.delete(entry)
+
+    // ── Opening balances ("Before Tailly") ──
+    //
+    // What someone already owed before the app was installed. It is stored as a debt with one
+    // installment (no due date) and NO lending entry. So it changes what the person owes, without
+    // touching any account, and "Got back" / "I paid back" can still be recorded against it.
+
+    /** Adds a person with an optional opening balance, in one transaction. Returns the person's id. */
+    suspend fun addPersonWithOpening(name: String, phone: String, direction: DebtDirection?, amountPaisa: Long): Long {
+        require(name.isNotBlank()) { "Name is required" }
+        return db.withTransaction {
+            val id = people.insert(Person(name = name.trim(), phone = phone.trim()))
+            if (direction != null && amountPaisa > 0) insertOpening(id, direction, amountPaisa)
+            id
+        }
+    }
+
+    /**
+     * Sets a person's opening balance: none ([direction] null), or an amount one way.
+     * [existingDebtId] is the current opening debt and [repaidPaisa] how much was already repaid on it.
+     */
+    suspend fun setOpeningBalance(personId: Long, existingDebtId: Long?, repaidPaisa: Long, direction: DebtDirection?, amountPaisa: Long) =
+        db.withTransaction {
+            when {
+                existingDebtId == null -> if (direction != null && amountPaisa > 0) insertOpening(personId, direction, amountPaisa)
+                direction == null || amountPaisa <= 0 -> {
+                    // Repayments point at the debt, so it can only go once nothing was repaid on it
+                    if (repaidPaisa == 0L) debts.get(existingDebtId)?.let { debts.deleteDebt(it) }
+                }
+                else -> {
+                    val debt = debts.get(existingDebtId) ?: return@withTransaction
+                    // Once something was repaid, the repayments are "got back" or "paid back" for THIS direction,
+                    // so the direction stays, and the amount can't drop below what's already repaid.
+                    val newDirection = if (repaidPaisa > 0) debt.direction else direction
+                    val newAmount = amountPaisa.coerceAtLeast(repaidPaisa)
+                    debts.updateDebt(debt.copy(principalPaisa = newAmount, direction = newDirection))
+                    val plan = debts.installmentsOf(existingDebtId)
+                    debts.deleteInstallments(existingDebtId)
+                    debts.insertInstallments(DebtMath.resplit(plan, newAmount))
+                }
+            }
+        }
+
+    private suspend fun insertOpening(personId: Long, direction: DebtDirection, amountPaisa: Long) {
+        val debtId = debts.insertDebt(
+            Debt(personId = personId, direction = direction, principalPaisa = amountPaisa, startDate = LocalDate.now()),
+        )
+        debts.insertInstallments(listOf(Installment(debtId = debtId, number = 1, dueDate = null, amountPaisa = amountPaisa)))
     }
 }
