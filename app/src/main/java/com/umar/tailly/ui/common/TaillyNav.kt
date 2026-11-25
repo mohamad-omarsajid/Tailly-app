@@ -70,6 +70,8 @@ class TaillyNav(private val binding: ViewTaillyNavBinding) {
             v.label.typeface = if (on) medium else regular
             v.root.isSelected = on
             fadeColour(v, if (on) active else muted, animate)
+            // The opened tab's icon pops in (filled now) as the pill glides under it
+            if (on && animate) v.icon.readyPop(0.8f)
         }
         placePill(selected, animate)
     }

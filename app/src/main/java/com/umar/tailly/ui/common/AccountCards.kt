@@ -241,10 +241,10 @@ object AccountCards {
         val travel = kotlin.math.hypot((toX - fromX).toDouble(), (toY - fromY).toDouble()) / card.resources.displayMetrics.density
         val duration = (200 + travel * 0.35).toLong().coerceIn(240L, 340L)
 
-        // Cards starts building now, during the flight, and shows the moment the card lands (it waits for
-        // [landed]): no pause on landing. The card keeps flying over Home meanwhile.
+        // The flight runs on its own: building Cards during it froze the card for ~3 frames. Cards opens the
+        // moment the card lands (its page was built ahead of time, ViewPrewarm) and appears around the card,
+        // which rests in its spot meanwhile.
         landed = false
-        open()
         card.setLayerType(android.view.View.LAYER_TYPE_HARDWARE, null)
         android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
             this.duration = duration
@@ -260,13 +260,14 @@ object AccountCards {
             addListener(object : android.animation.AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: android.animation.Animator) {
                     card.rotation = 0f
-                    markLanded() // landed where Cards shows it: Cards appears around it (if it is ready)
+                    markLanded() // landed where Cards shows it
+                    open() // Cards appears around the resting card as soon as it is drawn
                     card.setLayerType(android.view.View.LAYER_TYPE_NONE, null)
                     // Home rebuilds the stack when it comes back; reset in case this view is kept
                     card.postDelayed({
                         for (i in 0 until stack.childCount) stack.getChildAt(i).apply { translationX = 0f; translationY = 0f; rotation = 0f }
                         stack.setTag(R.id.motion_target, false)
-                    }, 400)
+                    }, 1200) // after Cards covers Home (it shows within 1s at most), so the card never jumps back in view
                 }
             })
             start()
@@ -343,7 +344,8 @@ object AccountCards {
         )
 
         // Every card on the Cards screen has its eye, whatever it holds (even PKR 0)
-        b.cardEye.isVisible = actions != null
+        // No eye on the card itself: the eye in the top bar (and Home's) shows or hides everything at once
+        b.cardEye.isVisible = false
         b.cardEye.imageTintList = inkTint
         b.cardEye.setImageResource(if (show) R.drawable.ic_eye else R.drawable.ic_eye_slash)
         b.cardEye.contentDescription = ctx.getString(if (show) R.string.cards_hide_details else R.string.cards_show_details)
@@ -417,6 +419,26 @@ object AccountCards {
         AccountColour.TEAL -> R.drawable.card_art_teal
     }
 
-    /** "Meezan Bank" → "Meezan". Kept for widget/ and notify/; UI code calls [Names.firstWord]. */
-    fun shortName(name: String): String = Names.firstWord(name)
+    /**
+     * A short, still recognisable name for tight spots (widgets, entry rows, reminders): drops only filler
+     * words. "Meezan Bank" → "Meezan", "Bank Alfalah" → "Alfalah", "National Bank of Pakistan" → "NBP",
+     * "My Salary Account" stays whole (the first word alone, "My", said nothing).
+     */
+    fun shortName(name: String): String {
+        val t = name.trim()
+        KNOWN_SHORT[t.lowercase()]?.let { return it }
+        val kept = t.split(' ').filter { it.isNotBlank() }.filterNot { it.lowercase() in FILLER }
+        return if (kept.isEmpty()) t else kept.joinToString(" ")
+    }
+
+    private val FILLER = setOf("bank", "pakistan", "limited", "ltd", "ltd.", "of")
+    private val KNOWN_SHORT = mapOf(
+        "national bank of pakistan" to "NBP",
+        "standard chartered pakistan" to "Standard Chartered",
+        "bank al habib" to "Al Habib",
+        "js bank" to "JS Bank",
+        "mcb bank" to "MCB",
+        "united bank" to "UBL",
+        "habib bank" to "HBL",
+    )
 }

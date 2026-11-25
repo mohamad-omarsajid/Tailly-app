@@ -17,6 +17,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.umar.tailly.R
 import com.umar.tailly.ui.common.staggerIn
+import com.umar.tailly.ui.common.beginRows
+import com.umar.tailly.ui.common.arrive
 import com.umar.tailly.app
 import com.umar.tailly.data.local.Task
 import com.umar.tailly.data.local.TaskList
@@ -120,8 +122,10 @@ class TasksFragment : Fragment(R.layout.fragment_tasks) {
 
         binding.listTitle.text = listName.ifBlank { getString(R.string.tasks_starred) }
         binding.listCount.text = ui.openCount.toString()
+        binding.rows.beginRows()
         binding.rows.removeAllViews()
-        ui.rows.forEach { task -> binding.rows.addView(row(task, ui)) }
+        // A task just added slides in
+        ui.rows.forEach { task -> binding.rows.addView(row(task, ui).also { binding.rows.arrive(task.id, it) }) }
         binding.emptyList.isVisible = ui.rows.isEmpty()
 
         binding.completed.isVisible = ui.completed.isNotEmpty()

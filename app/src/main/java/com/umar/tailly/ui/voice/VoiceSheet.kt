@@ -141,6 +141,8 @@ class VoiceSheet : TaillySheet() {
                 app.moneyRepository.allCategories.first().filter { !it.isArchived }.map { it.name } +
                 app.peopleRepository.activePeople.first().map { it.name }
         }.getOrDefault(emptyList())
+        // The word fixer knows all of them, plus every bank and wallet Tailly knows ("amazon" → Meezan)
+        vocab = VoiceWords.vocabulary(names + com.umar.tailly.ui.common.Providers.allNames() + COMMON_WORDS)
         // Recognizers take a limited list: names first (they matter most), then the common words
         return ArrayList((names + COMMON_WORDS).filter { it.isNotBlank() }.distinct().take(100))
     }
@@ -148,16 +150,16 @@ class VoiceSheet : TaillySheet() {
     private fun findSources(): List<ComponentName?> {
         val ctx = requireContext()
         val list = mutableListOf<ComponentName?>()
-        // Google's online recognizer first: far more accurate than the on-device model, especially for
-        // Pakistani English, Urdu words and names. Without internet it fails at once and the next one is tried.
+        // Tailly needs no internet: the phone.s own on-device model first, then the phone.s speech service
+        // asked to stay offline (EXTRA_PREFER_OFFLINE: its downloaded language pack). Misheard names are fixed
+        // afterwards on the phone by VoiceWords ("amazon" → Meezan).
+        if (Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)) list += ON_DEVICE
         if (SpeechRecognizer.isRecognitionAvailable(ctx)) list += DEFAULT
         // Every installed speech service by name, Google's first (the most reliable on most phones)
         val services = ctx.packageManager.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), 0)
             .mapNotNull { it.serviceInfo?.let { s -> ComponentName(s.packageName, s.name) } }
             .sortedByDescending { it.packageName.startsWith("com.google") }
         list += services.take(4)
-        // The on-device model last: works offline, but hears less well
-        if (Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)) list += ON_DEVICE
         return list
     }
 
@@ -179,6 +181,9 @@ class VoiceSheet : TaillySheet() {
 
     /** Words this person actually uses: their accounts, categories and people, and common money words. */
     private var bias: ArrayList<String> = ArrayList(COMMON_WORDS)
+
+    /** Words misheard speech is corrected towards: this person's names, known banks and wallets. */
+    private var vocab: VoiceWords.Vocabulary = VoiceWords.vocabulary(com.umar.tailly.ui.common.Providers.allNames() + COMMON_WORDS)
 
     private fun createRecognizer(source: ComponentName?): SpeechRecognizer {
         val ctx = requireContext()
@@ -208,8 +213,10 @@ class VoiceSheet : TaillySheet() {
 
     private fun handleResults(options: List<String>) {
         val today = LocalDate.now()
-        // Take the first alternative Tailly can read
-        val best = options.firstOrNull { SmartAddParser.parse(it, today).isNotEmpty() } ?: options.firstOrNull() ?: heard
+        // Each guess with misheard names fixed ("amazon" → Meezan), then the one Tailly can read that uses most
+        // of this person's words
+        val best = VoiceWords.pick(options, vocab) { SmartAddParser.parse(it, today).isNotEmpty() }
+            ?: VoiceWords.fix(heard, vocab)
         heard = best
         items = SmartAddParser.parse(best, today)
         if (items.isEmpty()) showError(getString(R.string.voice_error_body)) else showReview()
@@ -244,8 +251,10 @@ class VoiceSheet : TaillySheet() {
             override fun onPartialResults(partialResults: Bundle?) {
                 val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
                 if (!text.isNullOrBlank() && state == State.LISTENING) {
-                    heard = text
-                    _b?.voiceTranscript?.apply { this.text = text; setTextColor(requireContext().getColor(R.color.text_primary)) }
+                    // Shown already fixed, so "amazon" never appears for "Meezan"
+                    val shown = VoiceWords.fix(text, vocab)
+                    heard = shown
+                    _b?.voiceTranscript?.apply { this.text = shown; setTextColor(requireContext().getColor(R.color.text_primary)) }
                 }
             }
 
@@ -284,6 +293,8 @@ class VoiceSheet : TaillySheet() {
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language())
             .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, requireContext().packageName)
+            // No internet: the phone's offline speech only
+            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
             // Don't cut off a pause mid-sentence ("Rickshaw... 300"): wait 2s of silence before finishing
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L)
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)

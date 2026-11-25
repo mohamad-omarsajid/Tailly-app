@@ -2,6 +2,7 @@
 <!-- Balance widget (Figma 301:20051): 354 × 262 on a 402 phone ≈ 4 × 3 cells -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_balance_desc"
+    android:previewLayout="@layout/widget_balance"
     android:initialLayout="@layout/widget_balance"
     android:minWidth="250dp"
     android:minHeight="180dp"

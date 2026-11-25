@@ -44,6 +44,7 @@
         <item name="android:textAppearance">@style/TextAppearance.Tailly.BodyMd.Medium</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:stateListAnimator">@animator/press_dim</item>
     </style>
 
     <!-- KeypadKey (PinPad): 56 tall, bg/subtle radius 16, Geist Medium 24 -->
@@ -85,6 +86,7 @@
         <item name="android:layout_marginBottom">8dp</item>
         <item name="android:background">@drawable/auth_bg_field</item>
         <item name="android:foreground">?attr/selectableItemBackground</item>
+        <item name="android:stateListAnimator">@animator/press_dim</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:paddingStart">12dp</item>

@@ -107,7 +107,10 @@ class AmountKeypad(
             v.scaleY = 1.03f
             v.animate().scaleX(1f).scaleY(1f).setDuration(Motion.duration(v, R.integer.motion_short)).setInterpolator(Motion.enter).start()
         }
+        val wasReady = keypad.save.isEnabled
         keypad.save.isEnabled = result != null
+        // Save just became usable (a valid amount): it gives a small "ready" pop
+        if (!wasReady && keypad.save.isEnabled && keypad.save.isLaidOut) keypad.save.readyPop(0.96f)
         onChange(result)
     }
 

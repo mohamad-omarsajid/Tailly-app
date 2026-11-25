@@ -38,9 +38,11 @@ class EditProfileFragment : Fragment(R.layout.settings_edit_profile) {
         _binding = SettingsEditProfileBinding.bind(view)
         settingsInsets(binding.scroll, binding.content, binding.bottom)
         binding.topBar.settings(this, getString(R.string.settings_edit_profile))
-        binding.avatar.setOnClickListener {
+        // The photo and its camera badge are one button: tap either to pick a new photo
+        binding.avatarHolder.setOnClickListener {
             pickPhoto.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
+        binding.avatarHolder.contentDescription = getString(R.string.settings_change_photo)
         binding.save.setOnClickListener { save() }
 
         savedInstanceState?.getString("picked")?.let { path -> File(path).takeIf { it.exists() }?.let { pickedPhoto = it } }

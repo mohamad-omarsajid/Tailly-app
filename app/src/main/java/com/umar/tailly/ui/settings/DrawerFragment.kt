@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.settings
 
+import androidx.core.view.isVisible
 import android.app.Dialog
 import android.net.Uri
 import android.os.Bundle
@@ -49,10 +50,8 @@ class DrawerFragment : DialogFragment() {
     private lateinit var categoriesRow: SettingsRowBinding
     private lateinit var currencyRow: SettingsRowBinding
     private lateinit var spendingRow: SettingsRowBinding
-    private lateinit var nightRow: SettingsRowBinding
     private lateinit var balanceRow: SettingsRowBinding
     private lateinit var lockRow: SettingsRowBinding
-    private lateinit var hideRow: SettingsRowBinding
     private lateinit var motionRow: SettingsRowBinding
     private lateinit var archivedRow: SettingsRowBinding
 
@@ -141,11 +140,11 @@ class DrawerFragment : DialogFragment() {
         spendingRow = inflater.settingsRow(b.groupMoney, R.drawable.ic_chart_pie_slice, getString(R.string.settings_spending_room)) { Routes.spendingRoomSettings(this) }
         // Reminders
         inflater.settingsRow(b.groupReminders, R.drawable.ic_bell, getString(R.string.settings_notifications)) { open(R.id.settingsNotificationsFragment) }
-        nightRow = inflater.settingsRow(b.groupReminders, R.drawable.ic_alarm, getString(R.string.settings_night_reminder)) { open(R.id.settingsNotificationsFragment) }
+        // (Night reminder lives inside Notifications: its own row here opened the same page)
         balanceRow = inflater.settingsRow(b.groupReminders, R.drawable.ic_scales, getString(R.string.settings_balance_check)) { Routes.balanceSchedule(this) }
         // Privacy and data
         lockRow = inflater.settingsRow(b.groupPrivacy, R.drawable.ic_lock, getString(R.string.settings_app_lock)) { onAppLock() }
-        hideRow = inflater.settingsRow(b.groupPrivacy, R.drawable.ic_eye_slash, getString(R.string.settings_hide_amounts)) { toggleHidden() }
+        // (No Hide amounts row: the eye on every screen does it)
         motionRow = inflater.settingsRow(b.groupPrivacy, R.drawable.ic_film_slate, getString(R.string.settings_animations), motionValue()) { pickMotion() }
         inflater.settingsRow(b.groupPrivacy, R.drawable.ic_cloud_arrow_up, getString(R.string.settings_backup_and_restore)) { open(R.id.settingsBackupFragment) }
         inflater.settingsRow(b.groupPrivacy, R.drawable.ic_file_csv, getString(R.string.settings_export_csv)) { exportCsv.launch(Backup.suggestedCsvName()) }
@@ -173,9 +172,6 @@ class DrawerFragment : DialogFragment() {
                 if (limit == null) off else MoneyFormat.withCode(MoneyFormat.amountOrHidden(limit, hidden), c),
             )
         }
-        collectWhileStarted(combine(store.nightReminder, store.nightReminderMinutes) { enabled, min -> if (enabled) DateText.time(min) else off }) {
-            nightRow.setValue(it)
-        }
         collectWhileStarted(store.balanceCheckDay) { day ->
             // Figma: "Weekly, Sun"
             val s = com.umar.tailly.ui.balance.BalanceSchedule.decode(day)
@@ -188,11 +184,11 @@ class DrawerFragment : DialogFragment() {
             balanceRow.setValue(if (freq == null) off else freq + ", " + s.day.getDisplayName(java.time.format.TextStyle.SHORT, java.util.Locale.ENGLISH))
         }
         collectWhileStarted(store.appLockEnabled) { lockRow.setValue(if (it) on else off) }
-        collectWhileStarted(store.amountsHidden) { hideRow.setValue(if (it) on else off) }
         val archived = combine(
             app.moneyRepository.allAccounts, app.moneyRepository.allCategories, app.peopleRepository.allPeople, app.taskRepository.allLists,
         ) { a, c, p, l -> a.count { it.isArchived } + c.count { it.isArchived } + p.count { it.isArchived } + l.count { it.isArchived } }
-        collectWhileStarted(archived) { archivedRow.setValue(it.toString()) }
+        // Only when something is archived: an "Archived 0" row was just clutter
+        collectWhileStarted(archived) { archivedRow.setValue(it.toString()); archivedRow.root.isVisible = it > 0 }
     }
 
     private fun showAvatar(uri: String?, name: String) {
@@ -222,11 +218,6 @@ class DrawerFragment : DialogFragment() {
                 snackbar(getString(R.string.settings_app_lock_unavailable))
             }
         }
-    }
-
-    private fun toggleHidden() {
-        val store = requireContext().app.profileStore
-        viewLifecycleOwner.lifecycleScope.launch { store.setAmountsHidden(!store.amountsHidden.first()) }
     }
 
     /** The Animations row's value: the mode, and for Auto what it chose on this phone. */

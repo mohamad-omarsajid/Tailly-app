@@ -23,6 +23,7 @@
         android:background="@drawable/bg_checkbox"
         android:contentDescription="@string/task_mark_done"
         android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:stateListAnimator="@animator/press_dim"
         android:padding="6dp"
         app:tint="@color/text_on_brand" />
 

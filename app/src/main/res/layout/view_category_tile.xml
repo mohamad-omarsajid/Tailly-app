@@ -8,6 +8,7 @@
     android:layout_weight="1"
     android:background="@drawable/bg_tile"
     android:foreground="?attr/selectableItemBackground"
+    android:stateListAnimator="@animator/press_dim"
     android:gravity="center"
     android:orientation="vertical"
     android:paddingTop="10dp"

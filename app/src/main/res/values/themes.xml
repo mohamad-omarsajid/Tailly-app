@@ -6,6 +6,9 @@
         come out in Tailly's orange and charcoal instead of Material's default purple.
     -->
     <style name="Theme.Tailly" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- No ripple anywhere: no "box" flashes on tap. Buttons press-shrink, rows dim (press_dim) instead -->
+        <item name="colorControlHighlight">@android:color/transparent</item>
+        <item name="android:colorControlHighlight">@android:color/transparent</item>
         <!-- Brand -->
         <item name="colorPrimary">@color/action_primary</item>
         <item name="colorOnPrimary">@color/text_on_brand</item>

@@ -45,6 +45,7 @@
         android:background="@drawable/bg_circle_brand"
         android:contentDescription="@string/smart_add_mic"
         android:foreground="?attr/selectableItemBackgroundBorderless"
+        android:stateListAnimator="@animator/press_dim"
         android:padding="11dp"
         android:src="@drawable/ic_microphone"
         app:tint="@color/text_on_brand" />

@@ -243,6 +243,9 @@
 
     <!-- Bottom sheets: transparent window so bg_sheet corners show; keyboard pushes content up -->
     <style name="Tailly.BottomSheetDialog" parent="Theme.Material3.Dark.BottomSheetDialog">
+        <!-- No ripple "box" on taps inside sheets either -->
+        <item name="colorControlHighlight">@android:color/transparent</item>
+        <item name="android:colorControlHighlight">@android:color/transparent</item>
         <item name="bottomSheetStyle">@style/Tailly.BottomSheet</item>
         <item name="android:windowIsFloating">false</item>
         <item name="android:windowSoftInputMode">adjustResize</item>
