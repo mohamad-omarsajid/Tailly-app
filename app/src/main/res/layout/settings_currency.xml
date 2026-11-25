@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     SETTINGS · CURRENCY (300:19606): 24 between blocks. StepHeader (heading/h2 question + body/md why, 12 apart),
-    search field (as the first-launch currency step), radio cards (8 apart, added in code), Save pinned at the bottom.
+    search field (as the first-launch currency step), radio cards (8 apart, added in code). Tapping a card saves it: no Save button.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -93,18 +93,4 @@
                 android:orientation="vertical" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
-    <LinearLayout
-        android:id="@+id/bottom"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp">
-
-        <TextView
-            android:id="@+id/save"
-            style="@style/Tailly.Settings.Button.Primary"
-            android:text="@string/settings_save" />
-    </LinearLayout>
 </LinearLayout>

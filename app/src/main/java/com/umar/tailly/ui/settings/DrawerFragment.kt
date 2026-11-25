@@ -25,7 +25,6 @@ import com.umar.tailly.app
 import com.umar.tailly.data.backup.Backup
 import com.umar.tailly.databinding.SettingsDrawerBinding
 import com.umar.tailly.databinding.SettingsRowBinding
-import com.umar.tailly.ui.common.DateText
 import com.umar.tailly.ui.common.MoneyFormat
 import com.umar.tailly.ui.common.Routes
 import com.umar.tailly.ui.common.dp
@@ -228,23 +227,12 @@ class DrawerFragment : DialogFragment() {
         } else motionLabel(m.mode)
     }
 
+    /** The levels sheet (Off · Light · Full · Auto). Each tap applies at once; the row follows. */
     private fun pickMotion() {
-        val m = com.umar.tailly.ui.common.Motion
-        val modes = com.umar.tailly.ui.common.Motion.Mode.values().toList()
-        com.umar.tailly.ui.entry.RadioPickerSheet().apply {
-            sheetTitle = this@DrawerFragment.getString(R.string.settings_animations)
-            labels = listOf(
-                this@DrawerFragment.getString(R.string.settings_animations_auto_option),
-                this@DrawerFragment.getString(R.string.settings_animations_full_option),
-                this@DrawerFragment.getString(R.string.settings_animations_light_option),
-                this@DrawerFragment.getString(R.string.settings_animations_off_option),
-            )
-            selected = modes.indexOf(m.mode)
-            onPick = { i ->
-                m.setMode(this@DrawerFragment.requireContext(), modes[i])
-                if (_binding != null) motionRow.setValue(motionValue())
-            }
-        }.showOn(this, "pickMotion")
+        if (childFragmentManager.isStateSaved || childFragmentManager.findFragmentByTag("pickMotion") != null) return
+        MotionLevelSheet().apply {
+            onChanged = { if (this@DrawerFragment._binding != null) motionRow.setValue(motionValue()) }
+        }.show(childFragmentManager, "pickMotion")
     }
 
     private fun export(uri: Uri) {
