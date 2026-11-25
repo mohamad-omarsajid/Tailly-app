@@ -64,6 +64,12 @@ class BackupRulesTest {
     }
 
     @Test
+    fun aFreshInstallHasNothingWorthASafetyCopy() {
+        // Starter accounts alone are not the user's data: no "go back" copy is made of them
+        assertEquals(false, data(listOf(cash)).hasUserData)
+    }
+
+    @Test
     fun somethingThatIsNotOurFileIsRefused() {
         assertEquals(BackupJson.Parsed.NotTailly, BackupJson.parse("this is not json"))
         assertEquals(BackupJson.Parsed.NotTailly, BackupJson.parse("""{"format":"something-else","accounts":[]}"""))

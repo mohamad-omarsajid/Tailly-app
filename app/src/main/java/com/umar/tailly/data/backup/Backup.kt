@@ -71,8 +71,11 @@ object Backup {
         }
     }
 
-    /** Biggest file restore will read. A real backup is far smaller; a video picked by mistake is not. */
-    private const val MAX_BACKUP_BYTES = 50L * 1024 * 1024
+    /**
+     * Biggest file restore will read. Years of entries make a backup of a few MB; a photo or video
+     * picked by mistake is much bigger. The text is held in memory a few times while it's read, so keep this low.
+     */
+    private const val MAX_BACKUP_BYTES = 10L * 1024 * 1024
 
     /** Replaces this phone's data with the backup at [uri] (from ACTION_OPEN_DOCUMENT). */
     suspend fun restore(context: Context, uri: Uri): RestoreResult = withContext(Dispatchers.IO) {
@@ -120,11 +123,16 @@ object Backup {
             }
 
             // 2. Safety copy of what's on the phone now. No copy, no restore.
+            //    A phone with nothing logged yet (first launch) has nothing worth going back to, so no copy then.
             try {
-                val dir = safetyDir(context).apply { mkdirs() }
-                File(dir, "before-restore-${System.currentTimeMillis()}.tailly").writeText(snapshot(context).toString())
-                // Keep the five newest safety copies
-                dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(5)?.forEach { it.delete() }
+                val current = currentData(context)
+                if (current.hasUserData) {
+                    val dir = safetyDir(context).apply { mkdirs() }
+                    val json = BackupJson.toJson(current, dbVersion = DB_VERSION, createdAt = System.currentTimeMillis())
+                    File(dir, "before-restore-${System.currentTimeMillis()}.tailly").writeText(json.toString())
+                    // Keep the five newest safety copies
+                    dir.listFiles()?.sortedByDescending { it.lastModified() }?.drop(5)?.forEach { it.delete() }
+                }
             } catch (e: Exception) {
                 return@withContext RestoreResult.Failed("A copy of your current data couldn't be saved, so nothing was changed.")
             }
@@ -220,11 +228,15 @@ object Backup {
     }
 
     /** Everything on the phone right now, as the backup JSON. */
-    private suspend fun snapshot(context: Context): JSONObject {
+    private suspend fun snapshot(context: Context): JSONObject =
+        BackupJson.toJson(currentData(context), dbVersion = DB_VERSION, createdAt = System.currentTimeMillis())
+
+    /** Everything on the phone right now, as rows. */
+    private suspend fun currentData(context: Context): BackupData {
         val app = context.app
         val db = app.database
         val debts = db.debtDao().observeAll().first()
-        val data = BackupData(
+        return BackupData(
             settings = readSettings(app.profileStore),
             accounts = db.accountDao().observeAll().first(),
             categories = db.categoryDao().observeAll().first(),
@@ -235,7 +247,6 @@ object Backup {
             taskLists = db.taskDao().observeAllLists().first(),
             tasks = db.taskDao().observeAll().first(),
         )
-        return BackupJson.toJson(data, dbVersion = DB_VERSION, createdAt = System.currentTimeMillis())
     }
 
 
@@ -317,6 +328,13 @@ data class BackupData(
     val isEmpty: Boolean
         get() = accounts.isEmpty() && categories.isEmpty() && people.isEmpty() && debts.isEmpty() &&
             installments.isEmpty() && entries.isEmpty() && taskLists.isEmpty() && tasks.isEmpty()
+
+    /**
+     * Something the user logged themselves. A brand-new install already has starter accounts,
+     * categories and one task list, so those alone don't count.
+     */
+    val hasUserData: Boolean
+        get() = entries.isNotEmpty() || people.isNotEmpty() || debts.isNotEmpty() || tasks.isNotEmpty()
 }
 
 /** JSON <-> rows. No Android context needed. */

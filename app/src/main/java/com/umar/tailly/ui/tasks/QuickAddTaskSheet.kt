@@ -136,6 +136,8 @@ class QuickAddTaskSheet : TaillySheet() {
                 amountPaisa?.let { TaskFormat.plainAmount(it) }.orEmpty(), getString(R.string.picker_task_confirm), numeric = true) {
                 amountPaisa = TaskFormat.parsePaisa(it)
                 drawChips()
+                // A bill is reminded on the day it's due, with no reminder picked: that needs the permission too
+                if (amountPaisa != null) NotifyPermission.request(this)
             }
         }
         // A bill: which account it's paid from (Edit task could already change it; now Quick add can too)

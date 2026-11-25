@@ -167,7 +167,11 @@ class EditTaskFragment : Fragment(R.layout.tasks_edit_task) {
     private fun askAmount() {
         TaskPickers.textInput(this, getString(R.string.tasks_edit_amount), getString(R.string.tasks_edit_amount),
             draft?.amountPaisa?.let { TaskFormat.plainAmount(it) }.orEmpty(), getString(R.string.picker_task_confirm), numeric = true) { text ->
-            TaskFormat.parsePaisa(text)?.let { paisa -> update { it.copy(amountPaisa = paisa) } }
+            TaskFormat.parsePaisa(text)?.let { paisa ->
+                update { it.copy(amountPaisa = paisa) }
+                // A bill is reminded on the day it's due, with no reminder picked: that needs the permission too
+                NotifyPermission.request(this)
+            }
         }
     }
 
