@@ -36,6 +36,15 @@ class PersonForm(private val b: PeopleFormBinding, private val editing: Boolean)
     /** The saved opening balance's side (edit), so a part-repaid one can't flip. */
     var openingDirection: DebtDirection? = null
 
+    /**
+     * How the screen asks for the opening amount: a small sheet with one field. Set by the screen
+     * (it owns the sheets). Arguments: the sheet's title, what is typed so far, and what to do with the answer.
+     *
+     * Before, picking "Ali owed me" made an Amount field appear BELOW the three cards, usually under the
+     * fold, with nothing to say so. Now the question comes to the user, and the answer is written on the card.
+     */
+    var askAmount: ((title: String, current: String, onDone: (String) -> Unit) -> Unit)? = null
+
     /** Keeps the chosen radio across rotation / process death (EditTexts restore themselves). */
     fun saveState(out: android.os.Bundle) = out.putString(KEY_OPENING, opening?.name ?: "")
 
@@ -57,8 +66,8 @@ class PersonForm(private val b: PeopleFormBinding, private val editing: Boolean)
         b.archive.isVisible = editing
 
         b.optionNothing.setOnClickListener { select(null) }
-        b.optionOwedMe.setOnClickListener { select(DebtDirection.LENT) }
-        b.optionIOwed.setOnClickListener { select(DebtDirection.BORROWED) }
+        b.optionOwedMe.setOnClickListener { select(DebtDirection.LENT); askForAmount() }
+        b.optionIOwed.setOnClickListener { select(DebtDirection.BORROWED); askForAmount() }
         b.nameField.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
@@ -90,15 +99,36 @@ class PersonForm(private val b: PeopleFormBinding, private val editing: Boolean)
         b.radioNothing.setImageResource(if (direction == null) R.drawable.people_radio_on else R.drawable.people_radio_off)
         b.radioOwedMe.setImageResource(if (direction == DebtDirection.LENT) R.drawable.people_radio_on else R.drawable.people_radio_off)
         b.radioIOwed.setImageResource(if (direction == DebtDirection.BORROWED) R.drawable.people_radio_on else R.drawable.people_radio_off)
-        b.amountBlock.isVisible = direction != null
+        // With the amount sheet in use, the inline field stays hidden (it still holds the typed amount)
+        b.amountBlock.isVisible = direction != null && askAmount == null
         b.formError.isVisible = false
         refreshLabels()
     }
 
+    /** Opens the amount sheet for the chosen side. The answer is kept and shown on that card. */
+    private fun askForAmount() {
+        val ask = askAmount ?: return
+        val first = Names.firstWord(b.nameField.text.toString())
+        val title = when (opening) {
+            DebtDirection.LENT -> ctx.getString(R.string.people_ask_owed_me, first.ifBlank { ctx.getString(R.string.people_they) })
+            DebtDirection.BORROWED -> ctx.getString(R.string.people_ask_i_owed, first.ifBlank { ctx.getString(R.string.people_them) })
+            null -> return
+        }
+        ask(title, b.amountField.text.toString()) { typed ->
+            b.amountField.setText(typed.trim())
+            b.formError.isVisible = false
+            refreshLabels()
+        }
+    }
+
     private fun refreshLabels() {
         val first = Names.firstWord(b.nameField.text.toString())
-        b.owedMeText.text = ctx.getString(R.string.people_they_owed_me, first.ifBlank { ctx.getString(R.string.people_they) })
-        b.iOwedText.text = ctx.getString(R.string.people_i_owed_them, first.ifBlank { ctx.getString(R.string.people_them) })
+        // The chosen card also shows its amount: "Ali owed me · PKR 5,000"
+        val amount = TaskFormat.parsePaisa(b.amountField.text.toString())?.let { "  ·  " + MoneyFormat.money(it) }.orEmpty()
+        val owedMe = ctx.getString(R.string.people_they_owed_me, first.ifBlank { ctx.getString(R.string.people_they) })
+        val iOwed = ctx.getString(R.string.people_i_owed_them, first.ifBlank { ctx.getString(R.string.people_them) })
+        b.owedMeText.text = if (opening == DebtDirection.LENT && askAmount != null) owedMe + amount else owedMe
+        b.iOwedText.text = if (opening == DebtDirection.BORROWED && askAmount != null) iOwed + amount else iOwed
         val who = first.ifBlank { ctx.getString(R.string.people_them) }
         b.amountHelp.text = when (opening) {
             DebtDirection.LENT -> ctx.getString(if (editing) R.string.people_amount_help_edit_owed_me else R.string.people_amount_help_new_owed_me, first.ifBlank { ctx.getString(R.string.people_they) })

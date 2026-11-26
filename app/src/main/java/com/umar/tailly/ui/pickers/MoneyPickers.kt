@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.pickers
 
+import com.umar.tailly.data.local.EntryType
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import com.umar.tailly.R
@@ -43,6 +44,15 @@ object MoneyPickers {
             this.kind = kind
             this.onPick = onPick
         }.showOn(host, "pickCategory")
+    }
+
+    /**
+     * "What do you want to add?" (Home › Quick add › More): every expense and income category behind an
+     * Expense | Income switch, plus Transfer and People. [onPick] gets the type, and the category for an
+     * expense or income (null for Transfer and People).
+     */
+    fun anything(host: Fragment, onPick: (EntryType, Long?) -> Unit) {
+        CategoryPickerSheet().apply { onPickAny = onPick }.showOn(host, "pickAnything")
     }
 
     /** Figma "Picker · Person (search)" (269:14351). null = None (only when [allowNone]). */

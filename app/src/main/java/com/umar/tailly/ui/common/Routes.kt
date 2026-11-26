@@ -89,7 +89,9 @@ object Routes {
 
     // ── People ──
     fun person(from: Fragment, personId: Long) = from.go(R.id.nav_person, bundleOf("personId" to personId))
-    fun newPerson(from: Fragment) = from.go(R.id.nav_new_person, animate = false)
+    /** [fromContacts]: open the phone's contact picker straight away, then show the form filled in. */
+    fun newPerson(from: Fragment, fromContacts: Boolean = false) =
+        from.go(R.id.nav_new_person, bundleOf("fromContacts" to fromContacts), animate = false)
 
     // ── Drawer and settings ──
     fun drawer(from: Fragment) = from.go(R.id.nav_drawer, animate = false)

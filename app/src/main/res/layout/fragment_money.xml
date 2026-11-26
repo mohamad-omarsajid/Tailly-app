@@ -93,11 +93,13 @@
                 <TextView
                     android:id="@+id/monthTitle"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="44dp"
                     android:layout_marginStart="8dp"
                     android:layout_marginEnd="8dp"
                     android:layout_weight="1"
+                    android:contentDescription="@string/money_pick_month"
                     android:gravity="center"
+                    android:stateListAnimator="@animator/press_dim"
                     android:textAppearance="@style/TextAppearance.Tailly.HeadingH5"
                     tools:text="November 2026" />
 

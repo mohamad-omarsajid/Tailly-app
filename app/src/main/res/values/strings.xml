@@ -126,6 +126,10 @@
     <string name="money_accounts">Accounts</string>
     <string name="money_people">People</string>
     <string name="money_previous_month">Previous month</string>
+    <string name="money_pick_month">Choose a month</string>
+    <string name="picker_month_title">Go to a month</string>
+    <string name="picker_previous_year">Previous year</string>
+    <string name="picker_next_year">Next year</string>
     <string name="money_next_month">Next month</string>
     <string name="money_so_far">%1$s so far</string>
     <string name="money_insights">Insights</string>

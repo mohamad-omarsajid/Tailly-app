@@ -1,12 +1,14 @@
 package com.umar.tailly.ui.entry
 
+import com.umar.tailly.data.local.EntryType
+import com.umar.tailly.ui.common.Segments
+import com.umar.tailly.databinding.PickerKindSegmentsBinding
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.LinearLayout
 import androidx.core.view.ViewCompat
@@ -106,6 +108,13 @@ class CategoryPickerSheet : EntryPickerSheet() {
     var kind: CategoryKind = CategoryKind.EXPENSE
     var onPick: ((Long) -> Unit)? = null
 
+    /**
+     * "Everything" mode (Home › Quick add › More): an Expense | Income switch on top, and two extra tiles
+     * for the entries that have no category, Transfer and People. Set this instead of [onPick].
+     * It gets the type picked, and the category for an expense or income (null for Transfer and People).
+     */
+    var onPickAny: ((EntryType, Long?) -> Unit)? = null
+
     private var _b: PickerSheetBinding? = null
 
     override fun onCreateContent(inflater: LayoutInflater, container: ViewGroup): View =
@@ -113,12 +122,44 @@ class CategoryPickerSheet : EntryPickerSheet() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        title = getString(R.string.picker_category)
+        title = getString(if (onPickAny != null) R.string.picker_what_to_add else R.string.picker_category)
         padBottom(_b!!.bottomSpace)
+        savedInstanceState?.getString("kind")?.let { kind = CategoryKind.valueOf(it) }
+        if (onPickAny != null) addKindSwitch()
+        load()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putString("kind", kind.name)
+    }
+
+    private fun load() {
         viewLifecycleOwner.lifecycleScope.launch {
             val all = requireContext().app.moneyRepository.categories(kind).first()
             draw(all)
         }
+    }
+
+    /** Expense | Income above the tiles. Tapping one redraws the tiles for that kind. */
+    private fun addKindSwitch() {
+        val b = _b ?: return
+        val column = b.options.parent as ViewGroup
+        val switch = PickerKindSegmentsBinding.inflate(layoutInflater, column, false)
+        column.addView(switch.root, column.indexOfChild(b.options))
+        val segments = listOf(switch.kindExpense, switch.kindIncome)
+        fun show() = Segments.select(segments, if (kind == CategoryKind.EXPENSE) 0 else 1)
+        switch.kindExpense.setOnClickListener { kind = CategoryKind.EXPENSE; show(); load() }
+        switch.kindIncome.setOnClickListener { kind = CategoryKind.INCOME; show(); load() }
+        show()
+    }
+
+    /** A category tile was tapped: tell whoever opened the sheet. */
+    private fun picked(categoryId: Long) {
+        val any = onPickAny
+        if (any != null) any(if (kind == CategoryKind.EXPENSE) EntryType.EXPENSE else EntryType.INCOME, categoryId)
+        else onPick?.invoke(categoryId)
+        dismiss()
     }
 
     private fun draw(categories: List<Category>) {
@@ -126,8 +167,14 @@ class CategoryPickerSheet : EntryPickerSheet() {
         val ctx = requireContext()
         b.options.removeAllViews()
         data class Tile(val label: String, val icon: Int, val onClick: () -> Unit)
-        val tiles = categories.map { c -> Tile(c.name, EntryUi.categoryIcon(ctx, c)) { onPick?.invoke(c.id); dismiss() } } +
-            Tile(getString(R.string.picker_new), R.drawable.ic_plus) { newCategory() }
+        val any = onPickAny
+        // "Everything" mode ends with the two kinds of entry that have no category
+        val otherKinds = if (any == null) emptyList() else listOf(
+            Tile(getString(R.string.entry_type_transfer), R.drawable.ic_arrows_left_right) { any(EntryType.TRANSFER, null); dismiss() },
+            Tile(getString(R.string.entry_type_people), R.drawable.ic_users) { any(EntryType.LENT, null); dismiss() },
+        )
+        val tiles = categories.map { c -> Tile(c.name, EntryUi.categoryIcon(ctx, c)) { picked(c.id) } } +
+            Tile(getString(R.string.picker_new), R.drawable.ic_plus) { newCategory() } + otherKinds
         // As many 64dp tiles (10 apart) as fit the sheet: 5 on most phones, 4 on narrow ones (360dp) so the
         // fifth isn't cut off at the edge. Tiles share the row's width; the last row keeps the same columns.
         val width = resources.configuration.screenWidthDp - 48
@@ -158,9 +205,12 @@ class CategoryPickerSheet : EntryPickerSheet() {
         val app = requireContext().app
         val kind = kind
         val pick = onPick
+        val pickAny = onPickAny
         sheet.onDone = { name ->
             if (name.isNotBlank()) requireActivity().lifecycleScope.launch {
-                pick?.invoke(app.moneyRepository.findOrAddCategory(name, kind))
+                val id = app.moneyRepository.findOrAddCategory(name, kind)
+                if (pickAny != null) pickAny(if (kind == CategoryKind.EXPENSE) EntryType.EXPENSE else EntryType.INCOME, id)
+                else pick?.invoke(id)
             }
             dismiss()
         }

@@ -8,5 +8,7 @@
     <dialog
         android:id="@+id/newPersonSheet"
         android:name="com.umar.tailly.ui.people.NewPersonSheet">
+        <!-- true = the contact picker opens first (the user chose "Pick from contacts") -->
+        <argument android:name="fromContacts" app:argType="boolean" android:defaultValue="false" />
     </dialog>
 </navigation>

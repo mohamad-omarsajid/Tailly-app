@@ -439,7 +439,8 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
     /** Quick add tile → Add entry with that expense category picked; More → the category picker first. */
     private fun quickAdd(label: Int) {
         if (label == R.string.tile_more) {
-            MoneyPickers.category(this, CategoryKind.EXPENSE, null) { id -> Routes.addEntry(this, categoryId = id) }
+            // More = everything: any expense or income category (salary lives here), a transfer, or People
+            MoneyPickers.anything(this) { type, categoryId -> Routes.addEntry(this, type = type, categoryId = categoryId ?: -1L) }
             return
         }
         viewLifecycleOwner.lifecycleScope.launch {

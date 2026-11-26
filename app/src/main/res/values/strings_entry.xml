@@ -12,6 +12,7 @@
     <string name="entry_type_income">Income</string>
     <string name="entry_type_transfer">Transfer</string>
     <string name="entry_type_people">People</string>
+    <string name="picker_what_to_add">What do you want to add?</string>
     <string name="entry_i_lent">I lent</string>
     <string name="entry_i_borrowed">I borrowed</string>
     <string name="entry_i_got_back">I got back</string>
