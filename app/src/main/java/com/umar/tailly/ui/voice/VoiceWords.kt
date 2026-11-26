@@ -46,6 +46,8 @@ object VoiceWords {
      */
     fun skeleton(text: String): String {
         var s = text.lowercase().filter { it in 'a'..'z' }
+        // "cache" is said exactly like "cash", and the recognizer likes to write it: "jazz cache" → JazzCash
+        s = s.replace("cache", "cash")
         s = s.replace("ph", "f").replace("ck", "k").replace(Regex("c(?=[eiy])"), "s").replace('q', 'k').replace('c', 'k')
             .replace('z', 's')
             .replace("x", "ks").replace('w', 'v')

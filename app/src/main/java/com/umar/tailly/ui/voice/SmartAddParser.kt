@@ -47,6 +47,9 @@ object SmartAddParser {
             .replace('’', '\'').replace('“', '"').replace('”', '"')
             .replace(Regex("(?<=\\d),(?=\\d{3})"), "") // 25,000 → 25000
             .trim()
+            // A command in the middle starts a new item, even with no "and" before it:
+            // "rickshaw 300 add a task call Ali" → "rickshaw 300, add a task call Ali"
+            .replace(COMMAND_INSIDE, ", ")
         if (cleaned.isEmpty()) return emptyList()
 
         // Split into clauses on , ; "and" "aur" "then" "phir" "&", keeping the separators so a clause
@@ -151,6 +154,13 @@ object SmartAddParser {
             else -> false
         }
     }
+
+    /** The gap (and any "and"/"then") in front of a command that is not at the start of the sentence. */
+    private val COMMAND_INSIDE = Regex(
+        "(?<=\\S)\\s+(?:(?:and|aur|then|phir)\\s+)?" +
+            "(?=(?:(?:add|new|create|make)\\s+(?:(?:a|an|the)\\s+)?(?:task|todo|to-do|reminder|expense|entry|income|payment)\\b)|(?:remind\\s+me\\b))",
+        RegexOption.IGNORE_CASE,
+    )
 
     private val COMMAND_VERBS = setOf("add", "new", "create", "make", "set")
     private val ARTICLES = setOf("a", "an", "the", "one")

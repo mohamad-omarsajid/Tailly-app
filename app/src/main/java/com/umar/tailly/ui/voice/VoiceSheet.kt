@@ -66,7 +66,10 @@ class VoiceSheet : TaillySheet() {
     private var sources: List<ComponentName?> = emptyList()
     private var sourceIndex = 0
     private var ready = false
-    private val watchdog = Runnable { if (!ready && _b != null) nextSource() }
+    // The service never started. With words already heard (a restart after a pause), keep them.
+    private val watchdog = Runnable {
+        if (!ready && _b != null) { if (heard.isNotBlank()) finishWith(heard) else nextSource() }
+    }
 
     private val systemDialog = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (_b == null) return@registerForActivityResult
@@ -96,6 +99,10 @@ class VoiceSheet : TaillySheet() {
     private var recordingStartedAt = 0L
     /** Stretches in a row that ended with nothing heard. */
     private var silentStretches = 0
+    /** This stretch is a restart of the same recording (not the first one). */
+    private var resumed = false
+    /** Restarts refused in a row because the speech service was still busy with the last stretch. */
+    private var busyRetries = 0
     private var heard = ""
     private var items: List<SmartItem> = emptyList()
     private var startedAt = 0L
@@ -246,6 +253,7 @@ class VoiceSheet : TaillySheet() {
         said = joinSpoken(said, piece)
         heard = said
         if (piece.isNotBlank()) silentStretches = 0
+        busyRetries = 0
         _b?.voiceTranscript?.text = heard.ifBlank { getString(R.string.voice_ready_hint) }
 
         if (finishing) finishWith(heard) else listen(resume = true)
@@ -282,7 +290,9 @@ class VoiceSheet : TaillySheet() {
         val r = runCatching { createRecognizer(sources[sourceIndex]) }.getOrElse { nextSource(); return }
         recognizer = r
         ready = false
+        resumed = resume
         if (!resume) {
+            busyRetries = 0
             said = ""
             heard = ""
             stopRequested = false
@@ -331,6 +341,12 @@ class VoiceSheet : TaillySheet() {
                     plainEnglish = true
                     stopRecognizer()
                     listen()
+                    return
+                }
+                // Restarted before the service had let go of the last stretch ("busy"): wait a moment, try again
+                if (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY && resumed && !stopRequested && busyRetries < MAX_BUSY_RETRIES) {
+                    busyRetries++
+                    ticker.postDelayed({ if (_b != null && recognizer === r) listen(resume = true) }, BUSY_RETRY_MS)
                     return
                 }
                 // Never started listening, or the service itself broke (no language, no server, busy...):
@@ -554,6 +570,9 @@ class VoiceSheet : TaillySheet() {
 
         /** One recording, all its stretches together, never runs longer than this. */
         private const val MAX_RECORDING_MS = 60_000L
+
+        private const val MAX_BUSY_RETRIES = 2
+        private const val BUSY_RETRY_MS = 300L
 
         /** With nothing said yet, how many silent stretches to sit through before "Didn't catch that". */
         private const val MAX_SILENT_STARTS = 2

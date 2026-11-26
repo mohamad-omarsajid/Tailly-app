@@ -211,4 +211,35 @@ class SmartAddParserTest {
         // "add" followed by something that is neither a task word nor a money word
         assertEquals(30000L, money("add rickshaw 300").amountPaisa)
     }
+
+    @Test
+    fun `add income is income`() {
+        val m = money("add income salary 50000")
+        assertEquals(EntryType.INCOME, m.type)
+        assertEquals(5000000L, m.amountPaisa)
+    }
+
+    @Test
+    fun `add a payment is an expense`() {
+        val m = money("add a payment electricity 2000")
+        assertEquals(EntryType.EXPENSE, m.type)
+        assertEquals(200000L, m.amountPaisa)
+    }
+
+    @Test
+    fun `a command after a pause starts a new item`() {
+        // Spoken with a pause in between, so no "and" joins them
+        val items = SmartAddParser.parse("rickshaw 300 add a task call Ali", today)
+        assertEquals(2, items.size)
+        assertEquals(30000L, (items[0] as SmartItem.Money).amountPaisa)
+        assertEquals("Call Ali", (items[1] as SmartItem.TaskItem).title)
+    }
+
+    @Test
+    fun `task then expense`() {
+        val items = SmartAddParser.parse("add a task buy milk and add an expense lunch 450", today)
+        assertEquals(2, items.size)
+        assertEquals("Buy milk", (items[0] as SmartItem.TaskItem).title)
+        assertEquals(45000L, (items[1] as SmartItem.Money).amountPaisa)
+    }
 }
