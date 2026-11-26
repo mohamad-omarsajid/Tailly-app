@@ -1,5 +1,6 @@
 package com.umar.tailly.ui.common
 
+import android.view.WindowManager
 import android.app.Dialog
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -36,6 +37,22 @@ abstract class TaillySheet : BottomSheetDialogFragment() {
     abstract fun onCreateContent(inflater: LayoutInflater, container: ViewGroup): View
 
     override fun getTheme(): Int = R.style.Tailly_BottomSheetDialog
+
+    /**
+     * Opens the keyboard for a sheet that has a text field. EVERY sheet uses this, never
+     * window.setSoftInputMode directly.
+     *
+     * Why: a window has ONE soft-input setting made of two parts, "show the keyboard" and "what to do
+     * with the content when it shows". Setting only the first part silently erases the second, and the
+     * sheet then stays where it was, hidden behind the keyboard. Here both are always set together:
+     * show it, and shrink the window (adjustResize) so the sheet rides above it.
+     */
+    protected fun showKeyboard() {
+        @Suppress("DEPRECATION") // adjustResize is still how a dialog window makes room for the keyboard
+        dialog?.window?.setSoftInputMode(
+            WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE,
+        )
+    }
 
     /** True while the sheet holds typed input that closing would lose: closing then asks first ([Discard]). */
     open fun hasUnsavedInput(): Boolean = false

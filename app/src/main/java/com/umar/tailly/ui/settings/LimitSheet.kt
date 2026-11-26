@@ -33,6 +33,7 @@ class LimitSheet : TaillySheet() {
             }
         }
         b.amountField.requestFocus()
+        showKeyboard()
         b.amountField.setOnEditorActionListener { _, action, _ ->
             if (action == EditorInfo.IME_ACTION_DONE) { save(); true } else false
         }

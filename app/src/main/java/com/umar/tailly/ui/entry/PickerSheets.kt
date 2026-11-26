@@ -190,7 +190,7 @@ class PersonPickerSheet : EntryPickerSheet() {
         val b = _b!!
         title = getString(R.string.picker_who)
         padBottom(b.bottomSpace, base = 40)
-        dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        showKeyboard()
         b.search.requestFocus()
         b.search.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
@@ -307,7 +307,7 @@ class TextPickerSheet : EntryPickerSheet() {
         b.field.imeOptions = EditorInfo.IME_ACTION_DONE
         b.field.setOnEditorActionListener { _, actionId, _ -> if (actionId == EditorInfo.IME_ACTION_DONE) { finish(); true } else false }
         b.done.setOnClickListener { finish() }
-        dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        showKeyboard()
         b.field.requestFocus()
     }
 

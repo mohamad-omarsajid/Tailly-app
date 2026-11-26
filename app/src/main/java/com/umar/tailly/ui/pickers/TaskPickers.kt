@@ -260,8 +260,7 @@ class TaskPickerSheet : TaillySheet() {
             chrome.sheetHeader.updatePadding(left = 0, right = 0)
         }
         padForNavBar(chrome.root)
-        if (keyboard) dialog?.window?.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or
-            android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        if (keyboard) showKeyboard()
     }
 
     /** Leave room for the gesture bar (Figma "Home indicator", 32). */
