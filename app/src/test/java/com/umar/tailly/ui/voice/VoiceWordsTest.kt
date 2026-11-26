@@ -34,4 +34,15 @@ class VoiceWordsTest {
         val got = VoiceWords.pick(listOf("lunch 450", "launch 450"), vocab) { true }
         assertEquals("lunch 450", got)
     }
+
+    // More ways the recognizer writes these names
+    @Test fun `easy pesa`() = assertEquals("Easypaisa 200", VoiceWords.fix("easy pesa 200", vocab))
+
+    @Test fun `mizan is Meezan`() = assertEquals("Meezan 500", VoiceWords.fix("mizan 500", vocab))
+
+    @Test fun `me zan is Meezan`() = assertEquals("Meezan 500", VoiceWords.fix("me zan 500", vocab))
+
+    @Test fun `jazz cache is JazzCash`() = assertEquals("JazzCash 500", VoiceWords.fix("jazz cache 500", vocab))
+
+    @Test fun `EZ paisa`() = assertEquals("Easypaisa 200", VoiceWords.fix("EZ paisa 200", vocab))
 }

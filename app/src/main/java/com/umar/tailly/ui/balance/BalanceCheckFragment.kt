@@ -171,28 +171,45 @@ class BalanceCheckFragment : Fragment(R.layout.balance_check) {
         val diff = ui.differencePaisa
         val gap = MoneyFormat.withCode(MoneyFormat.amount(abs(diff)))
         val less = diff < 0
-        val headline = getString(if (less) R.string.balance_less else R.string.balance_more, gap)
+        val cash = account.type == AccountType.CASH
+        val yours = MoneyFormat.withCode(MoneyFormat.amount(ui.typedPaisa ?: 0L))
+        val shortName = AccountCards.shortName(account.name)
+        // The headline says WHO has less: "You have PKR 100 less than Tailly says".
+        // ("PKR 100 less than Tailly" left the reader to work out which side was short.)
+        val headline = getString(
+            when {
+                less && cash -> R.string.balance_headline_less_cash
+                less -> R.string.balance_headline_less_bank
+                cash -> R.string.balance_headline_more_cash
+                else -> R.string.balance_headline_more_bank
+            },
+            gap,
+        )
 
         binding.checkTitle.text = headline
         binding.checkDescription.setText(if (less) R.string.balance_less_desc else R.string.balance_more_desc)
         binding.compareTailly.text = MoneyFormat.amount(current.balancePaisa)
         binding.compareYours.text = MoneyFormat.amount(ui.typedPaisa ?: 0L)
-        binding.compareYoursLabel.setText(if (account.type == AccountType.CASH) R.string.balance_compare_yours_cash else R.string.balance_compare_yours)
-        binding.compareResult.text = headline
+        binding.compareYoursLabel.setText(if (cash) R.string.balance_compare_yours_cash else R.string.balance_compare_yours)
+        binding.compareResult.text = getString(if (less) R.string.balance_less else R.string.balance_more, gap)
 
         val entry = ui.fix == CheckFix.ENTRY
         binding.radioEntry.setImageResource(if (entry) R.drawable.balance_radio_on else R.drawable.balance_radio_off)
         binding.radioAdjust.setImageResource(if (entry) R.drawable.balance_radio_off else R.drawable.balance_radio_on)
         binding.optionEntry.isSelected = entry
         binding.optionAdjust.isSelected = !entry
-        val signed = getString(if (less) R.string.balance_signed_out else R.string.balance_signed_in, gap)
-        binding.fixExplain.text = if (entry) {
-            getString(R.string.balance_fix_entry_explain, signed, AccountCards.shortName(account.name))
-        } else {
-            getString(R.string.balance_fix_adjust_explain, signed, MoneyFormat.withCode(MoneyFormat.amount(ui.typedPaisa ?: 0L)))
-        }
+        // Each choice is something the user can answer about themselves, with what Tailly will then do:
+        //   "I know what it was"          → you add the missing PKR 100 spend yourself
+        //   "I don't know where it went"  → Tailly's balance is set to PKR 3,400
+        binding.optionEntryTitle.setText(R.string.balance_know_title)
+        binding.optionEntrySub.text = getString(if (less) R.string.balance_know_sub_out else R.string.balance_know_sub_in, gap, shortName)
+        binding.optionAdjustTitle.setText(if (less) R.string.balance_unknown_title_out else R.string.balance_unknown_title_in)
+        binding.optionAdjustSub.text = getString(R.string.balance_unknown_sub, shortName, yours)
+        // One short line under the choices: what the second one leaves behind
+        binding.fixExplain.setText(R.string.balance_fix_note)
 
-        binding.primaryButton.setText(R.string.balance_continue)
+        // The button says what it will do, with the number, instead of "Continue"
+        binding.primaryButton.text = if (entry) getString(R.string.balance_do_entry) else getString(R.string.balance_do_adjust, yours)
         binding.primaryButton.setOnClickListener {
             if (ui.fix == CheckFix.ENTRY) {
                 viewModel.startEntryFix()

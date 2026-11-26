@@ -69,8 +69,14 @@ class AddAccountSheet : TaillySheet() {
             }
             refresh()
         }
-        AccountDetailsSheet.listen(this) { details = it; refresh() }
+        // Step 3 answered (the details sheet's button): keep what was typed and finish
+        AccountDetailsSheet.listen(this) { details = it; refresh(); addAccount() }
         refresh()
+
+        // Step 1: a new account has no name yet, so ask "which account?" straight away.
+        // The order is: which account, how much is in it, then its details. People answer "which one"
+        // first; asking the amount before the name made them fill things in backwards.
+        if (savedInstanceState == null && name.isBlank()) view.post { if (isAdded && name.isBlank()) edit(AccountFieldSheet.FIELD_NAME, name) }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -94,21 +100,20 @@ class AddAccountSheet : TaillySheet() {
     private fun refresh() {
         if (_b == null) return
         title = if (name.isBlank()) getString(R.string.cards_add_account) else getString(R.string.cards_add_named, name)
-        val add = getString(R.string.cards_field_add)
-        pad.field(0, getString(R.string.cards_name), name.ifBlank { add }) { edit(AccountFieldSheet.FIELD_NAME, name) }
+        // An empty key says what tapping it does: "Choose" for the one that is needed, "Optional" for the rest.
+        // (It used to say "Add" on all three, which read like a button for something else.)
+        val optional = getString(R.string.cards_field_optional)
+        pad.field(0, getString(R.string.cards_name), name.ifBlank { getString(R.string.cards_field_choose) }) { edit(AccountFieldSheet.FIELD_NAME, name) }
         // Icon: the full picker (dozens of icons, or your own letters like "J")
         pad.field(1, getString(R.string.cards_icon), CardsText.iconText(requireContext(), icon)) {
             IconPickerSheet.show(this, icon) { picked -> icon = picked; refresh() }
         }
-        pad.field(2, getString(R.string.cards_used_for), usedFor.ifBlank { add }) { edit(AccountFieldSheet.FIELD_USED_FOR, usedFor) }
-        pad.field(3, getString(R.string.cards_note), note.ifBlank { add }) { edit(AccountFieldSheet.FIELD_NOTE, note) }
-        // Optional details: wallet = Mobile number, bank = Account number / IBAN, cash and others = none
-        val kind = Providers.kindFor(name, icon)
-        b.details.isVisible = kind != null
-        if (kind != null) {
-            b.details.text = details.keepOnly(kind).buttonText(requireContext(), kind)
-            b.details.setOnClickListener { AccountDetailsSheet.show(this, kind, details.keepOnly(kind)) }
-        }
+        pad.field(2, getString(R.string.cards_used_for), usedFor.ifBlank { optional }) { edit(AccountFieldSheet.FIELD_USED_FOR, usedFor) }
+        pad.field(3, getString(R.string.cards_note), note.ifBlank { optional }) { edit(AccountFieldSheet.FIELD_NOTE, note) }
+        // A bank or wallet has one more step (its details), so the button says "Next". Cash is done here.
+        b.details.isVisible = false
+        val hasDetailsStep = Providers.kindFor(name, icon) != null
+        pad.setSave(getString(if (hasDetailsStep) R.string.cards_next else R.string.cards_add_account)) { save() }
     }
 
     private fun edit(field: String, value: String) {
@@ -116,12 +121,21 @@ class AddAccountSheet : TaillySheet() {
         AccountFieldSheet.newInstance(field, value).show(childFragmentManager, FIELD_TAG)
     }
 
+    /** The keypad's button: "Next" for a bank or wallet (on to its details), "Add account" for cash. */
     private fun save() {
-        val opening = pad.paisa ?: return
+        if (pad.paisa == null) return
         if (name.isBlank()) {
             edit(AccountFieldSheet.FIELD_NAME, name)
             return
         }
+        val kind = Providers.kindFor(name, icon)
+        if (kind != null) AccountDetailsSheet.show(this, kind, details.keepOnly(kind), lastStep = true) else addAccount()
+    }
+
+    /** Saves the account with everything collected so far. */
+    private fun addAccount() {
+        val opening = pad.paisa ?: return
+        if (name.isBlank()) return
         if (saving) return
         saving = true
         val app = requireContext().app

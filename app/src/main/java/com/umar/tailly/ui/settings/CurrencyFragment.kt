@@ -8,7 +8,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.fragment.findNavController
 import com.umar.tailly.R
 import com.umar.tailly.app
 import com.umar.tailly.databinding.SettingsCurrencyBinding
@@ -35,7 +34,7 @@ class CurrencyFragment : Fragment(R.layout.settings_currency) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = SettingsCurrencyBinding.bind(view)
-        settingsInsets(binding.scroll, binding.content, binding.bottom)
+        settingsInsets(binding.scroll, binding.content)
         binding.topBar.settings(this, getString(R.string.settings_currency))
         currencies = resources.getStringArray(R.array.auth_currencies)
             .map { it.substringBefore('|') to it.substringAfter('|') }
@@ -50,13 +49,6 @@ class CurrencyFragment : Fragment(R.layout.settings_currency) {
         viewLifecycleOwner.lifecycleScope.launch {
             if (selected == null) selected = store.currency.first()
             render()
-        }
-        binding.save.setOnClickListener {
-            val code = selected ?: return@setOnClickListener
-            viewLifecycleOwner.lifecycleScope.launch {
-                store.setCurrency(code)
-                findNavController().navigateUp()
-            }
         }
     }
 
@@ -106,8 +98,13 @@ class CurrencyFragment : Fragment(R.layout.settings_currency) {
         }
     }
 
+    /** One tap is the whole choice, so it saves at once (no Save button). Every amount redraws with the new code. */
     private fun select(code: String) {
+        if (code == selected) return
         selected = code
         cards.forEach { (c, card) -> card.root.isSelected = c == code }
+        val store = requireContext().app.profileStore
+        // lifecycleScope (not the view's): leaving the screen right after the tap must not cancel the save
+        lifecycleScope.launch { store.setCurrency(code) }
     }
 }

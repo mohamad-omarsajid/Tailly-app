@@ -60,14 +60,8 @@ class TaillyApp : Application() {
         profileStore = ProfileStore(this)
         AppLock.startWatching()
         com.umar.tailly.ui.common.Motion.init(this) // lite mode on low-memory phones
-        // Amounts start hidden every time the app starts (Home's eye closed), like the cards. Showing them
-        // with the eye lasts until the app is closed; it is never kept for the next start.
-        appScope.launch {
-            if (!profileStore.amountsHidden.first()) {
-                profileStore.setAmountsHidden(true)
-                Widgets.refresh(this@TaillyApp)
-            }
-        }
+        // Hide amounts is the user's own switch (the eye). It stays as they left it, across app starts:
+        // nothing here turns it back on. Privacy when the phone is out of your hands is App lock's job.
         appScope.launch {
             var first = true
             currency.collect {

@@ -1,5 +1,7 @@
 package com.umar.tailly
 
+import com.umar.tailly.ui.common.Routes
+import com.umar.tailly.ui.common.SwipeRightWatcher
 import com.umar.tailly.ui.common.ScreenPrivacy
 import android.content.Intent
 import android.os.Bundle
@@ -124,18 +126,16 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
-        // Leaving the app (Home button, Back, app switcher, screen off) hides amounts again, so coming
-        // back never shows money that was left visible. Rotation doesn't count as leaving.
-        if (!isChangingConfigurations) {
-            val store = app.profileStore
-            // App-wide scope: finishes even though this screen is going away
-            androidx.lifecycle.ProcessLifecycleOwner.get().lifecycleScope.launch {
-                if (!store.amountsHidden.first()) store.setAmountsHidden(true)
-            }
-        }
+        // (Amounts are NOT hidden again here: the eye stays as the user left it until they tap it.)
         // Keep home-screen widgets and scheduled reminders in step with whatever changed
         com.umar.tailly.widget.Widgets.refresh(this)
         com.umar.tailly.notify.Reminders.rescheduleAllAsync(this)
+        // Leaving the app is a good moment for today's automatic backup, if it hasn't happened yet.
+        // App-wide scope: it finishes even though this screen is going away.
+        val appContext = applicationContext
+        androidx.lifecycle.ProcessLifecycleOwner.get().lifecycleScope.launch {
+            runCatching { com.umar.tailly.data.backup.AutoBackup.runIfDue(appContext) }
+        }
     }
 
     /** Opened from a widget or a reminder: go where it points (after the lock, never around it). */
@@ -149,6 +149,30 @@ class MainActivity : AppCompatActivity() {
                 navHost.childFragmentManager.primaryNavigationFragment?.let { TaillyLaunch.route(it, open, id, dueDay) }
             }
         }
+    }
+
+    /**
+     * Home: a swipe from left to right opens the sidebar, the same as tapping the profile photo.
+     * Only on Home itself (not with a sheet open, not on Money or Tasks), and not when the swipe starts
+     * on the card stack, which has its own sideways drag to open Cards.
+     */
+    private val sidebarSwipe by lazy {
+        SwipeRightWatcher(
+            minDistancePx = 96 * resources.displayMetrics.density,
+            isBlocked = { x, y -> SwipeRightWatcher.isOn(findViewById(R.id.cardStack), x, y) },
+            onSwipe = {
+                val navHost = supportFragmentManager.findFragmentById(R.id.navHost) as? NavHostFragment
+                val onHome = navHost?.navController?.currentDestination?.id == R.id.homeFragment
+                val home = navHost?.childFragmentManager?.primaryNavigationFragment
+                if (onHome && home != null && !AppLock.isLocked) Routes.drawer(home)
+            },
+        )
+    }
+
+    /** Every touch passes through here first. The watcher only looks; the views still get the touch. */
+    override fun dispatchTouchEvent(ev: android.view.MotionEvent): Boolean {
+        sidebarSwipe.watch(ev)
+        return super.dispatchTouchEvent(ev)
     }
 
     /** False until the first screen is shown: the bottom bar appears at once, then animates after. */
@@ -227,6 +251,7 @@ class MainActivity : AppCompatActivity() {
         // App start: bring the home-screen widgets and the reminder alarms up to date (cheap, one-shot)
         com.umar.tailly.widget.Widgets.refresh(applicationContext)
         com.umar.tailly.notify.Reminders.rescheduleAllAsync(applicationContext)
+        com.umar.tailly.notify.BackupAlarm.schedule(applicationContext)
 
         // The round mic beside the tabs: listens right where you are (Home, Money or Tasks); what it heard
         // opens its sheets on that same screen

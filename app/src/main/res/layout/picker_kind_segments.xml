@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    The Expense | Income switch at the top of the "More" picker (Home › Quick add › More).
+    SegmentedControl: 44 tall, tint track, 4 padding, 2 gap (same as Categories and Money).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="44dp"
+    android:layout_marginBottom="16dp"
+    android:background="@drawable/bg_segmented"
+    android:orientation="horizontal"
+    android:padding="4dp">
+
+    <TextView
+        android:id="@+id/kindExpense"
+        style="@style/Tailly.Segment"
+        android:text="@string/entry_type_expense" />
+
+    <View
+        android:layout_width="2dp"
+        android:layout_height="match_parent" />
+
+    <TextView
+        android:id="@+id/kindIncome"
+        style="@style/Tailly.Segment"
+        android:text="@string/entry_type_income" />
+</LinearLayout>

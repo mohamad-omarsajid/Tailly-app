@@ -35,6 +35,11 @@ class AccountDetailsSheet : TaillySheet() {
         val args = requireArguments()
         val wallet = ProviderKind.valueOf(args.getString(ARG_KIND)!!) == ProviderKind.WALLET
         title = getString(R.string.cards_details_title)
+        // As the last step of Add account: say it is optional, and let the button finish the job
+        if (args.getBoolean(ARG_LAST_STEP)) {
+            description = getString(R.string.cards_details_step_note)
+            b.done.setText(R.string.cards_add_account)
+        }
 
         b.mobileGroup.isVisible = wallet
         b.accountGroup.isVisible = !wallet
@@ -52,7 +57,7 @@ class AccountDetailsSheet : TaillySheet() {
         last.setOnEditorActionListener { _, action, _ -> if (action == EditorInfo.IME_ACTION_DONE) { send(); true } else false }
         b.done.setOnClickListener { send() }
         (if (wallet) b.mobileInput else b.accountInput).requestFocus()
-        dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        showKeyboard()
     }
 
     override fun onDestroyView() {
@@ -112,16 +117,20 @@ class AccountDetailsSheet : TaillySheet() {
         const val RESULT = "cards_account_details"
         private const val TAG = "account_details"
         private const val ARG_KIND = "kind"
+        private const val ARG_LAST_STEP = "last_step"
         private const val ARG_MOBILE = "mobile"
         private const val ARG_ACCOUNT = "account"
         private const val ARG_IBAN = "iban"
 
-        /** Opens the sheet from [host] (results arrive on its childFragmentManager). */
-        fun show(host: Fragment, kind: ProviderKind, values: Values) {
+        /**
+         * Opens the sheet from [host] (results arrive on its childFragmentManager).
+         * [lastStep]: it is the final step of Add account, so its button reads "Add account".
+         */
+        fun show(host: Fragment, kind: ProviderKind, values: Values, lastStep: Boolean = false) {
             val fm = host.childFragmentManager
-            if (fm.findFragmentByTag(TAG) != null) return
+            if (fm.isStateSaved || fm.findFragmentByTag(TAG) != null) return
             AccountDetailsSheet().apply {
-                arguments = bundleOf(ARG_KIND to kind.name).also { values.save(it) }
+                arguments = bundleOf(ARG_KIND to kind.name, ARG_LAST_STEP to lastStep).also { values.save(it) }
             }.show(fm, TAG)
         }
 

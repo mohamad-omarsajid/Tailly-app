@@ -86,6 +86,9 @@ class MoneyViewModel(private val app: TaillyApp) : ViewModel() {
     fun filterBy(categoryId: Long?) { filterId.value = categoryId }
 
 
+    /** Jump straight to a month (the month picker). */
+    fun setMonth(value: YearMonth) { month.value = value }
+
     fun previousMonth() { month.value = month.value.minusMonths(1) }
     fun nextMonth() { month.value = month.value.plusMonths(1) }
 }

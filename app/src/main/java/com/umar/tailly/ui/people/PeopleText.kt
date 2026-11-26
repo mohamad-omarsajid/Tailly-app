@@ -39,3 +39,17 @@ internal object PeopleText {
         return ctx.getString(if (ledger.open.isNotEmpty()) R.string.people_no_due_date else R.string.people_all_settled) to false
     }
 }
+
+/**
+ * "Add a person": first ask HOW. Most people you owe or lend to are already in your phone, so
+ * "Pick from contacts" comes first; "Type the details" is for everyone else.
+ * (The contacts button used to sit inside the form, where it was easy to miss.)
+ */
+object AddPerson {
+    fun start(host: androidx.fragment.app.Fragment) {
+        val options = listOf(host.getString(com.umar.tailly.R.string.people_pick_contact), host.getString(com.umar.tailly.R.string.people_type_details))
+        com.umar.tailly.ui.pickers.TaskPickers.radio(host, host.getString(com.umar.tailly.R.string.people_add_title), options, -1) { choice ->
+            com.umar.tailly.ui.common.Routes.newPerson(host, fromContacts = choice == 0)
+        }
+    }
+}

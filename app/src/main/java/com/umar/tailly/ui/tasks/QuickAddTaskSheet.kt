@@ -74,7 +74,7 @@ class QuickAddTaskSheet : TaillySheet() {
         chrome.sheetHeader.updatePadding(left = 0, right = 0)
         chrome.sheetContent.updateLayoutParams<ViewGroup.MarginLayoutParams> { topMargin = 0 }
         padForNavBar(chrome.root)
-        dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE or WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+        showKeyboard()
 
         viewLifecycleOwner.lifecycleScope.launch {
             val lists = requireContext().app.taskRepository.lists.first()

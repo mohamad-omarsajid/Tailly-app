@@ -18,7 +18,6 @@
 
     <string name="balance_it_matches">It matches</string>
     <string name="balance_its_different">It\'s different</string>
-    <string name="balance_continue">Continue</string>
     <string name="balance_done">Done</string>
 
     <!-- Enter what the bank shows (sheet) -->
@@ -39,18 +38,27 @@
     <!-- Difference -->
     <string name="balance_less">%1$s less than Tailly</string>
     <string name="balance_more">%1$s more than Tailly</string>
-    <string name="balance_less_desc">Something wasn\'t logged, or the bank took a fee. Choose how to fix it.</string>
-    <string name="balance_more_desc">Something came in that wasn\'t logged. Choose how to fix it.</string>
+    <string name="balance_less_desc">Tailly\'s number is higher than what you really have. Something you spent isn\'t logged, or the bank took a fee.</string>
+    <string name="balance_more_desc">Tailly\'s number is lower than what you really have. Something that came in isn\'t logged.</string>
     <string name="balance_compare_tailly">Tailly says</string>
     <string name="balance_compare_yours">Your app shows</string>
     <string name="balance_compare_yours_cash">You counted</string>
-    <string name="balance_fix_by">Fix it by</string>
-    <string name="balance_fix_entry">Adding the missing entry</string>
-    <string name="balance_fix_adjust">Recording an adjustment (Not recorded)</string>
+    <string name="balance_fix_by">What happened?</string>
+    <string name="balance_headline_less_cash">You have %1$s less than Tailly says</string>
+    <string name="balance_headline_more_cash">You have %1$s more than Tailly says</string>
+    <string name="balance_headline_less_bank">Your account has %1$s less than Tailly says</string>
+    <string name="balance_headline_more_bank">Your account has %1$s more than Tailly says</string>
+    <string name="balance_know_title">I know what it was</string>
+    <string name="balance_know_sub_out">Add the %1$s you spent from %2$s that isn\'t in Tailly yet.</string>
+    <string name="balance_know_sub_in">Add the %1$s that came into %2$s and isn\'t in Tailly yet.</string>
+    <string name="balance_unknown_title_out">I don\'t know where it went</string>
+    <string name="balance_unknown_title_in">I don\'t know where it came from</string>
+    <string name="balance_unknown_sub">Just set %1$s to %2$s in Tailly.</string>
+    <string name="balance_fix_note">The second choice shows in Activity as \"Not recorded\", with no category, so your Insights stay honest.</string>
+    <string name="balance_do_entry">Add the missing entry</string>
+    <string name="balance_do_adjust">Set it to %1$s</string>
     <!-- %1$s = "−PKR 1,784", %2$s = "Meezan" -->
-    <string name="balance_fix_entry_explain">Adding the entry opens Add entry with %1$s from %2$s ready to go. An adjustment only corrects the balance and shows as Not recorded in Activity.</string>
     <!-- %1$s = "−PKR 1,784", %2$s = "98,300" -->
-    <string name="balance_fix_adjust_explain">An adjustment of %1$s brings Tailly to %2$s. It shows in Activity as \"Not recorded\", with no category, so your Insights stay honest.</string>
     <string name="balance_signed_out">−%1$s</string>
     <string name="balance_signed_in">+%1$s</string>
 

@@ -29,7 +29,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import java.time.LocalDate
 
 /** What Money › People shows: every active person, sorted overdue first, then soonest due. */
 data class PeopleSectionUi(
@@ -80,8 +79,8 @@ class PeopleSectionFragment : Fragment(R.layout.people_section) {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         _binding = PeopleSectionBinding.bind(view)
-        binding.addPerson.setOnClickListener { Routes.newPerson(host()) }
-        binding.emptyAdd.setOnClickListener { Routes.newPerson(host()) }
+        binding.addPerson.setOnClickListener { AddPerson.start(host()) }
+        binding.emptyAdd.setOnClickListener { AddPerson.start(host()) }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {

@@ -22,14 +22,29 @@
     <string name="settings_animations_light">Light</string>
     <string name="settings_animations_off">Off</string>
     <string name="settings_animations_auto_is">Auto · %1$s</string>
-    <string name="settings_animations_auto_option">Auto (recommended): lighter only on slow phones</string>
-    <string name="settings_animations_full_option">Full: every animation</string>
-    <string name="settings_animations_light_option">Light: quick and simple, for slower phones</string>
-    <string name="settings_animations_off_option">Off: screens change instantly</string>
+    <string name="settings_animations_auto_option">Recommended. Tailly picks the level for this phone: lighter only on slow phones.</string>
+    <string name="settings_animations_auto_now">Right now it uses %1$s.</string>
+    <string name="settings_animations_full_option">Every animation.</string>
+    <string name="settings_animations_light_option">Quick and simple, for slower phones.</string>
+    <string name="settings_animations_off_option">Screens change instantly.</string>
     <string name="motion_tip">Feeling slow? Lighter animations can help this phone.</string>
     <string name="motion_tip_action">Make lighter</string>
     <string name="settings_backup_and_restore">Backup and restore</string>
-    <string name="settings_export_csv">Export CSV</string>
+    <string name="settings_export_csv">Export a ledger</string>
+    <string name="settings_ledger_title">Which period?</string>
+    <string name="settings_ledger_7_days">Last 7 days</string>
+    <string name="settings_ledger_30_days">Last 30 days</string>
+    <string name="settings_ledger_this_month">This month</string>
+    <string name="settings_ledger_last_month">Last month</string>
+    <string name="settings_ledger_custom">Choose dates</string>
+    <string name="settings_ledger_from">From which day?</string>
+    <string name="settings_ledger_to">Up to which day?</string>
+    <string name="settings_ledger_range">%1$s to %2$s</string>
+    <string name="settings_ledger_empty">Saved, but there are no entries from %1$s.</string>
+    <plurals name="settings_ledger_exported">
+        <item quantity="one">Exported %1$d entry to %2$s.</item>
+        <item quantity="other">Exported %1$d entries to %2$s.</item>
+    </plurals>
     <string name="settings_archived">Archived</string>
     <string name="settings_about_tailly">About Tailly</string>
     <string name="settings_on">On</string>
@@ -37,7 +52,6 @@
     <string name="settings_version_short">v%1$s</string>
     <string name="settings_app_lock_on">App lock is on.</string>
     <string name="settings_app_lock_unavailable">PIN setup isn\'t available yet.</string>
-    <string name="settings_exported">Exported %1$d entries to %2$s.</string>
     <string name="settings_export_failed">Export didn\'t save. Try another folder.</string>
     <string name="settings_close_drawer">Close menu</string>
 
@@ -73,17 +87,46 @@
     <string name="settings_preview">Preview</string>
     <string name="settings_night_preview_title">Anything to log today?</string>
     <string name="settings_night_preview_body">Tap to open Add entry. Nothing is logged unless you save.</string>
-    <string name="settings_night_note">Tailly asks once a day, at the time you pick.</string>
+    <string name="settings_night_note">Tailly asks at each time you add, every day. Tap a time to change or remove it.</string>
+    <string name="settings_add_time">Add another time</string>
+    <string name="settings_reminder_n">Reminder %1$d</string>
+    <string name="settings_change_time">Change time</string>
+    <string name="settings_remove_time">Remove</string>
+    <string name="settings_times_full">That is the most reminders a day (%1$d).</string>
+    <string name="settings_time_taken">There is already a reminder at that time.</string>
+    <string name="settings_delivery">Are reminders reaching you?</string>
+    <string name="settings_delivery_allowed">Notifications</string>
+    <string name="settings_delivery_exact">On-time delivery</string>
+    <string name="settings_delivery_battery">Battery saving</string>
+    <string name="settings_status_allowed">Allowed</string>
+    <string name="settings_status_blocked">Blocked</string>
+    <string name="settings_status_exact_on">Exact</string>
+    <string name="settings_status_exact_off">Can be late</string>
+    <string name="settings_status_battery_ok">Not restricted</string>
+    <string name="settings_status_battery_limited">May stop reminders</string>
+    <string name="settings_send_test">Send a test reminder</string>
+    <string name="settings_test_sent">Sent. Pull down the notification shade to see it.</string>
+    <string name="settings_test_blocked">Android is blocking Tailly\'s notifications. Tap Notifications above to allow them.</string>
+    <string name="settings_delivery_note">If the test arrives but real reminders don\'t, your phone is closing Tailly in the background. Tap Battery saving and choose Unrestricted (or Don\'t optimise) for Tailly.</string>
+    <string name="notify_test_title">Test reminder</string>
+    <string name="notify_test_text">Reminders are working on this phone.</string>
 
     <!-- Backup and restore -->
     <string name="settings_backup">Backup</string>
     <string name="settings_last_backup">Last backup</string>
-    <string name="settings_saved_to">Saved to</string>
+    <string name="settings_saved_to">Backup folder</string>
+    <string name="settings_choose_folder">Choose a folder</string>
+    <string name="settings_backup_daily">Back up every day</string>
+    <string name="settings_save_copy">Save a copy somewhere else</string>
+    <string name="settings_pick_folder_title">Where should backups be kept?</string>
+    <string name="settings_pick_folder_body">Pick a folder once. Tailly then saves a backup there every day by itself and keeps the last %1$d. Nothing is sent anywhere: the folder is on your phone.</string>
+    <string name="settings_pick_folder_action">Choose a folder</string>
+    <string name="settings_folder_lost">Tailly can no longer save in that folder. Choose it again.</string>
     <string name="settings_never">Never</string>
     <string name="settings_today_at">Today, %1$s</string>
     <string name="settings_back_up_now">Back up now</string>
     <string name="settings_try_again">Try again</string>
-    <string name="settings_backup_note">Saves one file with everything: entries, accounts, people and tasks. Pick any folder, including Google Drive.</string>
+    <string name="settings_backup_note">One file with everything: entries, accounts, people and tasks. With a folder chosen, Tailly saves a new one every day (around 2 AM, or the next time you open the app) and keeps the last 7.</string>
     <string name="settings_restore">Restore</string>
     <string name="settings_restore_confirm_title">Restore this backup?</string>
     <string name="settings_restore_confirm_body">Everything on this phone is replaced with %1$s. A copy of your current data is saved first.</string>
@@ -92,7 +135,7 @@
     <string name="settings_restore_warning_body">Tailly saves a backup of the current data first, so nothing is lost.</string>
     <string name="settings_restore_from_file">Restore from a file</string>
     <string name="settings_export">Export</string>
-    <string name="settings_export_note">For Excel or Google Sheets. Works offline; the file stays where you save it.</string>
+    <string name="settings_export_note">A statement for the period you pick: every entry with money in, money out and the balance after it. Opens in Excel or Google Sheets. Works offline; the file stays where you save it.</string>
     <string name="settings_backup_failed_title">Backup didn\'t save</string>
     <string name="settings_backup_failed_body">The file couldn\'t be written. Free some space or choose another folder.</string>
     <string name="settings_backup_saved">Backup saved to %1$s.</string>
@@ -108,8 +151,9 @@
     <!-- Edit profile -->
     <string name="settings_your_name">Your name</string>
     <string name="settings_name_helper">Tailly uses it to greet you on Home. It stays on this phone.</string>
-    <string name="settings_save_changes">Save changes</string>
     <string name="settings_change_photo">Change photo</string>
+    <string name="settings_edit_name">Edit your name</string>
+    <string name="settings_photo_failed">That photo couldn\'t be opened. Try another one.</string>
 
     <!-- Currency -->
     <string name="settings_currency_question">Which currency do you use?</string>

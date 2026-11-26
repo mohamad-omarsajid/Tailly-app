@@ -29,6 +29,9 @@ class EditPersonFragment : Fragment(R.layout.people_form) {
         super.onViewCreated(view, savedInstanceState)
         _binding = PeopleFormBinding.bind(view)
         form = PersonForm(binding, editing = true)
+        form.askAmount = { title, current, onDone ->
+            com.umar.tailly.ui.pickers.TaskPickers.textInput(this, title, getString(R.string.people_amount), current, getString(R.string.people_amount_done), numeric = true, onDone = onDone)
+        }
         binding.topBar.topBack.setOnClickListener { findNavController().navigateUp() }
         binding.save.setOnClickListener { save() }
         binding.archive.setOnClickListener { archive() }

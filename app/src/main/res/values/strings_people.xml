@@ -80,6 +80,11 @@
     <!-- New / Edit person -->
     <string name="people_new">New person</string>
     <string name="people_pick_contact">Pick from contacts</string>
+    <string name="people_type_details">Type the details</string>
+    <string name="people_add_title">Add a person</string>
+    <string name="people_ask_owed_me">How much did %1$s owe you?</string>
+    <string name="people_ask_i_owed">How much did you owe %1$s?</string>
+    <string name="people_amount_done">Done</string>
     <string name="people_contacts_note">Android shows your contacts; Tailly only sees the one you pick. No contacts permission.</string>
     <string name="people_no_contacts_app">No contacts app found</string>
     <string name="people_name">Name</string>

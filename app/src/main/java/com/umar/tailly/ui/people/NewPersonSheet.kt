@@ -74,14 +74,25 @@ class NewPersonSheet : DialogFragment() {
         }
         binding.topBar.topBack.setOnClickListener { leave() }
         (dialog as? androidx.activity.ComponentDialog)?.onBackPressedDispatcher?.addCallback(viewLifecycleOwner) { leave() }
-        binding.pickContact.setOnClickListener {
-            try {
-                pickContact.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
-            } catch (e: ActivityNotFoundException) {
-                Snackbar.make(binding.root, R.string.people_no_contacts_app, Snackbar.LENGTH_SHORT).show()
-            }
+        binding.pickContact.setOnClickListener { openContacts() }
+        // "Pick from contacts" was chosen before this screen opened: go to the picker right away (once)
+        if (savedInstanceState == null && arguments?.getBoolean("fromContacts") == true) openContacts()
+        // The opening balance amount is asked in a small sheet, not in a field that appears off screen
+        form.askAmount = { title, current, onDone ->
+            com.umar.tailly.ui.pickers.TaskPickers.textInput(this, title, getString(R.string.people_amount), current, getString(R.string.people_amount_done), numeric = true, onDone = onDone)
         }
+        // The form was restored before the sheet was wired up: draw it again so the inline field stays hidden
+        form.select(form.opening)
         binding.save.setOnClickListener { save() }
+    }
+
+    /** The phone's own contact picker. Tailly only gets the one contact picked, and needs no permission. */
+    private fun openContacts() {
+        try {
+            pickContact.launch(Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI))
+        } catch (e: ActivityNotFoundException) {
+            Snackbar.make(binding.root, R.string.people_no_contacts_app, Snackbar.LENGTH_SHORT).show()
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

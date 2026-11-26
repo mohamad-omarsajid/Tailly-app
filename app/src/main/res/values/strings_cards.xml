@@ -77,6 +77,10 @@
     <string name="cards_how_much_today">How much is in it today?</string>
     <string name="cards_opening_helper">Opening balance · not counted as income</string>
     <string name="cards_field_add">Add</string>
+    <string name="cards_field_choose">Choose</string>
+    <string name="cards_field_optional">Optional</string>
+    <string name="cards_next">Next</string>
+    <string name="cards_details_step_note">Optional. Fill in what you have so you can copy it later, or leave it empty.</string>
     <string name="cards_done">Done</string>
     <string name="cards_name_hint">e.g. NayaPay</string>
     <string name="cards_used_for_hint">e.g. Online shopping</string>

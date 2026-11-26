@@ -1,5 +1,7 @@
 package com.umar.tailly.ui.voice
 
+import android.net.NetworkCapabilities
+import android.net.ConnectivityManager
 import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
@@ -58,6 +60,16 @@ class VoiceSheet : TaillySheet() {
     private var onDevice = false
 
     /**
+     * ONLINE OR OFFLINE
+     *
+     * Online speech (the phone's speech service using the internet) is much better with names like
+     * "Meezan" and with our accent. Offline speech (the model stored on the phone) works anywhere.
+     * So: internet right now → online first, offline as the fallback. No internet → offline only.
+     * If the online try fails with a network error, the sheet switches to offline by itself.
+     */
+    private var online = false
+
+    /**
      * Where speech can be turned into text, best first: the phone's on-device model, its default speech
      * service, then every other speech service installed (some phones, e.g. many vivo/OPPO, ship with no
      * default set or a broken one). When one fails to start, the next is tried; when none works, Android's
@@ -66,7 +78,10 @@ class VoiceSheet : TaillySheet() {
     private var sources: List<ComponentName?> = emptyList()
     private var sourceIndex = 0
     private var ready = false
-    private val watchdog = Runnable { if (!ready && _b != null) nextSource() }
+    // The service never started. With words already heard (a restart after a pause), keep them.
+    private val watchdog = Runnable {
+        if (!ready && _b != null) { if (heard.isNotBlank()) finishWith(heard) else nextSource() }
+    }
 
     private val systemDialog = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (_b == null) return@registerForActivityResult
@@ -75,6 +90,31 @@ class VoiceSheet : TaillySheet() {
         else showError(getString(R.string.voice_error_body))
     }
     private var state = State.READY
+
+    /*
+     * LISTENING THROUGH PAUSES
+     *
+     * Android's speech recognizer stops by itself at the first pause. Thinking for two seconds in the
+     * middle of "Rickshaw 300... and call Ali tomorrow" used to end the recording there.
+     * Now each stop is only the end of a STRETCH: what was heard is kept in [said] and the recognizer is
+     * started again straight away, until one of these happens:
+     *   - the user taps Stop ([stopRequested]);
+     *   - a whole stretch passes in silence after something was said (they have finished);
+     *   - [MAX_RECORDING_MS] is reached.
+     * [heard] is always everything so far: [said] plus the words of the stretch still coming in.
+     */
+    /** Everything heard in the stretches that have already ended. */
+    private var said = ""
+    /** The user tapped Stop: finish with what we have instead of listening on. */
+    private var stopRequested = false
+    /** When this recording began (all stretches together). */
+    private var recordingStartedAt = 0L
+    /** Stretches in a row that ended with nothing heard. */
+    private var silentStretches = 0
+    /** This stretch is a restart of the same recording (not the first one). */
+    private var resumed = false
+    /** Restarts refused in a row because the speech service was still busy with the last stretch. */
+    private var busyRetries = 0
     private var heard = ""
     private var items: List<SmartItem> = emptyList()
     private var startedAt = 0L
@@ -111,12 +151,14 @@ class VoiceSheet : TaillySheet() {
             home?.view?.post { if (home.isAdded) com.umar.tailly.ui.common.Routes.addEntry(home) }
         }
         b.voiceMic.setOnClickListener {
-            if (state == State.LISTENING) recognizer?.stopListening() else listen()
+            // Stop = "I'm done": the stretch in progress is finished and nothing more is recorded
+            if (state == State.LISTENING) { stopRequested = true; recognizer?.stopListening() } else listen()
         }
         b.voiceAdd.setOnClickListener { addItems() }
 
+        online = hasInternet()
         sources = findSources()
-        onDevice = sources.firstOrNull() == ON_DEVICE
+        onDevice = !online || sources.firstOrNull() == ON_DEVICE
         render(State.READY)
         if (sources.isEmpty() && systemDialogIntent() == null) {
             showError(getString(R.string.voice_error_unavailable))
@@ -153,15 +195,32 @@ class VoiceSheet : TaillySheet() {
         // Tailly needs no internet: the phone.s own on-device model first, then the phone.s speech service
         // asked to stay offline (EXTRA_PREFER_OFFLINE: its downloaded language pack). Misheard names are fixed
         // afterwards on the phone by VoiceWords ("amazon" → Meezan).
-        if (Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)) list += ON_DEVICE
-        if (SpeechRecognizer.isRecognitionAvailable(ctx)) list += DEFAULT
+        val hasOnDevice = Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)
         // Every installed speech service by name, Google's first (the most reliable on most phones)
         val services = ctx.packageManager.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), 0)
             .mapNotNull { it.serviceInfo?.let { s -> ComponentName(s.packageName, s.name) } }
             .sortedByDescending { it.packageName.startsWith("com.google") }
-        list += services.take(4)
+            .take(4)
+        if (online) {
+            // Internet: the speech service first (it may use the internet, the most accurate),
+            // the on-device model last as the fallback
+            if (SpeechRecognizer.isRecognitionAvailable(ctx)) list += DEFAULT
+            list += services
+            if (hasOnDevice) list += ON_DEVICE
+        } else {
+            if (hasOnDevice) list += ON_DEVICE
+            if (SpeechRecognizer.isRecognitionAvailable(ctx)) list += DEFAULT
+            list += services
+        }
         return list
     }
+
+    /** True when the phone has a working internet connection right now. */
+    private fun hasInternet(): Boolean = runCatching {
+        val cm = requireContext().getSystemService(ConnectivityManager::class.java)
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }.getOrDefault(false)
 
     private fun systemDialogIntent(): Intent? {
         val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -187,7 +246,7 @@ class VoiceSheet : TaillySheet() {
 
     private fun createRecognizer(source: ComponentName?): SpeechRecognizer {
         val ctx = requireContext()
-        onDevice = source == ON_DEVICE
+        onDevice = !online || source == ON_DEVICE
         return when {
             source == ON_DEVICE && Build.VERSION.SDK_INT >= 33 -> SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx)
             source == DEFAULT || source == null -> SpeechRecognizer.createSpeechRecognizer(ctx)
@@ -211,6 +270,38 @@ class VoiceSheet : TaillySheet() {
         }
     }
 
+    /**
+     * The recognizer stopped at a pause. Keep what it heard, then either listen on or finish.
+     * A single stretch ended by Stop is handed to [handleResults] as before, so it still gets to choose
+     * between the recognizer's guesses.
+     */
+    private fun endOfStretch(options: List<String>) {
+        val finishing = stopRequested || recordingTooLong()
+        if (said.isBlank() && finishing) { handleResults(options); return }
+
+        val piece = VoiceWords.pick(options, vocab) { true } ?: options.firstOrNull()?.let { VoiceWords.fix(it, vocab) }.orEmpty()
+        said = joinSpoken(said, piece)
+        heard = said
+        if (piece.isNotBlank()) silentStretches = 0
+        busyRetries = 0
+        _b?.voiceTranscript?.text = heard.ifBlank { getString(R.string.voice_ready_hint) }
+
+        if (finishing) finishWith(heard) else listen(resume = true)
+    }
+
+    /** Everything is in: read it and show what will be added. */
+    private fun finishWith(text: String) {
+        heard = text
+        items = SmartAddParser.parse(text, LocalDate.now())
+        if (items.isEmpty()) showError(getString(R.string.voice_error_body)) else showReview()
+    }
+
+    private fun recordingTooLong() = SystemClock.elapsedRealtime() - recordingStartedAt > MAX_RECORDING_MS
+
+    /** Two spoken pieces as one sentence. */
+    private fun joinSpoken(first: String, second: String): String =
+        listOf(first.trim(), second.trim()).filter { it.isNotEmpty() }.joinToString(" ")
+
     private fun handleResults(options: List<String>) {
         val today = LocalDate.now()
         // Each guess with misheard names fixed ("amazon" → Meezan), then the one Tailly can read that uses most
@@ -222,16 +313,25 @@ class VoiceSheet : TaillySheet() {
         if (items.isEmpty()) showError(getString(R.string.voice_error_body)) else showReview()
     }
 
-    private fun listen() {
+    /** [resume] = start the next stretch of the same recording (keeps what was said so far). */
+    private fun listen(resume: Boolean = false) {
         if (sourceIndex >= sources.size) { nextSource(); return }
         recognizer?.destroy()
         val r = runCatching { createRecognizer(sources[sourceIndex]) }.getOrElse { nextSource(); return }
         recognizer = r
         ready = false
-        heard = ""
-        items = emptyList()
-        // Ready (124:4247) until the recognizer is actually listening
-        render(State.READY)
+        resumed = resume
+        if (!resume) {
+            busyRetries = 0
+            said = ""
+            heard = ""
+            stopRequested = false
+            silentStretches = 0
+            recordingStartedAt = SystemClock.elapsedRealtime()
+            items = emptyList()
+            // Ready (124:4247) until the recognizer is actually listening
+            render(State.READY)
+        }
 
         r.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
@@ -251,16 +351,16 @@ class VoiceSheet : TaillySheet() {
             override fun onPartialResults(partialResults: Bundle?) {
                 val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
                 if (!text.isNullOrBlank() && state == State.LISTENING) {
-                    // Shown already fixed, so "amazon" never appears for "Meezan"
-                    val shown = VoiceWords.fix(text, vocab)
+                    // Shown already fixed, so "amazon" never appears for "Meezan". Earlier stretches stay in front.
+                    val shown = joinSpoken(said, VoiceWords.fix(text, vocab))
                     heard = shown
                     _b?.voiceTranscript?.apply { this.text = shown; setTextColor(requireContext().getColor(R.color.text_primary)) }
                 }
             }
 
             override fun onResults(results: Bundle?) {
-                if (_b == null) return
-                handleResults(results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty())
+                if (_b == null || recognizer !== r) return
+                endOfStretch(results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty())
             }
 
             override fun onError(error: Int) {
@@ -273,11 +373,34 @@ class VoiceSheet : TaillySheet() {
                     listen()
                     return
                 }
+                // The internet dropped or the server didn't answer: carry on with offline speech
+                if (online && error in NETWORK_ERRORS) {
+                    online = false
+                    stopRecognizer()
+                    sources = findSources()
+                    sourceIndex = 0
+                    if (heard.isNotBlank()) listen(resume = true) else listen()
+                    return
+                }
+                // Restarted before the service had let go of the last stretch ("busy"): wait a moment, try again
+                if (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY && resumed && !stopRequested && busyRetries < MAX_BUSY_RETRIES) {
+                    busyRetries++
+                    ticker.postDelayed({ if (_b != null && recognizer === r) listen(resume = true) }, BUSY_RETRY_MS)
+                    return
+                }
                 // Never started listening, or the service itself broke (no language, no server, busy...):
                 // that's the service, not the speaker, so try the next one instead of "Didn't catch that"
                 if ((!ready || error in BROKEN_ERRORS) && heard.isBlank()) {
                     nextSource()
                     return
+                }
+                // A stretch with no speech in it (the recognizer gave up waiting):
+                if (error in SILENCE_ERRORS && !stopRequested) {
+                    silentStretches++
+                    // Nothing said at all yet: keep waiting a little longer before giving up
+                    val stillWaiting = heard.isBlank() && silentStretches < MAX_SILENT_STARTS
+                    if (stillWaiting && !recordingTooLong()) { listen(resume = true); return }
+                    // Something was said, then silence: they have finished. Falls through to the review.
                 }
                 if (heard.isNotBlank()) {
                     items = SmartAddParser.parse(heard, LocalDate.now())
@@ -293,8 +416,8 @@ class VoiceSheet : TaillySheet() {
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language())
             .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, requireContext().packageName)
-            // No internet: the phone's offline speech only
-            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            // With internet the service may go online (more accurate); without, its offline speech only
+            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !online)
             // Don't cut off a pause mid-sentence ("Rickshaw... 300"): wait 2s of silence before finishing
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L)
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
@@ -483,6 +606,21 @@ class VoiceSheet : TaillySheet() {
         private val ON_DEVICE = ComponentName("tailly", "on-device")
         private val DEFAULT = ComponentName("tailly", "default")
         private const val START_TIMEOUT_MS = 5000L
+
+        /** One recording, all its stretches together, never runs longer than this. */
+        private const val MAX_RECORDING_MS = 60_000L
+
+        /** SpeechRecognizer.ERROR_NETWORK_TIMEOUT (1), ERROR_NETWORK (2), ERROR_SERVER (4). */
+        private val NETWORK_ERRORS = setOf(1, 2, 4)
+
+        private const val MAX_BUSY_RETRIES = 2
+        private const val BUSY_RETRY_MS = 300L
+
+        /** With nothing said yet, how many silent stretches to sit through before "Didn't catch that". */
+        private const val MAX_SILENT_STARTS = 2
+
+        /** SpeechRecognizer.ERROR_SPEECH_TIMEOUT (6) and ERROR_NO_MATCH (7): it heard no words. */
+        private val SILENCE_ERRORS = setOf(6, 7)
         /**
          * The service broke rather than not hearing anyone: network (1, 2), audio (3), server (4), client (5),
          * busy (8), no permission for the service (9), too many requests (10), server disconnected (11),

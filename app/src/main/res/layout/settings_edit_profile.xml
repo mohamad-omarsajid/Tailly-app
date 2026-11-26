@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-    SETTINGS · EDIT PROFILE (300:19416): 20 between blocks. Avatar 72 centred (8 above and below, tap to change),
-    "Your name" field with helper text; Save changes pinned at the bottom.
+    SETTINGS · EDIT PROFILE (300:19416): 20 between blocks. Avatar centred (tap to change),
+    "Your name" row with a pencil (tap to edit) and helper text. No Save button: each change saves at once.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -66,12 +66,38 @@
                 android:layout_marginTop="40dp"
                 android:text="@string/settings_your_name" />
 
-            <EditText
-                android:id="@+id/nameField"
-                style="@style/Tailly.Settings.Field"
-                android:imeOptions="actionDone"
-                android:inputType="textPersonName|textCapWords"
-                android:maxLength="40" />
+            <!-- Looks like a field, works like a button: the pencil says "tap to edit" -->
+            <LinearLayout
+                android:id="@+id/nameRow"
+                android:layout_width="match_parent"
+                android:layout_height="54dp"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/settings_bg_field"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:stateListAnimator="@animator/press_dim">
+
+                <TextView
+                    android:id="@+id/nameText"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:includeFontPadding="false"
+                    android:maxLines="1"
+                    android:textAppearance="@style/TextAppearance.Tailly.BodyLg"
+                    android:textColor="@color/text_primary" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_marginStart="12dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_pencil_simple"
+                    app:tint="@color/text_secondary" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="match_parent"
@@ -83,18 +109,4 @@
                 app:lineHeight="14sp" />
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
-
-    <LinearLayout
-        android:id="@+id/bottom"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:paddingStart="24dp"
-        android:paddingEnd="24dp">
-
-        <TextView
-            android:id="@+id/save"
-            style="@style/Tailly.Settings.Button.Primary"
-            android:text="@string/settings_save_changes" />
-    </LinearLayout>
 </LinearLayout>

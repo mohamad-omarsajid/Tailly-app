@@ -121,7 +121,7 @@ object Reminders {
             balanceCheck = store.notifyBalanceCheck.first(),
             balanceCheckDay = store.balanceCheckDay.first(),
             night = store.nightReminder.first(),
-            nightMinutes = store.nightReminderMinutes.first(),
+            nightTimes = store.nightReminderTimes.first(),
         )
         val tasks = app.taskRepository.allTasks.first()
         val debts = if (settings.taskAndDebtReminders) {
@@ -146,6 +146,31 @@ object Reminders {
         rescheduleAll(ctx)
         Widgets.update(ctx)
     }
+
+    /**
+     * Posts a reminder right now, for Settings › Notifications › "Send a test reminder".
+     * Returns false when Android won't let Tailly show notifications at all.
+     */
+    fun postTest(context: Context): Boolean {
+        val ctx = context.applicationContext
+        if (!canPost(ctx)) return false
+        ensureChannels(ctx)
+        val notification = base(ctx, CHANNEL_REMINDERS)
+            .setContentTitle(ctx.getString(R.string.notify_test_title))
+            .setContentText(ctx.getString(R.string.notify_test_text))
+            .setContentIntent(TaillyLaunch.pending(ctx, TaillyLaunch.Open.HOME, requestCode = 9003))
+            .build()
+        NotificationManagerCompat.from(ctx).notify(9003, notification)
+        return true
+    }
+
+    /** True when Android lets Tailly ring at the exact minute. False = reminders can arrive late (Android 12+). */
+    fun exactTimingAllowed(context: Context): Boolean =
+        Build.VERSION.SDK_INT < 31 || context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+
+    /** True when the phone's battery saver is told to leave Tailly alone, so alarms still fire when it is closed. */
+    fun batteryUnrestricted(context: Context): Boolean =
+        context.getSystemService(android.os.PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
 
     private fun canPost(ctx: Context): Boolean {
         if (Build.VERSION.SDK_INT >= 33 &&
@@ -278,6 +303,8 @@ class ReminderReceiver : BroadcastReceiver() {
 
 private val RESCHEDULE_ACTIONS = setOf(
     Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_MY_PACKAGE_REPLACED, Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
+    // The user just allowed (or took away) exact timing in Android settings: set the alarms again so they use it
+    AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
 )
 
 /** Alarms don't survive a reboot or an app update, and times move with the time zone: set them again. */
@@ -290,6 +317,8 @@ class ReminderBootReceiver : BroadcastReceiver() {
             try {
                 runCatching { Reminders.rescheduleAll(context) }
                 runCatching { Widgets.update(context) }
+                // Alarms are forgotten on a restart: set the daily backup alarm again too
+                runCatching { BackupAlarm.schedule(context) }
             } finally { pending.finish() }
         }
     }

@@ -64,13 +64,17 @@ class MoneyFragment : Fragment(R.layout.fragment_money) {
         // The app-wide eye, right here: no need to go back to Home to show or hide amounts
         com.umar.tailly.ui.common.EyeButton.attach(this, binding.topBar.topEye)
         binding.prevMonth.setOnClickListener { viewModel.previousMonth() }
+        // The title is a button too: it opens the month picker, to jump to any month in two taps
+        binding.monthTitle.setOnClickListener {
+            com.umar.tailly.ui.pickers.MonthPicker.show(this, viewModel.currentMonth) { viewModel.setMonth(it) }
+        }
         binding.nextMonth.setOnClickListener { viewModel.nextMonth() }
         binding.insightsLink.setOnClickListener { Routes.insights(this, viewModel.currentMonth) }
         binding.topBar.topAction.setOnClickListener {
             when (section) {
                 Section.ACTIVITY -> Routes.addEntry(this)
                 Section.ACCOUNTS -> Routes.addAccount(this)
-                Section.PEOPLE -> Routes.newPerson(this)
+                Section.PEOPLE -> com.umar.tailly.ui.people.AddPerson.start(this)
             }
         }
         binding.emptyMonthAdd.setOnClickListener { Routes.addEntry(this) }
@@ -146,7 +150,8 @@ class MoneyFragment : Fragment(R.layout.fragment_money) {
             R.plurals.money_subtitle, ui.accountCount, ui.accountCount, MoneyFormat.amountOrHidden(ui.totalBalancePaisa, ui.hidden), ui.currency,
         )
         val monthName = ui.month.format(DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH))
-        binding.monthTitle.text = ui.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))
+        // "November 2026 ▾": the small caret shows the title can be tapped
+        binding.monthTitle.text = ui.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)) + "  \u25BE"
         val isCurrent = ui.month == java.time.YearMonth.from(ui.today)
         binding.insightsTitle.text = when {
             ui.filter != null -> getString(R.string.money_filter_title, ui.filter.name, monthName)

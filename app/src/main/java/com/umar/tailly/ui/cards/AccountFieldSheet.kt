@@ -71,7 +71,7 @@ class AccountFieldSheet : TaillySheet() {
                 }
                 b.done.setOnClickListener { send(b.input.text.toString().trim()) }
                 b.input.requestFocus()
-                dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+                showKeyboard()
             }
         }
     }

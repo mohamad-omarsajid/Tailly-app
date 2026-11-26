@@ -6,6 +6,7 @@ One calm, free, ad-free Android app for **money and tasks**, so you stop switchi
 - **Tasks in the same app**, connected to money.
 
 Everything is stored on the phone. The app works fully offline and sends nothing anywhere.
+The one exception is voice entry: when the phone has internet, the phone's own speech service may use it to understand you better. Without internet, voice uses offline speech.
 
 ## Why this project exists
 
