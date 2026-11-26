@@ -4,6 +4,9 @@
 
     <!-- Voice entry (SpeechRecognizer), reminders (notifications + alarms), set again after a reboot -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Only to ask "is there internet right now?", so voice can choose online or offline speech.
+         Tailly itself still has no INTERNET permission: the phone's speech service does the listening. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

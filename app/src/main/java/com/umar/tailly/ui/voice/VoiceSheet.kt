@@ -1,5 +1,7 @@
 package com.umar.tailly.ui.voice
 
+import android.net.NetworkCapabilities
+import android.net.ConnectivityManager
 import android.Manifest
 import android.content.ComponentName
 import android.content.Intent
@@ -56,6 +58,16 @@ class VoiceSheet : TaillySheet() {
 
     private var recognizer: SpeechRecognizer? = null
     private var onDevice = false
+
+    /**
+     * ONLINE OR OFFLINE
+     *
+     * Online speech (the phone's speech service using the internet) is much better with names like
+     * "Meezan" and with our accent. Offline speech (the model stored on the phone) works anywhere.
+     * So: internet right now → online first, offline as the fallback. No internet → offline only.
+     * If the online try fails with a network error, the sheet switches to offline by itself.
+     */
+    private var online = false
 
     /**
      * Where speech can be turned into text, best first: the phone's on-device model, its default speech
@@ -144,8 +156,9 @@ class VoiceSheet : TaillySheet() {
         }
         b.voiceAdd.setOnClickListener { addItems() }
 
+        online = hasInternet()
         sources = findSources()
-        onDevice = sources.firstOrNull() == ON_DEVICE
+        onDevice = !online || sources.firstOrNull() == ON_DEVICE
         render(State.READY)
         if (sources.isEmpty() && systemDialogIntent() == null) {
             showError(getString(R.string.voice_error_unavailable))
@@ -182,15 +195,32 @@ class VoiceSheet : TaillySheet() {
         // Tailly needs no internet: the phone.s own on-device model first, then the phone.s speech service
         // asked to stay offline (EXTRA_PREFER_OFFLINE: its downloaded language pack). Misheard names are fixed
         // afterwards on the phone by VoiceWords ("amazon" → Meezan).
-        if (Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)) list += ON_DEVICE
-        if (SpeechRecognizer.isRecognitionAvailable(ctx)) list += DEFAULT
+        val hasOnDevice = Build.VERSION.SDK_INT >= 33 && SpeechRecognizer.isOnDeviceRecognitionAvailable(ctx)
         // Every installed speech service by name, Google's first (the most reliable on most phones)
         val services = ctx.packageManager.queryIntentServices(Intent(RecognitionService.SERVICE_INTERFACE), 0)
             .mapNotNull { it.serviceInfo?.let { s -> ComponentName(s.packageName, s.name) } }
             .sortedByDescending { it.packageName.startsWith("com.google") }
-        list += services.take(4)
+            .take(4)
+        if (online) {
+            // Internet: the speech service first (it may use the internet, the most accurate),
+            // the on-device model last as the fallback
+            if (SpeechRecognizer.isRecognitionAvailable(ctx)) list += DEFAULT
+            list += services
+            if (hasOnDevice) list += ON_DEVICE
+        } else {
+            if (hasOnDevice) list += ON_DEVICE
+            if (SpeechRecognizer.isRecognitionAvailable(ctx)) list += DEFAULT
+            list += services
+        }
         return list
     }
+
+    /** True when the phone has a working internet connection right now. */
+    private fun hasInternet(): Boolean = runCatching {
+        val cm = requireContext().getSystemService(ConnectivityManager::class.java)
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork) ?: return false
+        caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }.getOrDefault(false)
 
     private fun systemDialogIntent(): Intent? {
         val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
@@ -216,7 +246,7 @@ class VoiceSheet : TaillySheet() {
 
     private fun createRecognizer(source: ComponentName?): SpeechRecognizer {
         val ctx = requireContext()
-        onDevice = source == ON_DEVICE
+        onDevice = !online || source == ON_DEVICE
         return when {
             source == ON_DEVICE && Build.VERSION.SDK_INT >= 33 -> SpeechRecognizer.createOnDeviceSpeechRecognizer(ctx)
             source == DEFAULT || source == null -> SpeechRecognizer.createSpeechRecognizer(ctx)
@@ -343,6 +373,15 @@ class VoiceSheet : TaillySheet() {
                     listen()
                     return
                 }
+                // The internet dropped or the server didn't answer: carry on with offline speech
+                if (online && error in NETWORK_ERRORS) {
+                    online = false
+                    stopRecognizer()
+                    sources = findSources()
+                    sourceIndex = 0
+                    if (heard.isNotBlank()) listen(resume = true) else listen()
+                    return
+                }
                 // Restarted before the service had let go of the last stretch ("busy"): wait a moment, try again
                 if (error == SpeechRecognizer.ERROR_RECOGNIZER_BUSY && resumed && !stopRequested && busyRetries < MAX_BUSY_RETRIES) {
                     busyRetries++
@@ -377,8 +416,8 @@ class VoiceSheet : TaillySheet() {
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, language())
             .putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, requireContext().packageName)
-            // No internet: the phone's offline speech only
-            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            // With internet the service may go online (more accurate); without, its offline speech only
+            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, !online)
             // Don't cut off a pause mid-sentence ("Rickshaw... 300"): wait 2s of silence before finishing
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L)
             .putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 1500L)
@@ -570,6 +609,9 @@ class VoiceSheet : TaillySheet() {
 
         /** One recording, all its stretches together, never runs longer than this. */
         private const val MAX_RECORDING_MS = 60_000L
+
+        /** SpeechRecognizer.ERROR_NETWORK_TIMEOUT (1), ERROR_NETWORK (2), ERROR_SERVER (4). */
+        private val NETWORK_ERRORS = setOf(1, 2, 4)
 
         private const val MAX_BUSY_RETRIES = 2
         private const val BUSY_RETRY_MS = 300L

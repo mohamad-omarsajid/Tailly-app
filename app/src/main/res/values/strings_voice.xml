@@ -11,9 +11,9 @@
     <string name="voice_error_unavailable">Voice entry isn’t available on this phone. Type it instead.</string>
     <string name="voice_ready_title">Speak an entry or a task</string>
     <string name="voice_ready_hint">Try “Rickshaw 300 from cash” or “Call Ali tomorrow at 10”.</string>
-    <string name="voice_on_device">On device</string>
-    <string name="voice_online">Offline</string>
-    <string name="voice_online_note">Uses this phone’s own speech, no internet. Nothing is saved until you confirm.</string>
+    <string name="voice_on_device">Offline</string>
+    <string name="voice_online">Online</string>
+    <string name="voice_online_note">Online for better accuracy: your words go through this phone’s speech service. Nothing is saved until you confirm.</string>
     <string name="voice_will_add">Tailly will add</string>
     <string name="voice_add_items">Add %1$d</string>
     <string name="voice_add_one">Add</string>
