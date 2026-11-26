@@ -224,16 +224,36 @@
                 <LinearLayout
                     android:id="@+id/optionEntry"
                     style="@style/Tailly.BalanceOption"
-                    android:layout_marginTop="8dp">
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:minHeight="64dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp">
 
-                    <TextView
+                    <!-- Two lines: what happened in the user's words, then exactly what Tailly will do -->
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:text="@string/balance_fix_entry"
-                        android:textAppearance="@style/TextAppearance.Tailly.BodyMd" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/optionEntryTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:textAppearance="@style/TextAppearance.Tailly.BodyMd.Medium" />
+
+                        <TextView
+                            android:id="@+id/optionEntrySub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:includeFontPadding="false"
+                            android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+                            android:textColor="@color/text_secondary"
+                            app:lineHeight="17sp" />
+                    </LinearLayout>
 
                     <ImageView
                         android:id="@+id/radioEntry"
@@ -247,16 +267,36 @@
                 <LinearLayout
                     android:id="@+id/optionAdjust"
                     style="@style/Tailly.BalanceOption"
-                    android:layout_marginTop="8dp">
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:minHeight="64dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp">
 
-                    <TextView
+                    <!-- Two lines: what happened in the user's words, then exactly what Tailly will do -->
+                    <LinearLayout
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:text="@string/balance_fix_adjust"
-                        android:textAppearance="@style/TextAppearance.Tailly.BodyMd" />
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/optionAdjustTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:includeFontPadding="false"
+                            android:textAppearance="@style/TextAppearance.Tailly.BodyMd.Medium" />
+
+                        <TextView
+                            android:id="@+id/optionAdjustSub"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:includeFontPadding="false"
+                            android:textAppearance="@style/TextAppearance.Tailly.BodySm"
+                            android:textColor="@color/text_secondary"
+                            app:lineHeight="17sp" />
+                    </LinearLayout>
 
                     <ImageView
                         android:id="@+id/radioAdjust"
