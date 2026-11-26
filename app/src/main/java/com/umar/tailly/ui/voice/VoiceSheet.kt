@@ -75,6 +75,27 @@ class VoiceSheet : TaillySheet() {
         else showError(getString(R.string.voice_error_body))
     }
     private var state = State.READY
+
+    /*
+     * LISTENING THROUGH PAUSES
+     *
+     * Android's speech recognizer stops by itself at the first pause. Thinking for two seconds in the
+     * middle of "Rickshaw 300... and call Ali tomorrow" used to end the recording there.
+     * Now each stop is only the end of a STRETCH: what was heard is kept in [said] and the recognizer is
+     * started again straight away, until one of these happens:
+     *   - the user taps Stop ([stopRequested]);
+     *   - a whole stretch passes in silence after something was said (they have finished);
+     *   - [MAX_RECORDING_MS] is reached.
+     * [heard] is always everything so far: [said] plus the words of the stretch still coming in.
+     */
+    /** Everything heard in the stretches that have already ended. */
+    private var said = ""
+    /** The user tapped Stop: finish with what we have instead of listening on. */
+    private var stopRequested = false
+    /** When this recording began (all stretches together). */
+    private var recordingStartedAt = 0L
+    /** Stretches in a row that ended with nothing heard. */
+    private var silentStretches = 0
     private var heard = ""
     private var items: List<SmartItem> = emptyList()
     private var startedAt = 0L
@@ -111,7 +132,8 @@ class VoiceSheet : TaillySheet() {
             home?.view?.post { if (home.isAdded) com.umar.tailly.ui.common.Routes.addEntry(home) }
         }
         b.voiceMic.setOnClickListener {
-            if (state == State.LISTENING) recognizer?.stopListening() else listen()
+            // Stop = "I'm done": the stretch in progress is finished and nothing more is recorded
+            if (state == State.LISTENING) { stopRequested = true; recognizer?.stopListening() } else listen()
         }
         b.voiceAdd.setOnClickListener { addItems() }
 
@@ -211,6 +233,37 @@ class VoiceSheet : TaillySheet() {
         }
     }
 
+    /**
+     * The recognizer stopped at a pause. Keep what it heard, then either listen on or finish.
+     * A single stretch ended by Stop is handed to [handleResults] as before, so it still gets to choose
+     * between the recognizer's guesses.
+     */
+    private fun endOfStretch(options: List<String>) {
+        val finishing = stopRequested || recordingTooLong()
+        if (said.isBlank() && finishing) { handleResults(options); return }
+
+        val piece = VoiceWords.pick(options, vocab) { true } ?: options.firstOrNull()?.let { VoiceWords.fix(it, vocab) }.orEmpty()
+        said = joinSpoken(said, piece)
+        heard = said
+        if (piece.isNotBlank()) silentStretches = 0
+        _b?.voiceTranscript?.text = heard.ifBlank { getString(R.string.voice_ready_hint) }
+
+        if (finishing) finishWith(heard) else listen(resume = true)
+    }
+
+    /** Everything is in: read it and show what will be added. */
+    private fun finishWith(text: String) {
+        heard = text
+        items = SmartAddParser.parse(text, LocalDate.now())
+        if (items.isEmpty()) showError(getString(R.string.voice_error_body)) else showReview()
+    }
+
+    private fun recordingTooLong() = SystemClock.elapsedRealtime() - recordingStartedAt > MAX_RECORDING_MS
+
+    /** Two spoken pieces as one sentence. */
+    private fun joinSpoken(first: String, second: String): String =
+        listOf(first.trim(), second.trim()).filter { it.isNotEmpty() }.joinToString(" ")
+
     private fun handleResults(options: List<String>) {
         val today = LocalDate.now()
         // Each guess with misheard names fixed ("amazon" → Meezan), then the one Tailly can read that uses most
@@ -222,16 +275,23 @@ class VoiceSheet : TaillySheet() {
         if (items.isEmpty()) showError(getString(R.string.voice_error_body)) else showReview()
     }
 
-    private fun listen() {
+    /** [resume] = start the next stretch of the same recording (keeps what was said so far). */
+    private fun listen(resume: Boolean = false) {
         if (sourceIndex >= sources.size) { nextSource(); return }
         recognizer?.destroy()
         val r = runCatching { createRecognizer(sources[sourceIndex]) }.getOrElse { nextSource(); return }
         recognizer = r
         ready = false
-        heard = ""
-        items = emptyList()
-        // Ready (124:4247) until the recognizer is actually listening
-        render(State.READY)
+        if (!resume) {
+            said = ""
+            heard = ""
+            stopRequested = false
+            silentStretches = 0
+            recordingStartedAt = SystemClock.elapsedRealtime()
+            items = emptyList()
+            // Ready (124:4247) until the recognizer is actually listening
+            render(State.READY)
+        }
 
         r.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {
@@ -251,16 +311,16 @@ class VoiceSheet : TaillySheet() {
             override fun onPartialResults(partialResults: Bundle?) {
                 val text = partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull()
                 if (!text.isNullOrBlank() && state == State.LISTENING) {
-                    // Shown already fixed, so "amazon" never appears for "Meezan"
-                    val shown = VoiceWords.fix(text, vocab)
+                    // Shown already fixed, so "amazon" never appears for "Meezan". Earlier stretches stay in front.
+                    val shown = joinSpoken(said, VoiceWords.fix(text, vocab))
                     heard = shown
                     _b?.voiceTranscript?.apply { this.text = shown; setTextColor(requireContext().getColor(R.color.text_primary)) }
                 }
             }
 
             override fun onResults(results: Bundle?) {
-                if (_b == null) return
-                handleResults(results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty())
+                if (_b == null || recognizer !== r) return
+                endOfStretch(results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty())
             }
 
             override fun onError(error: Int) {
@@ -278,6 +338,14 @@ class VoiceSheet : TaillySheet() {
                 if ((!ready || error in BROKEN_ERRORS) && heard.isBlank()) {
                     nextSource()
                     return
+                }
+                // A stretch with no speech in it (the recognizer gave up waiting):
+                if (error in SILENCE_ERRORS && !stopRequested) {
+                    silentStretches++
+                    // Nothing said at all yet: keep waiting a little longer before giving up
+                    val stillWaiting = heard.isBlank() && silentStretches < MAX_SILENT_STARTS
+                    if (stillWaiting && !recordingTooLong()) { listen(resume = true); return }
+                    // Something was said, then silence: they have finished. Falls through to the review.
                 }
                 if (heard.isNotBlank()) {
                     items = SmartAddParser.parse(heard, LocalDate.now())
@@ -483,6 +551,15 @@ class VoiceSheet : TaillySheet() {
         private val ON_DEVICE = ComponentName("tailly", "on-device")
         private val DEFAULT = ComponentName("tailly", "default")
         private const val START_TIMEOUT_MS = 5000L
+
+        /** One recording, all its stretches together, never runs longer than this. */
+        private const val MAX_RECORDING_MS = 60_000L
+
+        /** With nothing said yet, how many silent stretches to sit through before "Didn't catch that". */
+        private const val MAX_SILENT_STARTS = 2
+
+        /** SpeechRecognizer.ERROR_SPEECH_TIMEOUT (6) and ERROR_NO_MATCH (7): it heard no words. */
+        private val SILENCE_ERRORS = setOf(6, 7)
         /**
          * The service broke rather than not hearing anyone: network (1, 2), audio (3), server (4), client (5),
          * busy (8), no permission for the service (9), too many requests (10), server disconnected (11),

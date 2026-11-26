@@ -4,7 +4,7 @@
     <!-- ── Smart add (typing) ── -->
 
     <!-- ── VoiceSheet (Figma 124:4687) ── -->
-    <string name="voice_listening">Listening</string>
+    <string name="voice_listening">Listening. Tap stop when you are done</string>
     <string name="voice_review_title">Here’s what I got</string>
     <string name="voice_error_title">Didn’t catch that</string>
     <string name="voice_error_body">Move closer to the phone and try again, or type it instead.</string>

@@ -175,4 +175,40 @@ class SmartAddParserTest {
     fun `the biggest amount allowed still reads as money`() {
         assertEquals(10_000_000_000L, money("rent 100000000").amountPaisa)
     }
+
+    // ---------- Spoken commands ----------
+
+    @Test
+    fun `add a task makes a task and the command is not part of its name`() {
+        assertEquals("Buy milk", task("add a task buy milk").title)
+        assertEquals("Buy milk", task("Add task buy milk").title)
+        assertEquals("Pay the fee", task("new task pay the fee").title)
+        assertEquals("Call Ali", task("create a reminder call Ali").title)
+    }
+
+    @Test
+    fun `add a task keeps its date and time`() {
+        val t = task("add a task submit assignment tomorrow at 5")
+        assertEquals(today.plusDays(1), t.due)
+    }
+
+    @Test
+    fun `a task command wins even when a number is spoken`() {
+        // Without the command "buy 2 breads" could read as an expense of 2
+        assertTrue(one("add a task buy 2 breads") is SmartItem.TaskItem)
+    }
+
+    @Test
+    fun `add an expense is money and the command is not part of its name`() {
+        val m = money("add an expense lunch 450")
+        assertEquals(45000L, m.amountPaisa)
+        assertEquals(EntryType.EXPENSE, m.type)
+        assertEquals("Lunch", m.title)
+    }
+
+    @Test
+    fun `a sentence that only starts with add is left alone`() {
+        // "add" followed by something that is neither a task word nor a money word
+        assertEquals(30000L, money("add rickshaw 300").amountPaisa)
+    }
 }

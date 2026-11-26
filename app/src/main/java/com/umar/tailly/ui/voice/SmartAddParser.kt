@@ -124,10 +124,24 @@ object SmartAddParser {
         return i
     }
 
-    /** "remind me to", "remind me", "reminder", "yaad dilana", "todo", "task:" at the start. */
+    /**
+     * Words at the start that say "this is a task": "add a task", "new task", "create a reminder",
+     * "remind me to", "remind me", "reminder", "yaad dilana", "todo", "task".
+     *
+     * The opposite command is understood too: "add an expense lunch 450" or "new entry 300 rickshaw".
+     * Those words are only removed (they are not part of the name); the amount still decides it is money.
+     */
     private fun consumeTaskLead(toks: List<Tok>): Boolean {
-        val w = toks.map { it.low }
+        val w = toks.map { it.low.trimEnd(':', ',', '.') }
         fun use(n: Int) { for (i in 0 until n) toks[i].used = true }
+
+        // "add a task", "add task", "new task", "create a reminder", "make a to-do"...
+        val verb = w.getOrNull(0) in COMMAND_VERBS
+        val afterArticle = if (w.getOrNull(1) in ARTICLES) 2 else 1
+        if (verb && w.getOrNull(afterArticle) in TASK_NOUNS) { use(afterArticle + 1); return true }
+        // "add an expense", "new entry", "add income": drop the command, it is not a task
+        if (verb && w.getOrNull(afterArticle) in MONEY_NOUNS) { use(afterArticle + 1); return false }
+
         return when {
             w.size >= 3 && w[0] == "remind" && w[1] == "me" && w[2] == "to" -> { use(3); true }
             w.size >= 2 && w[0] == "remind" && w[1] == "me" -> { use(2); true }
@@ -137,6 +151,11 @@ object SmartAddParser {
             else -> false
         }
     }
+
+    private val COMMAND_VERBS = setOf("add", "new", "create", "make", "set")
+    private val ARTICLES = setOf("a", "an", "the", "one")
+    private val TASK_NOUNS = setOf("task", "todo", "to-do", "reminder")
+    private val MONEY_NOUNS = setOf("expense", "entry", "income", "payment", "spend", "spending")
 
     private val WEEKDAYS = mapOf(
         "monday" to DayOfWeek.MONDAY, "mon" to DayOfWeek.MONDAY, "peer" to DayOfWeek.MONDAY,
