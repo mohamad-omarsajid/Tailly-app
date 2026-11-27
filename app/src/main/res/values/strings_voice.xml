@@ -88,12 +88,18 @@
     <string name="notify_due_on">Due %1$s</string>
 
     <!-- ── Widgets (Figma 13 · Widgets and notifications) ── -->
-    <string name="widget_balance_name">Tailly · Balance</string>
-    <string name="widget_balance_desc">Your total and each account at a glance, with an eye to hide amounts</string>
+    <string name="widget_balance_name">Balance</string>
+    <string name="widget_balance_desc">Your total and each account</string>
     <!-- Widget amount image (screen reader label; Widgets.kt sets the amount itself) -->
     <string name="widget_balance_total">Total balance</string>
-    <string name="widget_today_name">Tailly · Today’s tasks</string>
-    <string name="widget_today_desc">Late and due-today tasks, with a quick Add a task</string>
+    <string name="widget_today_name">Tasks</string>
+    <string name="widget_quick_name">Quick add</string>
+    <string name="widget_quick_desc">Add an expense, income, task or voice entry in one tap</string>
+    <string name="widget_quick_expense">Expense</string>
+    <string name="widget_quick_income">Income</string>
+    <string name="widget_quick_task">Task</string>
+    <string name="widget_quick_voice">Voice</string>
+    <string name="widget_today_desc">Late and due-today tasks</string>
     <string name="widget_total_balance">Total balance</string>
     <string name="widget_hidden_small">%1$s&#160;•••</string>
     <string name="widget_hidden_out">−%1$s&#160;•••</string>

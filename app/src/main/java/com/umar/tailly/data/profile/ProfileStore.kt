@@ -14,6 +14,7 @@ import com.umar.tailly.security.PinHasher
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 
 /** The person using the app. Only one profile per phone. */
 data class Profile(
@@ -61,10 +62,18 @@ class ProfileStore(context: Context) {
         val CHECK_SNOOZED_UNTIL = longPreferencesKey("balance_check_snoozed_until_epoch_day")
     }
 
+    /**
+     * One value from the saved settings, sent again only when IT changes. DataStore re-sends every value on any
+     * write; without this one tap on the eye made Home recalculate up to six times.
+     */
+    private inline fun <R> Flow<androidx.datastore.preferences.core.Preferences>.pick(
+        crossinline value: (androidx.datastore.preferences.core.Preferences) -> R,
+    ): Flow<R> = map { value(it) }.distinctUntilChanged()
+
     // ── App settings (Settings screens). Each has a Flow to read and a suspend fun to change. ──
 
     private fun <T> flag(key: androidx.datastore.preferences.core.Preferences.Key<T>, default: T): Flow<T> =
-        dataStore.data.map { it[key] ?: default }
+        dataStore.data.pick { it[key] ?: default }
 
     private suspend fun <T> put(key: androidx.datastore.preferences.core.Preferences.Key<T>, value: T?) {
         dataStore.edit { if (value == null) it.remove(key) else it[key] = value }
@@ -102,7 +111,7 @@ class ProfileStore(context: Context) {
     suspend fun setAmountsHidden(hidden: Boolean) = put(SettingKeys.AMOUNTS_HIDDEN, hidden)
 
     /** App lock (PIN / fingerprint on open). Optional in the redesign. */
-    val appLockEnabled: Flow<Boolean> = dataStore.data.map { it[SettingKeys.APP_LOCK] ?: (it[Keys.PIN_HASH] != null) }
+    val appLockEnabled: Flow<Boolean> = dataStore.data.pick { it[SettingKeys.APP_LOCK] ?: (it[Keys.PIN_HASH] != null) }
     suspend fun setAppLockEnabled(on: Boolean) = put(SettingKeys.APP_LOCK, on)
 
     /** Settings · Spending room: subtract unpaid must-pays from "Left this month". */
@@ -121,7 +130,7 @@ class ProfileStore(context: Context) {
      * The times of the daily "anything to log?" reminders, as minutes after midnight, earliest first
      * (see DailyTimes). There used to be exactly one: a phone that saved only that one keeps it.
      */
-    val nightReminderTimes: Flow<List<Int>> = dataStore.data.map { saved ->
+    val nightReminderTimes: Flow<List<Int>> = dataStore.data.pick { saved ->
         DailyTimes.decode(saved[SettingKeys.NIGHT_REMINDER_TIMES])
             ?: listOf(saved[SettingKeys.NIGHT_REMINDER_MINUTES] ?: DailyTimes.DEFAULT)
     }
@@ -131,10 +140,10 @@ class ProfileStore(context: Context) {
     val balanceCheckDay: Flow<Int> = flag(SettingKeys.CHECK_DAY, 7)
     suspend fun setBalanceCheckDay(day: Int) = put(SettingKeys.CHECK_DAY, day)
 
-    val lastBackupMillis: Flow<Long?> = dataStore.data.map { it[SettingKeys.LAST_BACKUP_MILLIS] }
-    val lastBackupPlace: Flow<String?> = dataStore.data.map { it[SettingKeys.LAST_BACKUP_PLACE] }
+    val lastBackupMillis: Flow<Long?> = dataStore.data.pick { it[SettingKeys.LAST_BACKUP_MILLIS] }
+    val lastBackupPlace: Flow<String?> = dataStore.data.pick { it[SettingKeys.LAST_BACKUP_PLACE] }
     /** The folder daily backups are saved in (a tree Uri as text), or null until the user picks one. */
-    val backupFolder: Flow<String?> = dataStore.data.map { it[SettingKeys.BACKUP_FOLDER] }
+    val backupFolder: Flow<String?> = dataStore.data.pick { it[SettingKeys.BACKUP_FOLDER] }
     suspend fun setBackupFolder(uri: String?) = put(SettingKeys.BACKUP_FOLDER, uri)
 
     /** "Back up every day". On by default; it only does anything once a folder is picked. */
@@ -142,7 +151,7 @@ class ProfileStore(context: Context) {
     suspend fun setAutoBackup(on: Boolean) = put(SettingKeys.AUTO_BACKUP, on)
 
     /** The day of the last automatic backup (days since 1970), so it runs once a day and no more. */
-    val lastAutoBackupDay: Flow<Long?> = dataStore.data.map { it[SettingKeys.LAST_AUTO_BACKUP_DAY] }
+    val lastAutoBackupDay: Flow<Long?> = dataStore.data.pick { it[SettingKeys.LAST_AUTO_BACKUP_DAY] }
     suspend fun setLastAutoBackupDay(epochDay: Long) = put(SettingKeys.LAST_AUTO_BACKUP_DAY, epochDay)
 
     suspend fun setLastBackup(millis: Long, place: String) {
@@ -150,14 +159,14 @@ class ProfileStore(context: Context) {
     }
 
     /** Profile photo picked in Edit profile (content:// uri copied to app storage), null = default avatar. */
-    val avatarUri: Flow<String?> = dataStore.data.map { it[SettingKeys.AVATAR_URI] }
+    val avatarUri: Flow<String?> = dataStore.data.pick { it[SettingKeys.AVATAR_URI] }
     suspend fun setAvatarUri(uri: String?) = put(SettingKeys.AVATAR_URI, uri)
 
     suspend fun setName(name: String) = dataStore.edit { it[Keys.NAME] = name.trim() }
 
     /** "Later" on the Balance check card hides it until the day after this one. */
     val balanceCheckSnoozedUntil: Flow<java.time.LocalDate?> =
-        dataStore.data.map { saved -> saved[Keys.CHECK_SNOOZED_UNTIL]?.let { java.time.LocalDate.ofEpochDay(it) } }
+        dataStore.data.pick { saved -> saved[Keys.CHECK_SNOOZED_UNTIL]?.let { java.time.LocalDate.ofEpochDay(it) } }
 
     suspend fun snoozeBalanceCheck(until: java.time.LocalDate) {
         dataStore.edit { it[Keys.CHECK_SNOOZED_UNTIL] = until.toEpochDay() }
@@ -167,7 +176,7 @@ class ProfileStore(context: Context) {
      * The monthly spending limit behind Home's "Spending room" (Settings · Spending room).
      * null = no limit set yet.
      */
-    val spendingLimitPaisa: Flow<Long?> = dataStore.data.map { it[Keys.SPENDING_LIMIT] }
+    val spendingLimitPaisa: Flow<Long?> = dataStore.data.pick { it[Keys.SPENDING_LIMIT] }
 
     suspend fun setSpendingLimit(paisa: Long?) {
         dataStore.edit { saved ->
@@ -179,7 +188,7 @@ class ProfileStore(context: Context) {
      * The saved profile, or null if nobody has set up the app yet. Updates live when it changes.
      * A profile exists as soon as a name is saved; a PIN is optional (App lock is set up later in Settings).
      */
-    val profile: Flow<Profile?> = dataStore.data.map { saved ->
+    val profile: Flow<Profile?> = dataStore.data.pick { saved ->
         val name = saved[Keys.NAME]
         if (name == null) {
             null
@@ -193,7 +202,7 @@ class ProfileStore(context: Context) {
     }
 
     /** The lock screen shows only when App lock is on AND a PIN exists. */
-    val lockRequired: Flow<Boolean> = dataStore.data.map { saved ->
+    val lockRequired: Flow<Boolean> = dataStore.data.pick { saved ->
         saved[Keys.PIN_HASH] != null && (saved[SettingKeys.APP_LOCK] ?: true)
     }
 

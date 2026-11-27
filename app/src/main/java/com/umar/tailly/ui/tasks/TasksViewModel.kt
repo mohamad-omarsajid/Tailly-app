@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.conflate
 import java.time.LocalDate
 
 /** What the Tasks tab shows. */
@@ -74,7 +76,10 @@ class TasksViewModel(app: TaillyApp) : ViewModel() {
             hidden = hidden,
             currency = currency,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    }
+        // Worked out off the drawing thread; if several changes land at once only the newest is drawn
+        .flowOn(kotlinx.coroutines.Dispatchers.Default).conflate()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun select(listId: Long) { selected.value = listId }
     fun toggleCompleted() { completedExpanded.value = !completedExpanded.value }

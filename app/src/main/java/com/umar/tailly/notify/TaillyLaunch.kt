@@ -19,7 +19,7 @@ import com.umar.tailly.ui.common.Routes
  */
 object TaillyLaunch {
 
-    enum class Open { HOME, TASKS, ADD_ENTRY, QUICK_ADD_TASK, EDIT_TASK, LOG_MONEY_TASK, PERSON, BALANCE_CHECK }
+    enum class Open { HOME, TASKS, ADD_ENTRY, QUICK_ADD_TASK, EDIT_TASK, LOG_MONEY_TASK, PERSON, BALANCE_CHECK, ADD_INCOME, VOICE }
 
     const val EXTRA_OPEN = "com.umar.tailly.extra.OPEN"
     const val EXTRA_ID = "com.umar.tailly.extra.OPEN_ID"
@@ -62,6 +62,8 @@ object TaillyLaunch {
     fun route(host: Fragment, open: Open, id: Long, dueDay: Long = -1L): Boolean {
         when (open) {
             Open.ADD_ENTRY -> Routes.addEntry(host)
+            Open.ADD_INCOME -> Routes.addEntry(host, type = com.umar.tailly.data.local.EntryType.INCOME)
+            Open.VOICE -> com.umar.tailly.ui.voice.VoicePermission.openVoice(host)
             Open.QUICK_ADD_TASK -> Routes.quickAddTask(host)
             Open.EDIT_TASK -> if (id > 0) Routes.editTask(host, id) else return false
             Open.LOG_MONEY_TASK -> if (id > 0) Routes.logMoneyTask(host, id, dueDay) else return false

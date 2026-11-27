@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -58,7 +60,10 @@ class CardsViewModel(private val app: TaillyApp) : ViewModel() {
     ) { balances, entries, n, hidden ->
         // Same order as Home's card stack, front card first (AccountCards.order)
         CardsUi(LocalDate.now(), com.umar.tailly.ui.common.AccountCards.order(balances, frontId), entries, n, hidden)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    }
+        // Worked out off the drawing thread; if several changes land at once only the newest is drawn
+        .flowOn(kotlinx.coroutines.Dispatchers.Default).conflate()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Undo for "Account updated.": put the old values back. */
     fun restore(before: Account) {

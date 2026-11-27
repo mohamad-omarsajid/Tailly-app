@@ -2,6 +2,8 @@
 // Settings for the app module: its id, which Android versions it supports,
 // and which libraries it uses.
 
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application) // Builds an installable Android app (AGP 9 includes Kotlin support)
     alias(libs.plugins.ksp)                 // Code generator that Room uses to write database code for us
@@ -26,18 +28,39 @@ android {
         applicationId = "com.umar.tailly"
         minSdk = 26          // Android 8.0 and newer (about 97% of phones)
         targetSdk = 37
-        versionCode = 1      // Whole number, goes up with every release you install
-        versionName = "0.1"  // What people see in Settings > Apps
+        versionCode = 2      // Whole number, goes up with every release you install
+        versionName = "1.0"  // What people see in Settings > Apps
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Release signing: the real key when keystore.properties exists (never in git), otherwise this computer's
+    // debug key, so a release build can still be installed on test phones. Play uploads need the real key.
+    val keystoreProps = rootProject.file("keystore.properties")
+    signingConfigs {
+        if (keystoreProps.exists()) {
+            create("release") {
+                val p = Properties().apply { keystoreProps.inputStream().use { load(it) } }
+                storeFile = rootProject.file(p.getProperty("storeFile"))
+                storePassword = p.getProperty("storePassword")
+                keyAlias = p.getProperty("keyAlias")
+                keyPassword = p.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // R8 over everything, Tailly's own code included: unused code removed, small functions inlined,
+            // classes merged. Libraries ship their own keep rules (Room, kotlinx.serialization, Navigation);
+            // app/proguard-rules.pro holds Tailly's.
             optimization {
                 enable = true
-                packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                // No packageScope: R8 must see ALL code at once. With only some packages in scope it moved a class
+                // away from a package-private Kotlin class it extends, and the app crashed on start (IllegalAccessError)
             }
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
     compileOptions {
@@ -68,6 +91,7 @@ dependencies {
 
     // Login (Phase 2)
     implementation(libs.androidx.core.splashscreen)    // splash screen on all Android versions
+    implementation(libs.androidx.profileinstaller)     // installs baseline-prof.txt: the app's code is pre-compiled, fast from the first launch
     implementation(libs.androidx.datastore.preferences) // saves the profile and PIN hash
     implementation(libs.androidx.biometric)            // fingerprint + phone screen lock prompts
 

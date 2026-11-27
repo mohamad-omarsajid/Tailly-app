@@ -83,7 +83,8 @@ class AddEntrySheet : TaillySheet() {
         val v = (if (ready != null) EntrySheetAddBinding.bind(ready) else EntrySheetAddBinding.inflate(inflater, container, false)).also { _b = it }.root
         // Shorter phones (e.g. 720×1600 at 360dp wide, with a 3-button bar): the keys and side keys are 48
         // tall instead of 56, so the sheet fits and Save stays on screen
-        if (resources.configuration.screenHeightDp < COMPACT_HEIGHT_DP) compactKeys(v)
+        // (Not with large system text: two lines of big text need the full 56dp, or the side keys clip it)
+        if (resources.configuration.screenHeightDp < COMPACT_HEIGHT_DP && resources.configuration.fontScale <= 1.1f) compactKeys(v)
         // ...and if it still doesn't fit (People with installments, large text), it scrolls instead of
         // cutting off the keypad and Save
         return androidx.core.widget.NestedScrollView(v.context).apply {

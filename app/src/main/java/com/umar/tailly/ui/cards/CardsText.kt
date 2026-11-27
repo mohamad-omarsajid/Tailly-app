@@ -62,7 +62,7 @@ object CardsText {
     @DrawableRes
     fun iconRes(ctx: Context, name: String): Int {
         @Suppress("DiscouragedApi")
-        val id = ctx.resources.getIdentifier("ic_$name", "drawable", ctx.packageName)
+        val id = com.umar.tailly.ui.common.IconIds.of(ctx, name)
         return if (id != 0) id else R.drawable.ic_bank
     }
 

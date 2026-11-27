@@ -18,7 +18,8 @@ import java.time.temporal.ChronoUnit
  * Opening balance ("Before Tailly"): a debt with NO lending/borrowing entry. It changes what the person owes
  * but never touched an account (see PeopleRepository.setOpeningBalance).
  */
-class PersonLedger(val person: Person, val debts: List<DebtSummary>, val today: LocalDate) {
+// A data class: an unchanged person compares equal, so the People list is not redrawn for nothing
+data class PersonLedger(val person: Person, val debts: List<DebtSummary>, val today: LocalDate) {
 
     val opening: DebtSummary? = debts.firstOrNull { isOpening(it) }
     val loans: List<DebtSummary> = debts.filter { !isOpening(it) }

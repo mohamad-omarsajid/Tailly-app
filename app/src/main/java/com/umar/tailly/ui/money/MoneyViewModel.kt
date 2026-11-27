@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.conflate
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -81,7 +83,10 @@ class MoneyViewModel(private val app: TaillyApp) : ViewModel() {
             days = entries.groupBy { it.date }.toSortedMap(compareByDescending { it }).map { it.key to it.value },
             names = EntryNames(catById, balances.associate { it.account.id to it.account }, people.associateBy { it.id }),
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    }
+        // Worked out off the drawing thread; if several changes land at once only the newest is drawn
+        .flowOn(kotlinx.coroutines.Dispatchers.Default).conflate()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun filterBy(categoryId: Long?) { filterId.value = categoryId }
 

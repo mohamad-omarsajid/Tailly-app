@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -79,7 +81,10 @@ class HomeViewModel(private val app: TaillyApp) : ViewModel() {
             people = people.associateBy { it.id },
             amountsHidden = hidden,
         )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    }
+        // Worked out off the drawing thread; if several changes land at once only the newest is drawn
+        .flowOn(kotlinx.coroutines.Dispatchers.Default).conflate()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun toggleAmounts() {
         viewModelScope.launch { app.profileStore.setAmountsHidden(!app.profileStore.amountsHidden.first()) }

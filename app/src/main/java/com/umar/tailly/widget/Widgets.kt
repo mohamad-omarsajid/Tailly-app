@@ -370,3 +370,19 @@ class BalanceWidget : TaillyWidgetProvider()
 
 /** Today widget (Figma 301:20072). */
 class TodayWidget : TaillyWidgetProvider()
+
+/**
+ * Quick add widget: Expense · Income · Task · Voice, each one tap into Tailly (after the lock, if it is on).
+ * Shows no money or tasks, so it never needs refreshing: drawn once whenever Android asks.
+ */
+class QuickWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
+        val v = RemoteViews(context.packageName, R.layout.widget_quick).apply {
+            setOnClickPendingIntent(R.id.quickExpense, TaillyLaunch.pending(context, TaillyLaunch.Open.ADD_ENTRY, requestCode = 7201))
+            setOnClickPendingIntent(R.id.quickIncome, TaillyLaunch.pending(context, TaillyLaunch.Open.ADD_INCOME, requestCode = 7202))
+            setOnClickPendingIntent(R.id.quickTask, TaillyLaunch.pending(context, TaillyLaunch.Open.QUICK_ADD_TASK, requestCode = 7203))
+            setOnClickPendingIntent(R.id.quickVoice, TaillyLaunch.pending(context, TaillyLaunch.Open.VOICE, requestCode = 7204))
+        }
+        appWidgetIds.forEach { appWidgetManager.updateAppWidget(it, v) }
+    }
+}

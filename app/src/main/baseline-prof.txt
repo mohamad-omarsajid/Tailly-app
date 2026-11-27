@@ -1,0 +1,5 @@
+# Baseline profile: tells Android to compile this code to fast machine code when the app is installed,
+# instead of running it slowly (interpreted) until it has been used a while. Covers all of Tailly's code;
+# the AndroidX libraries ship their own profiles. Installed by androidx.profileinstaller.
+HSPLcom/umar/tailly/**;->**(**)**
+Lcom/umar/tailly/**;

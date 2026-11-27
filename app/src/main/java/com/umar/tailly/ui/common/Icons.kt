@@ -45,7 +45,7 @@ object Icons {
  */
 @DrawableRes
 fun Icons.forCategory(ctx: android.content.Context, category: com.umar.tailly.data.local.Category?): Int {
-    val picked = category?.icon?.let { ctx.resources.getIdentifier("ic_$it", "drawable", ctx.packageName) } ?: 0
+    val picked = category?.icon?.let { IconIds.of(ctx, it) } ?: 0
     return if (picked != 0) picked else forCategory(category?.name)
 }
 

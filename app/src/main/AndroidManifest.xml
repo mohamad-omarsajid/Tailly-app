@@ -89,6 +89,17 @@
                 android:resource="@xml/widget_today_info" />
         </receiver>
         <receiver
+            android:name=".widget.QuickWidget"
+            android:exported="false"
+            android:label="@string/widget_quick_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_info" />
+        </receiver>
+        <receiver
             android:name=".notify.ReminderReceiver"
             android:exported="false" />
         <!-- The daily automatic backup (BackupAlarm). Only Tailly's own alarm can wake it. -->

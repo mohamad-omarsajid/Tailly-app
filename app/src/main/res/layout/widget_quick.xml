@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Quick add widget: four one-tap shortcuts into Tailly. Expense · Income · Task · Voice (brand circle).
+    Same card as the other widgets (widget_bg, padding 16). No data: it never needs updating.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widgetRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="12dp"
+    android:paddingTop="10dp"
+    android:paddingEnd="12dp"
+    android:paddingBottom="10dp">
+
+    <LinearLayout
+        android:id="@+id/quickExpense"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_circle_secondary"
+            android:contentDescription="@string/widget_quick_expense"
+            android:padding="12dp"
+            android:src="@drawable/ic_arrow_up_right"
+            android:tint="@color/text_primary" />
+
+        <TextView
+            style="@style/WidgetQuickLabel"
+            android:text="@string/widget_quick_expense" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/quickIncome"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_circle_secondary"
+            android:contentDescription="@string/widget_quick_income"
+            android:padding="12dp"
+            android:src="@drawable/ic_arrow_down_left"
+            android:tint="@color/text_primary" />
+
+        <TextView
+            style="@style/WidgetQuickLabel"
+            android:text="@string/widget_quick_income" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/quickTask"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_circle_secondary"
+            android:contentDescription="@string/widget_quick_task"
+            android:padding="12dp"
+            android:src="@drawable/ic_check_square"
+            android:tint="@color/text_primary" />
+
+        <TextView
+            style="@style/WidgetQuickLabel"
+            android:text="@string/widget_quick_task" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/quickVoice"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:gravity="center"
+        android:orientation="vertical">
+
+        <ImageView
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_circle_brand"
+            android:contentDescription="@string/widget_quick_voice"
+            android:padding="12dp"
+            android:src="@drawable/ic_microphone"
+            android:tint="@color/text_on_brand" />
+
+        <TextView
+            style="@style/WidgetQuickLabel"
+            android:text="@string/widget_quick_voice" />
+    </LinearLayout>
+</LinearLayout>

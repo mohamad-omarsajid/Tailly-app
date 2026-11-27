@@ -248,10 +248,16 @@ class MainActivity : AppCompatActivity() {
         binding.smartAdd.root.visibility = View.GONE
         SmartAdd.attach(binding.smartAdd) { navHost.childFragmentManager.primaryNavigationFragment }
 
-        // App start: bring the home-screen widgets and the reminder alarms up to date (cheap, one-shot)
-        com.umar.tailly.widget.Widgets.refresh(applicationContext)
-        com.umar.tailly.notify.Reminders.rescheduleAllAsync(applicationContext)
-        com.umar.tailly.notify.BackupAlarm.schedule(applicationContext)
+        // App start: bring the home-screen widgets and the reminder alarms up to date, once Home is on screen and
+        // the app is idle (they read the database too, and slowed Home's first load when run straight away)
+        binding.root.post {
+            android.os.Looper.myQueue().addIdleHandler {
+                com.umar.tailly.widget.Widgets.refresh(applicationContext)
+                com.umar.tailly.notify.Reminders.rescheduleAllAsync(applicationContext)
+                com.umar.tailly.notify.BackupAlarm.schedule(applicationContext)
+                false // once
+            }
+        }
 
         // The round mic beside the tabs: listens right where you are (Home, Money or Tasks); what it heard
         // opens its sheets on that same screen

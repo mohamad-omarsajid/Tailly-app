@@ -44,7 +44,7 @@ internal object SettingsUi {
     @DrawableRes
     fun iconByName(context: Context, name: String?): Int? {
         if (name.isNullOrBlank()) return null
-        val id = context.resources.getIdentifier("ic_$name", "drawable", context.packageName)
+        val id = com.umar.tailly.ui.common.IconIds.of(context, name)
         return id.takeIf { it != 0 }
     }
 
