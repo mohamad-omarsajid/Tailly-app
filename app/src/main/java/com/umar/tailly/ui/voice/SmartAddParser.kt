@@ -41,11 +41,16 @@ sealed interface SmartItem {
  */
 object SmartAddParser {
 
+    // Built once, not on every sentence or clause
+    private val THOUSANDS_COMMA = Regex("(?<=\\d),(?=\\d{3})")
+    private val SEPARATOR = Regex("\\s*(?:[,;]|\\s(?:and|aur|then|phir|&)\\s)\\s*", RegexOption.IGNORE_CASE)
+    private val SPACES = Regex("\\s+")
+
     /** Every item in the sentence, in order. Empty = couldn't read it. */
     fun parse(text: String, today: LocalDate): List<SmartItem> {
         val cleaned = text
             .replace('’', '\'').replace('“', '"').replace('”', '"')
-            .replace(Regex("(?<=\\d),(?=\\d{3})"), "") // 25,000 → 25000
+            .replace(THOUSANDS_COMMA, "") // 25,000 → 25000
             .trim()
             // A command in the middle starts a new item, even with no "and" before it:
             // "rickshaw 300 add a task call Ali" → "rickshaw 300, add a task call Ali"
@@ -54,7 +59,7 @@ object SmartAddParser {
 
         // Split into clauses on , ; "and" "aur" "then" "phir" "&", keeping the separators so a clause
         // that means nothing alone ("lunch with friends" of "lunch with friends and family 450") is re-joined.
-        val separator = Regex("\\s*(?:[,;]|\\s(?:and|aur|then|phir|&)\\s)\\s*", RegexOption.IGNORE_CASE)
+        val separator = SEPARATOR
         val pieces = mutableListOf<String>()
         val seps = mutableListOf<String>()
         var last = 0
@@ -93,7 +98,7 @@ object SmartAddParser {
     }
 
     fun parseClause(clause: String, today: LocalDate): SmartItem? {
-        val toks = clause.split(Regex("\\s+")).filter { it.isNotBlank() }.map { Tok(it) }
+        val toks = clause.split(SPACES).filter { it.isNotBlank() }.map { Tok(it) }
         if (toks.isEmpty()) return null
 
         val forcedTask = consumeTaskLead(toks)

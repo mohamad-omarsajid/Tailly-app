@@ -199,7 +199,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
 
         // ── Header ──
         binding.greeting.text = getString(greetingFor(LocalTime.now()), com.umar.tailly.ui.common.Names.firstWord(ui.name)) // "Ayesha", not "Ayesha Khan"
-        binding.date.text = ui.today.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", Locale.ENGLISH))
+        binding.date.text = ui.today.format(com.umar.tailly.ui.common.DateFormats.WEEKDAY_LONG)
         // Cross-fades when the eye is tapped (or the total changes) instead of snapping
         binding.totalBalance.setTextFaded(requireContext().moneyWithCurrency(
             amount(s.totalBalancePaisa), 32, R.color.text_secondary, R.font.anton_regular,

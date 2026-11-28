@@ -248,7 +248,7 @@ class BalanceCheckFragment : Fragment(R.layout.balance_check) {
             )
         }
         val next = ui.nextCheck?.let {
-            getString(R.string.balance_summary_next, it.format(DateTimeFormatter.ofPattern("EEEE d MMM", Locale.ENGLISH)))
+            getString(R.string.balance_summary_next, it.format(com.umar.tailly.ui.common.DateFormats.WEEKDAY_DAY_MONTH))
         }
         binding.doneSummary.text = listOfNotNull(summary.ifEmpty { null }, next).joinToString(" ")
         binding.doneSummary.isVisible = binding.doneSummary.text.isNotEmpty()

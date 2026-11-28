@@ -146,7 +146,7 @@ class EntryDetailFragment : Fragment(R.layout.entry_fragment_detail) {
         val day = EntryUi.day(requireContext(), e.date, LocalDate.now())
         val created = Instant.ofEpochMilli(e.createdAt).atZone(ZoneId.systemDefault())
         return if (created.toLocalDate() == e.date) {
-            getString(R.string.entry_date_time, day, created.format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH)))
+            getString(R.string.entry_date_time, day, created.format(com.umar.tailly.ui.common.DateFormats.TIME))
         } else day
     }
 

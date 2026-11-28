@@ -259,7 +259,7 @@ object Widgets {
                 if (late == 1) ctx.getString(R.string.widget_one_day_late) else ctx.getString(R.string.widget_days_late, late)
             }
             task.dueTimeMinutes != null -> LocalTime.of(task.dueTimeMinutes / 60, task.dueTimeMinutes % 60)
-                .format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH))
+                .format(com.umar.tailly.ui.common.DateFormats.TIME)
             task.repeat == Frequency.MONTHLY -> ctx.getString(R.string.widget_monthly)
             task.repeat == Frequency.WEEKLY -> ctx.getString(R.string.widget_weekly)
             task.repeat == Frequency.DAILY -> ctx.getString(R.string.repeat_daily)

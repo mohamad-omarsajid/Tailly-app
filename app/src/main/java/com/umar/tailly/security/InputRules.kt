@@ -15,8 +15,9 @@ object InputRules {
      * A simple shape check: something@something.something, no spaces.
      * It can't tell whether the address really exists. We never send email, so that's fine.
      */
-    fun isValidEmail(email: String): Boolean =
-        Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$").matches(email.trim())
+    fun isValidEmail(email: String): Boolean = EMAIL.matches(email.trim())
+
+    private val EMAIL = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$")
 
     fun isValidPin(pin: String): Boolean = pin.length == PIN_LENGTH && pin.all { it.isDigit() }
 }

@@ -15,6 +15,10 @@ package com.umar.tailly.ui.voice
  */
 object VoiceWords {
 
+    // Built once: skeleton() runs for every heard word
+    private val SOFT_C = Regex("c(?=[eiy])")
+    private val SPACES = Regex("\\s+")
+
     /** A word list ready for matching: sound skeleton → how to write it. */
     class Vocabulary internal constructor(internal val byKey: Map<String, String>)
 
@@ -48,7 +52,7 @@ object VoiceWords {
         var s = text.lowercase().filter { it in 'a'..'z' }
         // "cache" is said exactly like "cash", and the recognizer likes to write it: "jazz cache" → JazzCash
         s = s.replace("cache", "cash")
-        s = s.replace("ph", "f").replace("ck", "k").replace(Regex("c(?=[eiy])"), "s").replace('q', 'k').replace('c', 'k')
+        s = s.replace("ph", "f").replace("ck", "k").replace(SOFT_C, "s").replace('q', 'k').replace('c', 'k')
             .replace('z', 's')
             .replace("x", "ks").replace('w', 'v')
         val out = StringBuilder()
@@ -65,7 +69,7 @@ object VoiceWords {
 
     /** The fixed sentence and how many of its words are now your words. */
     fun fixCounting(text: String, vocab: Vocabulary): Pair<String, Int> {
-        val words = text.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val words = text.trim().split(SPACES).filter { it.isNotEmpty() }
         if (words.isEmpty() || vocab.byKey.isEmpty()) return text to 0
         val out = mutableListOf<String>()
         var hits = 0

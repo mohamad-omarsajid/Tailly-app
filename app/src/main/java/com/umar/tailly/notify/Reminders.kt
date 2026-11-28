@@ -236,7 +236,7 @@ object Reminders {
                 val amount = MoneyFormat.money(debt.nextDue?.remainingPaisa ?: debt.outstandingPaisa, hidden)
                 val lent = debt.details.debt.direction == DebtDirection.LENT
                 val days = ChronoUnit.DAYS.between(today, due).toInt()
-                val dueDay = due.format(DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH))
+                val dueDay = due.format(com.umar.tailly.ui.common.DateFormats.DAY_MON)
                 val title = if (days < 0) {
                     val late = if (days == -1) ctx.getString(R.string.notify_one_day) else ctx.getString(R.string.notify_days, -days)
                     ctx.getString(if (lent) R.string.notify_debt_lent_late else R.string.notify_debt_borrowed_late, person, late)
@@ -274,12 +274,12 @@ object Reminders {
     private fun dueText(ctx: Context, task: Task, today: LocalDate): String {
         val due = task.dueDate ?: return ""
         val time = task.dueTimeMinutes?.let {
-            LocalTime.of(it / 60, it % 60).format(DateTimeFormatter.ofPattern("h:mm a", Locale.ENGLISH))
+            LocalTime.of(it / 60, it % 60).format(com.umar.tailly.ui.common.DateFormats.TIME)
         }
         return when (due) {
             today -> if (time != null) ctx.getString(R.string.notify_due_today_at, time) else ctx.getString(R.string.notify_due_today)
             today.plusDays(1) -> if (time != null) ctx.getString(R.string.notify_due_tomorrow_at, time) else ctx.getString(R.string.notify_due_tomorrow)
-            else -> ctx.getString(R.string.notify_due_on, due.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH)))
+            else -> ctx.getString(R.string.notify_due_on, due.format(com.umar.tailly.ui.common.DateFormats.DAY_SHORT))
         }
     }
 

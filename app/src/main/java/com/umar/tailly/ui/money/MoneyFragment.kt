@@ -149,9 +149,9 @@ class MoneyFragment : Fragment(R.layout.fragment_money) {
         binding.topBar.topSubtitle.text = resources.getQuantityString(
             R.plurals.money_subtitle, ui.accountCount, ui.accountCount, MoneyFormat.amountOrHidden(ui.totalBalancePaisa, ui.hidden), ui.currency,
         )
-        val monthName = ui.month.format(DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH))
+        val monthName = ui.month.format(com.umar.tailly.ui.common.DateFormats.MONTH)
         // "November 2026 ▾": the small caret shows the title can be tapped
-        binding.monthTitle.text = ui.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)) + "  \u25BE"
+        binding.monthTitle.text = ui.month.format(com.umar.tailly.ui.common.DateFormats.MONTH_YEAR) + "  \u25BE"
         val isCurrent = ui.month == java.time.YearMonth.from(ui.today)
         binding.insightsTitle.text = when {
             ui.filter != null -> getString(R.string.money_filter_title, ui.filter.name, monthName)
@@ -195,7 +195,7 @@ class MoneyFragment : Fragment(R.layout.fragment_money) {
                     .apply { topMargin = dp(12) }
                 orientation = LinearLayout.VERTICAL
             }
-            val label = date.format(DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH))
+            val label = date.format(com.umar.tailly.ui.common.DateFormats.DAY_SHORT)
             val title = when (date) {
                 ui.today -> getString(R.string.money_today_day, label)
                 ui.today.minusDays(1) -> getString(R.string.money_yesterday_day, label)

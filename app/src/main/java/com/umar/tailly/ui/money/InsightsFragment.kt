@@ -186,11 +186,11 @@ class InsightsFragment : Fragment(R.layout.insights_fragment) {
         // SegmentedControl: selected = tint-strong pill, primary text
         com.umar.tailly.ui.common.Segments.select(listOf(binding.segSpending, binding.segIncome), if (ui.income) 1 else 0)
 
-        binding.monthTitle.text = ui.month.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH))
+        binding.monthTitle.text = ui.month.format(com.umar.tailly.ui.common.DateFormats.MONTH_YEAR)
         // Next is disabled on the current month (MonthSwitcher)
         binding.nextMonth.isEnabled = ui.month < YearMonth.from(ui.today)
 
-        val monthName = ui.month.format(DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH))
+        val monthName = ui.month.format(com.umar.tailly.ui.common.DateFormats.MONTH)
         val current = ui.month == YearMonth.from(ui.today)
         val empty = ui.groups.isEmpty()
         binding.amount.amountCurrency.text = ui.currency
@@ -215,8 +215,8 @@ class InsightsFragment : Fragment(R.layout.insights_fragment) {
             binding.emptyMessage.text = if (started != null && ui.month < YearMonth.from(started)) {
                 getString(
                     R.string.insights_empty_before_start,
-                    started.format(DateTimeFormatter.ofPattern("d MMMM", Locale.ENGLISH)),
-                    started.format(DateTimeFormatter.ofPattern("MMMM", Locale.ENGLISH)),
+                    started.format(com.umar.tailly.ui.common.DateFormats.DAY_MONTH),
+                    started.format(com.umar.tailly.ui.common.DateFormats.MONTH),
                     getString(if (ui.income) R.string.insights_word_income else R.string.insights_word_spending),
                 )
             } else {
