@@ -144,9 +144,15 @@ class CategoryPickerSheet : EntryPickerSheet() {
     /** Expense | Income above the tiles. Tapping one redraws the tiles for that kind. */
     private fun addKindSwitch() {
         val b = _b ?: return
-        val column = b.options.parent as ViewGroup
+        // Above the scrolling tiles, not inside the scroll view: a NestedScrollView can hold only one child
+        // (adding a second crashed Home › Quick add › More). Side margins match the tiles' 16dp padding.
+        val column = b.pickerScroll.parent as ViewGroup
         val switch = PickerKindSegmentsBinding.inflate(layoutInflater, column, false)
-        column.addView(switch.root, column.indexOfChild(b.options))
+        (switch.root.layoutParams as ViewGroup.MarginLayoutParams).apply {
+            val side = requireContext().dp(16)
+            marginStart = side; marginEnd = side; topMargin = requireContext().dp(8); bottomMargin = requireContext().dp(8)
+        }
+        column.addView(switch.root, column.indexOfChild(b.pickerScroll))
         val segments = listOf(switch.kindExpense, switch.kindIncome)
         fun show() = Segments.select(segments, if (kind == CategoryKind.EXPENSE) 0 else 1)
         switch.kindExpense.setOnClickListener { kind = CategoryKind.EXPENSE; show(); load() }
