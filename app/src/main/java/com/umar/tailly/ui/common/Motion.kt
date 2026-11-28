@@ -22,13 +22,14 @@ object Motion {
 
     /**
      * Settings › Animations.
-     *   AUTO (default): everything on phones that can carry it; LIGHT on low-end phones (found by itself).
-     *   FULL: everything. LIGHT: no decorative extras (sections rising in, the card fan, counting numbers),
+     *   FULL (default): everything. If a phone struggles, LagTip offers Light once (never again).
+     *   AUTO: everything on phones that can carry it; LIGHT on low-end phones (found by itself).
+     *   LIGHT: no decorative extras (sections rising in, the card fan, counting numbers),
      *   screens still slide. OFF: screens also change without sliding. Taps always respond.
      */
     enum class Mode { AUTO, FULL, LIGHT, OFF }
 
-    var mode = Mode.AUTO
+    var mode = Mode.FULL
         private set
 
     /** This phone looks low-end: Android's "low RAM" flag, 3 GB RAM or less, or 4 CPU cores or fewer. */
@@ -52,7 +53,7 @@ object Motion {
         lowEnd = am.isLowRamDevice || mem.totalMem <= 3L * 1024 * 1024 * 1024 || Runtime.getRuntime().availableProcessors() <= 4
         // Read straight away (a tiny file), so the very first screen already moves the right way
         val saved = ctx.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE).getString(KEY_MODE, null)
-        mode = runCatching { Mode.valueOf(saved ?: Mode.AUTO.name) }.getOrDefault(Mode.AUTO)
+        mode = runCatching { Mode.valueOf(saved ?: Mode.FULL.name) }.getOrDefault(Mode.FULL)
         apply()
     }
 

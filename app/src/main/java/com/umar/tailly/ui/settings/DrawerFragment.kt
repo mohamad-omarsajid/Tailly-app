@@ -40,6 +40,11 @@ import java.io.File
  */
 class DrawerFragment : DialogFragment() {
 
+    /** Same as TaillySheet: never crash when closing right as the app goes to the background. */
+    override fun dismiss() {
+        if (isStateSaved) dismissAllowingStateLoss() else super.dismiss()
+    }
+
     private var _binding: SettingsDrawerBinding? = null
     private val binding get() = _binding!!
 

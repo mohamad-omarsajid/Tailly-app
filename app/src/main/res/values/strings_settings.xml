@@ -22,7 +22,7 @@
     <string name="settings_animations_light">Light</string>
     <string name="settings_animations_off">Off</string>
     <string name="settings_animations_auto_is">Auto · %1$s</string>
-    <string name="settings_animations_auto_option">Recommended. Tailly picks the level for this phone: lighter only on slow phones.</string>
+    <string name="settings_animations_auto_option">Tailly picks the level for this phone: lighter only on slow phones.</string>
     <string name="settings_animations_auto_now">Right now it uses %1$s.</string>
     <string name="settings_animations_full_option">Every animation.</string>
     <string name="settings_animations_light_option">Quick and simple, for slower phones.</string>

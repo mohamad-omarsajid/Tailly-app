@@ -38,11 +38,15 @@ class HomeViewModel(private val app: TaillyApp) : ViewModel() {
     /** Remembered across launches (Figma "Home · Amounts hidden"). */
     private val amountsHidden = app.profileStore.amountsHidden
 
-    private val moneyData = combine(
-        app.moneyRepository.balances,
-        app.moneyRepository.allEntries,
-        app.moneyRepository.allCategories,
-    ) { balances, entries, categories -> Triple(balances, entries, categories) }
+    /** Only the entries Home shows (this month, the newest, the oldest), not the whole history. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private val moneyData = com.umar.tailly.ui.common.Today.flow.flatMapLatest { day ->
+        combine(
+            app.moneyRepository.balances,
+            app.moneyRepository.homeEntries(java.time.YearMonth.from(day)),
+            app.moneyRepository.allCategories,
+        ) { balances, entries, categories -> Triple(balances, entries, categories) }
+    }
 
     private val taskData = combine(
         app.taskRepository.allTasks,

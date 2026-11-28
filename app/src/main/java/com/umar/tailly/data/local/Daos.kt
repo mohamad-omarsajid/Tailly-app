@@ -133,6 +133,14 @@ interface EntryDao {
     @Query("SELECT * FROM entries ORDER BY date DESC, id DESC")
     fun observeAll(): Flow<List<Entry>>
 
+    /** The newest [limit] entries, same order as [observeAll]. Home's "Recent" needs only these. */
+    @Query("SELECT * FROM entries ORDER BY date DESC, id DESC LIMIT :limit")
+    fun observeNewest(limit: Int): Flow<List<Entry>>
+
+    /** The oldest entry (the last one in [observeAll]'s order), or null when there are none. */
+    @Query("SELECT * FROM entries ORDER BY date ASC, id ASC LIMIT 1")
+    fun observeOldest(): Flow<Entry?>
+
     /** Entries between two days, both included (e.g. one month). */
     @Query("SELECT * FROM entries WHERE date BETWEEN :from AND :to ORDER BY date DESC, id DESC")
     fun observeBetween(from: LocalDate, to: LocalDate): Flow<List<Entry>>

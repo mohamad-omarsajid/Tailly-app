@@ -82,6 +82,16 @@ class MoneyRepository(private val db: AppDatabase) {
     val allEntries: Flow<List<Entry>> = entries.observeAll()
         .shareIn(scope, SharingStarted.WhileSubscribed(5_000, 0), replay = 1)
 
+    /**
+     * Only the entries Home reads, newest first: this month's, the 5 newest and the very oldest.
+     * HomeMath.summarize gives the same result from this as from every entry, without loading years of
+     * history on each change (see HomeEntriesTest).
+     */
+    fun homeEntries(month: YearMonth): Flow<List<Entry>> =
+        kotlinx.coroutines.flow.combine(entriesIn(month), entries.observeNewest(5), entries.observeOldest()) { inMonth, newest, oldest ->
+            homeEntriesOf(inMonth, newest, oldest)
+        }
+
     fun entriesIn(month: YearMonth): Flow<List<Entry>> =
         entries.observeBetween(month.atDay(1), month.atEndOfMonth())
 
@@ -266,4 +276,17 @@ class MoneyRepository(private val db: AppDatabase) {
         /** The two rows a new database starts with (AppDatabase's StarterData). */
         val STARTER_ACCOUNT_NAMES = setOf("Cash", "Bank")
     }
+}
+
+/**
+ * Home's entries from three small queries: this month's, the newest few and the oldest one.
+ * Merged without duplicates and sorted like EntryDao.observeAll (date DESC, id DESC), so the first
+ * five are the newest and the last is the oldest, exactly as in the full list.
+ */
+internal fun homeEntriesOf(inMonth: List<Entry>, newest: List<Entry>, oldest: Entry?): List<Entry> {
+    val byId = LinkedHashMap<Long, Entry>(inMonth.size + newest.size + 1)
+    for (e in inMonth) byId[e.id] = e
+    for (e in newest) byId[e.id] = e
+    if (oldest != null) byId[oldest.id] = oldest
+    return byId.values.sortedWith(compareByDescending<Entry> { it.date }.thenByDescending { it.id })
 }

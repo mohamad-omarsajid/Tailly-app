@@ -34,6 +34,11 @@ import kotlinx.coroutines.launch
  */
 class NewPersonSheet : DialogFragment() {
 
+    /** Same as TaillySheet: never crash when closing right as the app goes to the background. */
+    override fun dismiss() {
+        if (isStateSaved) dismissAllowingStateLoss() else super.dismiss()
+    }
+
     private var _binding: PeopleFormBinding? = null
     private val binding get() = _binding!!
     private lateinit var form: PersonForm

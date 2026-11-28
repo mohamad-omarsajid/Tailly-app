@@ -28,7 +28,7 @@ android {
         applicationId = "com.umar.tailly"
         minSdk = 26          // Android 8.0 and newer (about 97% of phones)
         targetSdk = 37
-        versionCode = 2      // Whole number, goes up with every release you install
+        versionCode = 3      // Whole number, goes up with every release you install
         versionName = "1.0"  // What people see in Settings > Apps
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

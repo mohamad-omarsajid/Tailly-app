@@ -36,6 +36,21 @@ abstract class TaillySheet : BottomSheetDialogFragment() {
 
     abstract fun onCreateContent(inflater: LayoutInflater, container: ViewGroup): View
 
+    /**
+     * Closing a sheet right as the app goes to the background (or the phone rotates) used to crash:
+     * a plain dismiss() is refused once the screen's state is saved. The sheet then closes without
+     * that check; nothing is lost, since every pick or save has already happened when it closes.
+     */
+    override fun dismiss() {
+        if (isStateSaved) dismissAllowingStateLoss() else super.dismiss()
+    }
+
+    /** Opening one at that moment would crash the same way: it simply isn't opened then. */
+    override fun show(manager: androidx.fragment.app.FragmentManager, tag: String?) {
+        if (manager.isStateSaved || manager.isDestroyed) return
+        super.show(manager, tag)
+    }
+
     override fun getTheme(): Int = R.style.Tailly_BottomSheetDialog
 
     /**
